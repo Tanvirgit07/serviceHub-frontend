@@ -159,7 +159,7 @@ export const INITIAL_SERVICES: Service[] = [
     rating: 4.8,
     reviewsCount: 198,
     imageUrl:
-      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=800&auto=format&fit=crop",
     availability: true,
     provider: {
       id: "pro-4",

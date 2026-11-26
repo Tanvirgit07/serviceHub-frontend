@@ -5,14 +5,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLogout } from "@/features/auth/hooks/useAuth";
+import Logo from "@/components/shared/Logo";
 import {
-  Wrench,
   LayoutDashboard,
   ListOrdered,
   PlusCircle,
   CalendarCheck,
   Users,
-  User,
+  Building2,
+  Settings,
+  UserCog,
+  Tags,
+  CalendarDays,
+  HeartHandshake,
+  MessageCircle,
+  Bell,
+  Star,
+  Wallet,
+  ReceiptText,
+  Banknote,
+  BarChart3,
+  LifeBuoy,
+  Repeat,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -113,44 +127,58 @@ interface NavSection {
 const SIDEBAR_SECTIONS: NavSection[] = [
   {
     title: "Overview",
+    items: [{ title: "Dashboard", href: "/provider/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    title: "Business",
     items: [
-      {
-        title: "Dashboard",
-        href: "/provider/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        title: "My Services",
-        href: "/provider/p_services",
-        icon: ListOrdered,
-      },
-      {
-        title: "Add Service",
-        href: "/provider/p_services/create",
-        icon: PlusCircle,
-        badge: "New",
-      },
-      {
-        title: "Bookings",
-        href: "/provider/p_orders",
-        icon: CalendarCheck,
-      },
-      {
-        title: "Customers",
-        href: "/provider/p_customer",
-        icon: Users,
-      },
+      { title: "Business Profile", href: "/provider/p_profile", icon: Building2 },
+      { title: "Business Settings", href: "/provider/p_settings", icon: Settings },
+      { title: "Staff Management", href: "/provider/p_staff", icon: UserCog },
     ],
   },
   {
-    title: "Account",
+    title: "Services",
     items: [
-      {
-        title: "Profile",
-        href: "/provider/p_profile",
-        icon: User,
-      },
+      { title: "All Services", href: "/provider/p_services", icon: ListOrdered },
+      { title: "Add Service", href: "/provider/p_services/create", icon: PlusCircle, badge: "New" },
+      { title: "Categories", href: "/provider/p_categories", icon: Tags },
     ],
+  },
+  {
+    title: "Orders & Bookings",
+    items: [
+      { title: "Orders", href: "/provider/p_orders", icon: CalendarCheck },
+      { title: "Booking Calendar", href: "/provider/p_calendar", icon: CalendarDays },
+    ],
+  },
+  {
+    title: "Customers",
+    items: [
+      { title: "Customer List", href: "/provider/p_customer", icon: Users },
+      { title: "CRM", href: "/provider/p_crm", icon: HeartHandshake },
+    ],
+  },
+  {
+    title: "Communication",
+    items: [
+      { title: "Messages", href: "/provider/p_messages", icon: MessageCircle },
+      { title: "Notifications", href: "/provider/p_notifications", icon: Bell },
+      { title: "Reviews", href: "/provider/p_reviews", icon: Star },
+    ],
+  },
+  {
+    title: "Finance",
+    items: [
+      { title: "Earnings", href: "/provider/p_earnings", icon: Wallet },
+      { title: "Transactions", href: "/provider/p_transactions", icon: ReceiptText },
+      { title: "Payouts", href: "/provider/p_payouts", icon: Banknote },
+      { title: "Analytics", href: "/provider/p_analytics", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Support",
+    items: [{ title: "Help & Support", href: "/provider/p_support", icon: LifeBuoy }],
   },
 ];
 
@@ -214,30 +242,24 @@ export default function Sidebar({
           }`}
         >
           {/* Brand Logo & Name */}
-          <Link
-            href="/provider/dashboard"
-            onClick={closeMobile}
-            className={`flex items-center gap-2.5 transition-all overflow-hidden ${
-              isCollapsed ? "justify-center" : ""
-            }`}
-            title="ServiceHub Provider Portal"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-              <Wrench className="h-5 w-5" />
+          {isCollapsed ? (
+            <Link
+              href="/provider/dashboard"
+              onClick={closeMobile}
+              title="ServiceHub Provider Portal"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground shadow-xs"
+            >
+              S
+            </Link>
+          ) : (
+            <div className="flex flex-col gap-1 overflow-hidden" onClick={closeMobile}>
+              <Logo href="/provider/dashboard" size="sm" />
+              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Provider</span>
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              </span>
             </div>
-
-            {!isCollapsed && (
-              <div className="flex flex-col overflow-hidden">
-                <span className="text-base font-bold tracking-tight text-foreground whitespace-nowrap">
-                  Service<span className="text-primary font-extrabold">Hub</span>
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                  <span>Provider</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                </span>
-              </div>
-            )}
-          </Link>
+          )}
 
           {/* Desktop Collapse Toggle Button (When Expanded) */}
           {!isCollapsed && (
@@ -354,7 +376,18 @@ export default function Sidebar({
       </div>
 
       {/* Bottom User Card / Footer */}
-      <div className="border-t border-border/60 p-3">
+      <div className="border-t border-border/60 p-3 space-y-2">
+        <Link
+          href="/account"
+          onClick={closeMobile}
+          title="Switch to customer view"
+          className={`flex items-center rounded-xl border border-dashed border-border text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary ${
+            isCollapsed ? "mx-auto h-10 w-10 justify-center" : "h-9 gap-2 px-3"
+          }`}
+        >
+          <Repeat className="h-4 w-4 shrink-0" />
+          {!isCollapsed && <span>Switch to customer view</span>}
+        </Link>
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-2">
             <Link

@@ -98,7 +98,7 @@ export default function BecomeAProvider() {
               {/* Action Buttons */}
               <div className="mt-9 flex flex-wrap items-center gap-3.5">
                 <Button asChild size="lg" className="gap-2 rounded-lg font-medium shadow-sm">
-                  <Link href="/provider/services/create">
+                  <Link href="/provider/p_services/create">
                     Join Now
                     <ArrowRight className="h-4 w-4" />
                   </Link>

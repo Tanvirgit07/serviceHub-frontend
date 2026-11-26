@@ -9,6 +9,10 @@ const config: Config = {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			sans: ['var(--font-inter)', 'var(--font-hind)', 'system-ui', 'sans-serif'],
+  			heading: ['var(--font-jakarta)', 'var(--font-hind)', 'system-ui', 'sans-serif']
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

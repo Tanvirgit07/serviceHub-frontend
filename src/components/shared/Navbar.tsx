@@ -5,13 +5,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLogout } from "@/features/auth/hooks/useAuth";
+import Logo from "@/components/shared/Logo";
 import {
-  Wrench,
   Menu,
   LayoutDashboard,
   LogOut,
+  UserCircle,
   ArrowRight,
   Sparkles,
+  Phone,
+  Mail,
+  Facebook,
+  Instagram,
+  Twitter,
+  Linkedin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,9 +34,28 @@ import {
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
+  { label: "Categories", href: "/categories" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "About", href: "/about" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ];
+
+const CONTACT_PHONE = "+880 1812-345678";
+const CONTACT_EMAIL = "support@servicehub.com";
+const SOCIALS = [
+  { label: "Facebook", icon: Facebook, href: "#" },
+  { label: "Instagram", icon: Instagram, href: "#" },
+  { label: "Twitter", icon: Twitter, href: "#" },
+  { label: "LinkedIn", icon: Linkedin, href: "#" },
+];
+
+const isLinkActive = (pathname: string | null, href: string) => {
+  if (!pathname) return false;
+  if (href.includes("#")) return false;
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+};
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -52,30 +78,56 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Wrench className="h-5 w-5" />
+    <>
+    {/* Top contact bar */}
+    <div className="bg-foreground text-background">
+      <div className="container mx-auto flex h-10 items-center justify-between gap-4 px-4 text-[11px] sm:px-6 lg:px-8">
+        <p className="hidden truncate md:block">
+          Need a fix at home? <span className="font-semibold">Book a trusted pro today</span> —{" "}
+          <Link href="/contact" className="font-semibold text-primary underline-offset-4 hover:underline">
+            Contact Us Today
+          </Link>
+        </p>
+        <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-end">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hidden items-center gap-1.5 hover:text-primary sm:inline-flex">
+            <Mail className="h-3.5 w-3.5" />
+            {CONTACT_EMAIL}
+          </a>
+          <a href={`tel:${CONTACT_PHONE.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-1.5 font-semibold hover:text-primary">
+            <Phone className="h-3.5 w-3.5 text-primary" />
+            {CONTACT_PHONE}
+          </a>
+          <div className="hidden items-center gap-3 border-l border-background/20 pl-4 sm:flex">
+            {SOCIALS.map((so) => {
+              const Icon = so.icon;
+              return (
+                <a key={so.label} href={so.href} aria-label={so.label} className="transition-colors hover:text-primary">
+                  <Icon className="h-3.5 w-3.5" />
+                </a>
+              );
+            })}
           </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">
-            Service<span className="text-primary font-extrabold">Hub</span>
-          </span>
-        </Link>
+        </div>
+      </div>
+    </div>
+
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85">
+      <div className="container mx-auto flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo */}
+        <Logo href="/" size="md" />
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav className="hidden lg:flex items-center gap-0.5 lg:gap-1.5">
           {NAV_LINKS.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = isLinkActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative px-3 py-2 text-sm font-semibold transition-colors after:absolute after:inset-x-3 after:-bottom-[1px] after:h-0.5 after:origin-left after:rounded-full after:bg-primary after:transition-transform ${
                   isActive
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    ? "text-primary after:scale-x-100"
+                    : "text-foreground/80 after:scale-x-0 hover:text-primary hover:after:scale-x-100"
                 }`}
               >
                 {link.label}
@@ -85,7 +137,7 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Auth & Action Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
               {isProvider ? (
@@ -96,12 +148,20 @@ export default function Navbar() {
                   </Link>
                 </Button>
               ) : (
-                <Button asChild variant="outline" size="sm" className="gap-1.5">
-                  <Link href="/provider/services/create">
-                    <Sparkles className="h-4 w-4" />
-                    Become a Provider
-                  </Link>
-                </Button>
+                <>
+                  <Button asChild size="sm" className="gap-1.5">
+                    <Link href="/account">
+                      <UserCircle className="h-4 w-4" />
+                      My Account
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="gap-1.5">
+                    <Link href="/provider/p_services/create">
+                      <Sparkles className="h-4 w-4" />
+                      Become a Provider
+                    </Link>
+                  </Button>
+                </>
               )}
 
               {/* User Avatar & Logout */}
@@ -129,10 +189,16 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2.5">
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" size="sm" className="font-semibold">
                 <Link href="/signin">Sign In</Link>
               </Button>
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="hidden rounded-full px-4 font-semibold shadow-sm lg:inline-flex">
+                <a href={`tel:${CONTACT_PHONE.replace(/[^+\d]/g, "")}`}>
+                  <Phone className="h-3.5 w-3.5" />
+                  {CONTACT_PHONE}
+                </a>
+              </Button>
+              <Button asChild size="sm" className="rounded-full px-4 font-semibold shadow-sm lg:hidden">
                 <Link href="/services">
                   Book a Service
                   <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -143,7 +209,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Navigation Drawer */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -156,32 +222,24 @@ export default function Navbar() {
                 {/* Mobile Drawer Header */}
                 <SheetHeader className="text-left">
                   <SheetTitle>
-                    <Link
-                      href="/"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2"
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                        <Wrench className="h-4 w-4" />
-                      </div>
-                      <span className="text-lg font-bold">
-                        Service<span className="text-primary">Hub</span>
-                      </span>
-                    </Link>
+                    {/* click bubbles up, so the drawer closes when the logo is used */}
+                    <div onClick={() => setMobileMenuOpen(false)}>
+                      <Logo href="/" size="md" />
+                    </div>
                   </SheetTitle>
                 </SheetHeader>
 
                 {/* Mobile Links */}
                 <nav className="flex flex-col space-y-1 pt-4">
                   {NAV_LINKS.map((link) => {
-                    const isActive = pathname === link.href;
+                    const isActive = isLinkActive(pathname, link.href);
                     return (
                       <SheetClose asChild key={link.href}>
                         <Link
                           href={link.href}
                           className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                             isActive
-                              ? "bg-muted font-semibold text-foreground"
+                              ? "bg-primary/10 font-semibold text-primary"
                               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                           }`}
                         >
@@ -216,6 +274,17 @@ export default function Navbar() {
                         </p>
                       </div>
                     </div>
+
+                    {!isProvider && (
+                      <SheetClose asChild>
+                        <Button asChild className="w-full justify-start gap-2">
+                          <Link href="/account">
+                            <UserCircle className="h-4 w-4" />
+                            My Account
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
 
                     {isProvider && (
                       <SheetClose asChild>
@@ -257,5 +326,6 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+    </>
   );
 }

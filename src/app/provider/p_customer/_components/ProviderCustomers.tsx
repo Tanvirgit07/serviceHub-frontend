@@ -19,249 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PCustomerDetails, { CustomerRecord } from "./PCustomerDetails";
+import Link from "next/link";
+import { HeartHandshake } from "lucide-react";
+import { INITIAL_CUSTOMERS, segmentOf } from "@/data/provider/crmData";
+import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { StatCard } from "@/components/customer/StatCard";
 
-const INITIAL_CUSTOMERS: CustomerRecord[] = [
-  {
-    id: "cust-001",
-    name: "Tanvir Ahmed",
-    email: "tanvir.ahmed@example.com",
-    phone: "+880 1712-345678",
-    address: "House 42, Road 11, Block D, Banani, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "Aug 2025",
-    totalBookings: 4,
-    totalSpent: 205,
-    lastService: "AC Master Servicing & Gas Refill",
-    lastServiceDate: "2026-10-02",
-    status: "Repeat Client",
-    notes: "Prefers morning slots before 12 PM. Please call 15 minutes before arriving at the building.",
-    bookings: [
-      {
-        orderNumber: "ORD-98421",
-        serviceTitle: "AC Master Servicing & Gas Refill",
-        category: "Appliances",
-        date: "2026-10-02",
-        amount: 50,
-        status: "CONFIRMED",
-      },
-      {
-        orderNumber: "ORD-97814",
-        serviceTitle: "Full Home Deep Cleaning & Sanitization",
-        category: "Cleaning",
-        date: "2026-09-28",
-        amount: 70,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-96502",
-        serviceTitle: "Emergency Plumbing & Pipe Leak Fix",
-        category: "Plumbing",
-        date: "2026-10-03",
-        amount: 40,
-        status: "PENDING",
-      },
-      {
-        orderNumber: "ORD-95110",
-        serviceTitle: "Electrical Circuit & Switchboard Repair",
-        category: "Electrical",
-        date: "2026-09-15",
-        amount: 45,
-        status: "CANCELLED",
-      },
-    ],
-  },
-  {
-    id: "cust-002",
-    name: "Sarah Rahman",
-    email: "sarah.rahman@gmail.com",
-    phone: "+880 1819-234567",
-    address: "Apt 5B, Green Valley Residences, Gulshan 2, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "Jan 2026",
-    totalBookings: 3,
-    totalSpent: 185,
-    lastService: "Full Home Deep Cleaning & Sanitization",
-    lastServiceDate: "2026-09-29",
-    status: "Repeat Client",
-    notes: "Has friendly pets at home. Eco-friendly cleaning detergents preferred.",
-    bookings: [
-      {
-        orderNumber: "ORD-97450",
-        serviceTitle: "Full Home Deep Cleaning & Sanitization",
-        category: "Cleaning",
-        date: "2026-09-29",
-        amount: 75,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-94210",
-        serviceTitle: "Sofa & Upholstery Steam Wash",
-        category: "Cleaning",
-        date: "2026-08-14",
-        amount: 65,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-92100",
-        serviceTitle: "Kitchen Chimney & Exhaust Cleaning",
-        category: "Appliances",
-        date: "2026-06-10",
-        amount: 45,
-        status: "COMPLETED",
-      },
-    ],
-  },
-  {
-    id: "cust-003",
-    name: "Kamal Hossain",
-    email: "kamal.hossain@outlook.com",
-    phone: "+880 1914-789012",
-    address: "Plot 18, Sector 4, Uttara, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "May 2026",
-    totalBookings: 2,
-    totalSpent: 95,
-    lastService: "Emergency Plumbing & Pipe Leak Fix",
-    lastServiceDate: "2026-10-01",
-    status: "Active Client",
-    notes: "Security gate requires visitor ID entry before coming up to 4th floor.",
-    bookings: [
-      {
-        orderNumber: "ORD-98112",
-        serviceTitle: "Emergency Plumbing & Pipe Leak Fix",
-        category: "Plumbing",
-        date: "2026-10-01",
-        amount: 45,
-        status: "CONFIRMED",
-      },
-      {
-        orderNumber: "ORD-96102",
-        serviceTitle: "Water Pump & Pressure Motor Tuning",
-        category: "Plumbing",
-        date: "2026-07-22",
-        amount: 50,
-        status: "COMPLETED",
-      },
-    ],
-  },
-  {
-    id: "cust-004",
-    name: "Nusrat Jahan",
-    email: "nusrat.jahan@yahoo.com",
-    phone: "+880 1611-345987",
-    address: "Flat 3A, Lakeview Heights, Dhanmondi 27, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "Sep 2026",
-    totalBookings: 1,
-    totalSpent: 55,
-    lastService: "Electrical Circuit & Switchboard Repair",
-    lastServiceDate: "2026-10-03",
-    status: "New Client",
-    notes: "Urgent fix requested for main living room breaker.",
-    bookings: [
-      {
-        orderNumber: "ORD-98920",
-        serviceTitle: "Electrical Circuit & Switchboard Repair",
-        category: "Electrical",
-        date: "2026-10-03",
-        amount: 55,
-        status: "PENDING",
-      },
-    ],
-  },
-  {
-    id: "cust-005",
-    name: "Arif Mahmud",
-    email: "arif.mahmud@bdtech.com",
-    phone: "+880 1715-998877",
-    address: "House 7, Road 5, Block C, Bashundhara R/A, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "Nov 2025",
-    totalBookings: 5,
-    totalSpent: 290,
-    lastService: "AC Deep Foam Cleaning & Coil Check",
-    lastServiceDate: "2026-09-25",
-    status: "Repeat Client",
-    notes: "Regular commercial office maintenance client. Requires invoice copy for company records.",
-    bookings: [
-      {
-        orderNumber: "ORD-97100",
-        serviceTitle: "AC Deep Foam Cleaning & Coil Check",
-        category: "Appliances",
-        date: "2026-09-25",
-        amount: 60,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-95430",
-        serviceTitle: "Comprehensive AC Gas Leak Repair",
-        category: "Appliances",
-        date: "2026-08-04",
-        amount: 80,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-93210",
-        serviceTitle: "Circuit Breaker Diagnostic",
-        category: "Electrical",
-        date: "2026-06-18",
-        amount: 50,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-91040",
-        serviceTitle: "Air Quality Filter Replacement",
-        category: "Appliances",
-        date: "2026-04-12",
-        amount: 60,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-89200",
-        serviceTitle: "Preventative Maintenance Check",
-        category: "Appliances",
-        date: "2026-02-19",
-        amount: 40,
-        status: "COMPLETED",
-      },
-    ],
-  },
-  {
-    id: "cust-006",
-    name: "Farhana Akter",
-    email: "farhana.akter@gmail.com",
-    phone: "+880 1518-654321",
-    address: "Suite 402, Rosewood Tower, Mirpur DOHS, Dhaka",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=400&auto=format&fit=crop",
-    joinedDate: "Jul 2026",
-    totalBookings: 2,
-    totalSpent: 110,
-    lastService: "Kitchen Water Purifier Installation",
-    lastServiceDate: "2026-09-18",
-    status: "Active Client",
-    notes: "Available on weekends only. Flexible with appointment time.",
-    bookings: [
-      {
-        orderNumber: "ORD-96840",
-        serviceTitle: "Kitchen Water Purifier Installation",
-        category: "Appliances",
-        date: "2026-09-18",
-        amount: 50,
-        status: "COMPLETED",
-      },
-      {
-        orderNumber: "ORD-95200",
-        serviceTitle: "Bathroom Plumbing Fixture Upgrade",
-        category: "Plumbing",
-        date: "2026-07-30",
-        amount: 60,
-        status: "COMPLETED",
-      },
-    ],
-  },
-];
-
-type ClientFilter = "ALL" | "Repeat Client" | "Active Client" | "New Client";
+type ClientFilter = "ALL" | "Repeat Client" | "Active Client" | "New Client" | "VIP" | "AT_RISK";
 type SortOption = "highest-spend" | "most-bookings" | "recently-active" | "name-asc";
 
 export default function ProviderCustomers() {
@@ -293,7 +57,13 @@ export default function ProviderCustomers() {
           customer.lastService.toLowerCase().includes(query) ||
           customer.bookings.some((b) => b.orderNumber.toLowerCase().includes(query));
 
-        const matchesFilter = filterStatus === "ALL" || customer.status === filterStatus;
+        const matchesFilter =
+          filterStatus === "ALL" ||
+          (filterStatus === "VIP"
+            ? segmentOf(customer) === "VIP"
+            : filterStatus === "AT_RISK"
+            ? segmentOf(customer) === "AT_RISK"
+            : customer.status === filterStatus);
 
         return matchesSearch && matchesFilter;
       })
@@ -322,88 +92,24 @@ export default function ProviderCustomers() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <DashboardPage>
       <div className="space-y-6">
         
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Customers
-              </h1>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-                {totalClients} Clients
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Customers who have booked your services, their order histories, and lifetime stats.
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title="Customers"
+          description="Customers who have booked your services, their order histories and lifetime stats."
+          actions={
+            <Button asChild variant="outline" className="gap-2 rounded-xl">
+              <Link href="/provider/p_crm"><HeartHandshake className="h-4 w-4" />Open CRM</Link>
+            </Button>
+          }
+        />
 
-        {/* Minimal Lifetime Metric Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                Total Clients
-              </span>
-              <span className="text-xl font-extrabold text-foreground">
-                {totalClients}
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <UserCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                Repeat Clients
-              </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-extrabold text-foreground">
-                  {repeatClients}
-                </span>
-                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                  ({Math.round((repeatClients / totalClients) * 100)}%)
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <DollarSign className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                Customer Spend
-              </span>
-              <span className="text-xl font-extrabold text-foreground">
-                ${totalRevenue}
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                Total Orders
-              </span>
-              <span className="text-xl font-extrabold text-foreground">
-                {totalOrders}
-              </span>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard label="Total clients" value={totalClients} icon={Users} tone="blue" />
+          <StatCard label="Repeat clients" value={repeatClients} hint={`${Math.round((repeatClients / totalClients) * 100)}% of all clients`} icon={UserCheck} tone="emerald" />
+          <StatCard label="Customer spend" value={`$${totalRevenue}`} icon={DollarSign} tone="amber" />
+          <StatCard label="Total orders" value={totalOrders} icon={ShoppingBag} tone="neutral" />
         </div>
 
         {/* Minimal Search & Filter Toolbar */}
@@ -449,6 +155,8 @@ export default function ProviderCustomers() {
                       label: "New",
                       count: customers.filter((c) => c.status === "New Client").length,
                     },
+                    { key: "VIP", label: "VIP", count: customers.filter((c) => segmentOf(c) === "VIP").length },
+                    { key: "AT_RISK", label: "At risk", count: customers.filter((c) => segmentOf(c) === "AT_RISK").length },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -513,7 +221,7 @@ export default function ProviderCustomers() {
             )}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border/70 bg-card shadow-2xs overflow-hidden divide-y divide-border/60">
+          <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden divide-y divide-border/60">
             {filteredCustomers.map((customer) => {
               const initials = customer.name
                 .split(" ")
@@ -553,6 +261,9 @@ export default function ProviderCustomers() {
                         >
                           {customer.status}
                         </span>
+                        {segmentOf(customer) === "VIP" && (
+                          <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-2 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-400">VIP</span>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -634,6 +345,16 @@ export default function ProviderCustomers() {
                         </a>
                       </Button>
 
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 rounded-xl text-muted-foreground hover:text-primary"
+                        title="Open in CRM"
+                      >
+                        <Link href="/provider/p_crm"><HeartHandshake className="h-3.5 w-3.5" /></Link>
+                      </Button>
+
                       {/* Eye Details button: Opens Modal */}
                       <Button
                         variant="default"
@@ -661,6 +382,6 @@ export default function ProviderCustomers() {
         onClose={() => setSelectedCustomer(null)}
         customer={selectedCustomer}
       />
-    </div>
+    </DashboardPage>
   );
 }

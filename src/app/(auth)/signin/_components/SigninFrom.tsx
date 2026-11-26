@@ -36,15 +36,16 @@ export default function SigninFrom() {
       } else {
         toast.success("Signed in successfully!");
 
-        // Check role and redirect to dashboard or home
+        // Role-based redirect: callbackUrl (if safe) > role dashboard
         const session = await getSession();
-        const role = session?.user?.role;
+        const role = String(session?.user?.role || "").toUpperCase();
+        const cb = new URLSearchParams(window.location.search).get("callbackUrl");
+        const safeCb = cb && cb.startsWith("/") && !cb.startsWith("//") ? cb : null;
+        const dashboard = role === "PROVIDER" ? "/provider/dashboard" : "/account";
+        // A customer must not be sent into the provider area
+        const target = safeCb && !(safeCb.startsWith("/provider") && role !== "PROVIDER") ? safeCb : dashboard;
 
-        if (role === "PROVIDER") {
-          router.push("/provider/dashboard");
-        } else {
-          router.push("/");
-        }
+        router.replace(target);
         router.refresh();
       }
     } catch {
@@ -110,7 +111,7 @@ export default function SigninFrom() {
                 Password
               </label>
               <Link
-                href="/forgotpassword"
+                href="/forgot-password"
                 className="text-xs text-primary hover:underline font-medium transition-colors"
               >
                 Forgot password?

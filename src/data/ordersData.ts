@@ -136,7 +136,7 @@ export const INITIAL_ORDERS: OrderItem[] = [
     serviceTitle: "Electrical Circuit & Switchboard Repair",
     category: "Electrical",
     serviceImage:
-      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=800&auto=format&fit=crop",
     price: 40,
     platformFee: 5,
     totalAmount: 45,
@@ -213,3 +213,29 @@ export function updateStoredOrderStatus(
   return orders[index];
 }
 
+
+// Customer booking flow: add a freshly created order (newest first)
+export function createStoredOrder(order: OrderItem): OrderItem {
+  const orders = getStoredOrders();
+  const updated = [order, ...orders];
+  if (typeof window !== "undefined") {
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(updated));
+  }
+  return order;
+}
+
+// Customer payment step: mark an existing order as paid
+export function markStoredOrderPaid(
+  id: string,
+  paymentMethod?: string
+): OrderItem | null {
+  const orders = getStoredOrders();
+  const index = orders.findIndex((o) => o.id === id || o.orderNumber === id);
+  if (index === -1) return null;
+  orders[index].paymentStatus = "PAID";
+  if (paymentMethod) orders[index].paymentMethod = paymentMethod;
+  if (typeof window !== "undefined") {
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+  }
+  return orders[index];
+}

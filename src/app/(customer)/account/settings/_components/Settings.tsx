@@ -1,0 +1,271 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { AlertTriangle, BadgeCheck, Bell, Eye, EyeOff, LogOut, Monitor, Shield, Smartphone, Trash2, UserX, Laptop } from "lucide-react";
+import { useLogout } from "@/features/auth/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { cn } from "@/lib/utils";
+import { readStorage, writeStorage } from "@/data/customerData";
+
+const TABS = [
+  { id: "security", label: "Security", icon: Shield },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "privacy", label: "Privacy", icon: Eye },
+  { id: "sessions", label: "Sessions", icon: Monitor },
+  { id: "danger", label: "Danger zone", icon: AlertTriangle },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+const PREFS_KEY = "servicehub_customer_settings_v1";
+const DEFAULT_PREFS = {
+  topics: { booking: true, payment: true, messages: true, promotions: false },
+  channels: { email: true, sms: false, push: true },
+  privacy: { showProfile: true, analytics: false },
+};
+
+function Card({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <h2 className="text-base font-bold">{title}</h2>
+      {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function ToggleRow({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div>
+        <p className="text-sm font-medium">{label}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
+    </div>
+  );
+}
+
+function strength(pw: string) {
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+  if (/\d/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return s;
+}
+
+const SESSIONS = [
+  { id: "s1", device: "Chrome on Ubuntu", location: "Dhaka, BD", last: "Active now", icon: Laptop, current: true },
+  { id: "s2", device: "Safari on iPhone 15", location: "Dhaka, BD", last: "2 hours ago", icon: Smartphone, current: false },
+  { id: "s3", device: "Edge on Windows 11", location: "Chattogram, BD", last: "3 days ago", icon: Monitor, current: false },
+];
+
+export default function Settings() {
+  const { logout } = useLogout();
+  const [tab, setTab] = useState<TabId>("security");
+  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [showPw, setShowPw] = useState(false);
+  const [verified, setVerified] = useState({ email: true, phone: false });
+  const [sessions, setSessions] = useState(SESSIONS);
+  const [confirm, setConfirm] = useState<null | "deactivate" | "delete">(null);
+  const [typed, setTyped] = useState("");
+
+  useEffect(() => setPrefs({ ...DEFAULT_PREFS, ...readStorage(PREFS_KEY, DEFAULT_PREFS) }), []);
+
+  const updatePrefs = (next: typeof DEFAULT_PREFS) => {
+    setPrefs(next);
+    writeStorage(PREFS_KEY, next);
+  };
+
+  const score = strength(pw.next);
+  const meter = ["Too weak", "Weak", "Fair", "Good", "Strong"][score];
+
+  const changePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pw.current) return toast.error("Enter your current password.");
+    if (pw.next.length < 8) return toast.error("New password must be at least 8 characters.");
+    if (pw.next !== pw.confirm) return toast.error("Passwords do not match.");
+    if (pw.next === pw.current) return toast.error("New password must differ from the current one.");
+    setPw({ current: "", next: "", confirm: "" });
+    toast.success("Password changed successfully");
+  };
+
+  const confirmAction = () => {
+    if (typed !== "DELETE") return;
+    toast.success(confirm === "delete" ? "Account deletion requested. We'll email you shortly." : "Account deactivation requested.");
+    setConfirm(null);
+    setTyped("");
+  };
+
+  return (
+    <DashboardPage className="max-w-4xl">
+      <PageHeader title="Account Settings" description="Control your security, notifications and privacy." />
+
+      <div className="flex gap-1.5 overflow-x-auto rounded-xl bg-muted p-1">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+              tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <t.icon className="h-3.5 w-3.5" />{t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "security" && (
+        <>
+          <Card title="Change password" description="Use a strong password you don't use elsewhere.">
+            <form onSubmit={changePassword} className="grid max-w-md gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="pw-cur">Current password</Label>
+                <Input id="pw-cur" type={showPw ? "text" : "password"} value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="pw-new">New password</Label>
+                  <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
+                    {showPw ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{showPw ? "Hide" : "Show"}
+                  </button>
+                </div>
+                <Input id="pw-new" type={showPw ? "text" : "password"} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
+                {pw.next && (
+                  <div className="space-y-1">
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4].map((i) => (
+                        <span key={i} className={cn("h-1.5 flex-1 rounded-full", i <= score ? (score <= 1 ? "bg-rose-500" : score <= 2 ? "bg-amber-500" : "bg-emerald-500") : "bg-muted")} />
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{meter}</p>
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pw-conf">Confirm new password</Label>
+                <Input id="pw-conf" type={showPw ? "text" : "password"} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+              </div>
+              <Button type="submit" className="w-fit">Update password</Button>
+            </form>
+          </Card>
+
+          <Card title="Verification" description="Verified contact details help providers and support reach you.">
+            <div className="divide-y divide-border/60">
+              {(["email", "phone"] as const).map((k) => (
+                <div key={k} className="flex items-center justify-between gap-4 py-3">
+                  <div>
+                    <p className="text-sm font-medium capitalize">{k === "email" ? "Email address" : "Phone number"}</p>
+                    <p className="text-xs text-muted-foreground">{k === "email" ? "tanvir.ahmed@example.com" : "+880 1712-345678"}</p>
+                  </div>
+                  {verified[k] ? (
+                    <Badge variant="success"><BadgeCheck className="h-3 w-3" />Verified</Badge>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <Badge variant="warning">Not verified</Badge>
+                      <Button size="sm" variant="outline" onClick={() => { setVerified({ ...verified, [k]: true }); toast.success("Verification code sent — phone verified (demo)"); }}>Verify</Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
+
+      {tab === "notifications" && (
+        <>
+          <Card title="What to notify me about">
+            <div className="divide-y divide-border/60">
+              <ToggleRow label="Booking updates" hint="Accepted, rescheduled, completed" checked={prefs.topics.booking} onChange={(v) => updatePrefs({ ...prefs, topics: { ...prefs.topics, booking: v } })} />
+              <ToggleRow label="Payment alerts" hint="Payment due, receipts and refunds" checked={prefs.topics.payment} onChange={(v) => updatePrefs({ ...prefs, topics: { ...prefs.topics, payment: v } })} />
+              <ToggleRow label="Messages" hint="New messages from providers" checked={prefs.topics.messages} onChange={(v) => updatePrefs({ ...prefs, topics: { ...prefs.topics, messages: v } })} />
+              <ToggleRow label="Promotions & offers" hint="Discounts and product news" checked={prefs.topics.promotions} onChange={(v) => updatePrefs({ ...prefs, topics: { ...prefs.topics, promotions: v } })} />
+            </div>
+          </Card>
+          <Card title="Channels">
+            <div className="divide-y divide-border/60">
+              <ToggleRow label="Email" checked={prefs.channels.email} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, email: v } })} />
+              <ToggleRow label="SMS" checked={prefs.channels.sms} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, sms: v } })} />
+              <ToggleRow label="Push notifications" checked={prefs.channels.push} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, push: v } })} />
+            </div>
+          </Card>
+        </>
+      )}
+
+      {tab === "privacy" && (
+        <Card title="Privacy" description="Decide what is shared with providers and ServiceHub.">
+          <div className="divide-y divide-border/60">
+            <ToggleRow label="Show my profile to providers" hint="Providers can see your name and photo on booking requests" checked={prefs.privacy.showProfile} onChange={(v) => updatePrefs({ ...prefs, privacy: { ...prefs.privacy, showProfile: v } })} />
+            <ToggleRow label="Share anonymous activity analytics" hint="Helps us improve ServiceHub" checked={prefs.privacy.analytics} onChange={(v) => updatePrefs({ ...prefs, privacy: { ...prefs.privacy, analytics: v } })} />
+          </div>
+        </Card>
+      )}
+
+      {tab === "sessions" && (
+        <Card title="Active sessions" description="Devices currently signed in to your account.">
+          <div className="divide-y divide-border/60">
+            {sessions.map((s) => (
+              <div key={s.id} className="flex items-center gap-3 py-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted"><s.icon className="h-5 w-5 text-muted-foreground" /></div>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 truncate text-sm font-medium">{s.device}{s.current && <Badge variant="success">This device</Badge>}</p>
+                  <p className="text-xs text-muted-foreground">{s.location} · {s.last}</p>
+                </div>
+                {!s.current && (
+                  <Button size="sm" variant="outline" onClick={() => { setSessions((p) => p.filter((x) => x.id !== s.id)); toast.success("Device logged out"); }}>Log out</Button>
+                )}
+              </div>
+            ))}
+          </div>
+          {sessions.length > 1 && (
+            <Button variant="outline" className="mt-4" onClick={() => { setSessions((p) => p.filter((x) => x.current)); toast.success("Logged out of all other devices"); }}>
+              Log out of all other devices
+            </Button>
+          )}
+        </Card>
+      )}
+
+      {tab === "danger" && (
+        <section className="space-y-4 rounded-2xl border border-rose-500/30 bg-rose-500/[0.03] p-5 sm:p-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-rose-600"><AlertTriangle className="h-4 w-4" />Danger zone</h2>
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm font-semibold">Log out</p><p className="text-xs text-muted-foreground">Sign out of ServiceHub on this device.</p></div>
+            <Button variant="outline" className="gap-1.5" onClick={() => logout("/")}><LogOut className="h-4 w-4" />Log out</Button>
+          </div>
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm font-semibold">Deactivate account</p><p className="text-xs text-muted-foreground">Temporarily hide your account. You can reactivate by signing in.</p></div>
+            <Button variant="outline" className="gap-1.5" onClick={() => setConfirm("deactivate")}><UserX className="h-4 w-4" />Deactivate</Button>
+          </div>
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm font-semibold">Delete account</p><p className="text-xs text-muted-foreground">Permanently remove your data. This cannot be undone.</p></div>
+            <Button variant="destructive" className="gap-1.5" onClick={() => setConfirm("delete")}><Trash2 className="h-4 w-4" />Delete account</Button>
+          </div>
+        </section>
+      )}
+
+      <Dialog open={!!confirm} onOpenChange={(o) => { if (!o) { setConfirm(null); setTyped(""); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{confirm === "delete" ? "Delete your account?" : "Deactivate your account?"}</DialogTitle>
+            <DialogDescription>Type <span className="font-bold text-foreground">DELETE</span> to confirm this request.</DialogDescription>
+          </DialogHeader>
+          <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="DELETE" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setConfirm(null); setTyped(""); }}>Cancel</Button>
+            <Button variant="destructive" disabled={typed !== "DELETE"} onClick={confirmAction}>Confirm</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </DashboardPage>
+  );
+}

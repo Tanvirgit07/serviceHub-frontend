@@ -1,529 +1,170 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import {
-  DollarSign,
-  TrendingUp,
-  CalendarCheck,
-  CheckCircle2,
-  Wrench,
-  Star,
-  ArrowRight,
-  PlusCircle,
-  Clock,
-  Sparkles,
-  ArrowUpRight,
-  Phone,
-  ListOrdered,
-  Calendar,
-  CreditCard,
-  ChevronRight,
+  Banknote, CalendarDays, CheckCircle2, ClipboardList, DollarSign, MessageCircle, Percent, PlusCircle, ShieldCheck, Sparkles, Star as StarIcon, Timer, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getStoredServices, Service } from "@/data/servicesData";
-import { getStoredOrders, OrderItem } from "@/data/ordersData";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { StatCard } from "@/components/customer/StatCard";
+import { Stars } from "@/components/customer/Stars";
+import { Panel } from "@/components/provider-p2/Panel";
+import { AreaTrend, Donut } from "@/components/provider-p2/charts";
+import { getStoredServices, type Service } from "@/data/servicesData";
+import { getStoredOrders, type OrderItem } from "@/data/ordersData";
+import { monthlyEarnings, useFinance } from "@/data/provider/financeData";
+import { PROVIDER_REVIEWS } from "@/data/provider/reviewsData";
+import { formatCurrency, formatDate, getInitials } from "@/data/customerData";
 
-const RECENT_REVIEWS = [
-  {
-    id: "rev-1",
-    customer: "Rahim Chowdhury",
-    rating: 5,
-    service: "AC Master Servicing",
-    date: "Yesterday",
-    comment: "Punctual, polite, and extremely thorough. My AC is cooling like brand new!",
-  },
-  {
-    id: "rev-2",
-    customer: "Nusrat Jahan",
-    rating: 5,
-    service: "Full Home Deep Cleaning",
-    date: "3 days ago",
-    comment: "Outstanding cleaning crew. Left the entire apartment spotless.",
-  },
-  {
-    id: "rev-3",
-    customer: "Kamal Hossain",
-    rating: 5,
-    service: "Emergency Plumbing",
-    date: "5 days ago",
-    comment: "Arrived within 30 minutes and fixed the master bathroom leak immediately.",
-  },
+const STATUS_VARIANT = { PENDING: "warning", CONFIRMED: "info", COMPLETED: "success", CANCELLED: "danger" } as const;
+
+const PROFILE_STEPS = [
+  { label: "Business details added", done: true },
+  { label: "Documents verified", done: true },
+  { label: "At least one service live", done: true },
+  { label: "Payout method connected", done: true },
+  { label: "Add a business logo & cover", done: false },
 ];
 
 export default function DashboardOverview() {
   const { data: session } = useSession();
+  const finance = useFinance();
   const [services, setServices] = useState<Service[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setServices(getStoredServices());
     setOrders(getStoredOrders());
-    setIsLoading(false);
   }, []);
 
-  const providerName = session?.user?.name || "Service Partner";
-  const activeServices = services.filter((s) => s.availability);
-  const pendingOrders = orders.filter((o) => o.status === "PENDING");
-  const confirmedOrders = orders.filter((o) => o.status === "CONFIRMED");
+  const name = session?.user?.name || "Service Partner";
+  const pending = orders.filter((o) => o.status === "PENDING");
+  const upcoming = orders.filter((o) => o.status === "PENDING" || o.status === "CONFIRMED").sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  const avgRating = PROVIDER_REVIEWS.reduce((s, r) => s + r.rating, 0) / PROVIDER_REVIEWS.length;
+  const completedPct = PROFILE_STEPS.filter((s) => s.done).length / PROFILE_STEPS.length;
 
-  // Calculate simulated earnings
-  const completedOrders = orders.filter((o) => o.status === "COMPLETED");
-  const totalEarnings = completedOrders.reduce((sum, o) => sum + o.price, 1850);
-
-  const getStatusBadge = (status: OrderItem["status"]) => {
-    switch (status) {
-      case "CONFIRMED":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Confirmed
-          </span>
-        );
-      case "PENDING":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Pending Action
-          </span>
-        );
-      case "COMPLETED":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <CheckCircle2 className="h-3 w-3" />
-            Completed
-          </span>
-        );
-      case "CANCELLED":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
-            Cancelled
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+  const revenue = useMemo(() => monthlyEarnings(finance.txns, 6), [finance.txns]);
+  const statusData = useMemo(
+    () => (["COMPLETED", "CONFIRMED", "PENDING", "CANCELLED"] as const).map((s) => ({ name: s.charAt(0) + s.slice(1).toLowerCase(), value: orders.filter((o) => o.status === s).length })),
+    [orders]
+  );
+  const prevMonth = revenue.length > 1 ? revenue[revenue.length - 2].net : 0;
+  const delta = prevMonth ? Math.round(((finance.balances.thisMonth - prevMonth) / prevMonth) * 100) : 0;
 
   return (
-    <div className="py-6 sm:py-8 lg:py-6">
-      <div className="sm:px-6 lg:px-6 space-y-6">
-        
-        {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/5 p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Verified Provider Dashboard</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Welcome back, {providerName}!
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-                Here is a summary of your service performance, upcoming customer bookings, and earnings for this month.
-              </p>
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+      {/* welcome */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-red-700 to-red-950 p-6 text-primary-foreground shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold"><ShieldCheck className="h-3.5 w-3.5" />Verified provider</span>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Welcome back, {name.split(" ")[0]}! 👋</h1>
+            <p className="text-sm text-primary-foreground/80">
+              {pending.length > 0 ? `You have ${pending.length} booking request${pending.length > 1 ? "s" : ""} waiting for your response.` : "No pending requests — a great time to add a new service."}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button asChild size="sm" variant="secondary" className="gap-1.5 rounded-xl"><Link href="/provider/p_orders"><ClipboardList className="h-4 w-4" />Review requests</Link></Button>
+              <Button asChild size="sm" variant="outline" className="gap-1.5 rounded-xl border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link href="/provider/p_services/create"><PlusCircle className="h-4 w-4" />Add service</Link></Button>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs rounded-xl shadow-2xs">
-                <Link href="/provider/p_services">
-                  <ListOrdered className="h-3.5 w-3.5" />
-                  Manage Listings
-                </Link>
-              </Button>
-              <Button asChild size="sm" className="h-9 gap-1.5 text-xs rounded-xl shadow-xs">
-                <Link href="/provider/p_services/create">
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  Add New Service
-                </Link>
-              </Button>
-            </div>
+          </div>
+          <div className="w-full rounded-2xl bg-white/10 p-4 backdrop-blur lg:w-72">
+            <div className="flex items-center justify-between text-xs font-semibold"><span>Profile strength</span><span>{Math.round(completedPct * 100)}%</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-white" style={{ width: `${completedPct * 100}%` }} /></div>
+            <ul className="mt-3 space-y-1.5 text-[11px]">
+              {PROFILE_STEPS.map((s) => <li key={s.label} className={`flex items-center gap-1.5 ${s.done ? "text-primary-foreground/80" : "font-semibold"}`}><CheckCircle2 className={`h-3.5 w-3.5 ${s.done ? "" : "opacity-40"}`} />{s.label}</li>)}
+            </ul>
+            <Link href="/provider/p_profile" className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold underline-offset-2 hover:underline">Complete profile <ArrowRight className="h-3 w-3" /></Link>
           </div>
         </div>
-
-        {/* 4 Metric / KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          
-          {/* Card 1: Total Earnings */}
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs hover:border-primary/40 transition-all space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Total Revenue
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <DollarSign className="h-5 w-5" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                ${totalEarnings.toLocaleString()}
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-                <TrendingUp className="h-3.5 w-3.5" />
-                <span>+16.4% from last month</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Bookings */}
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs hover:border-primary/40 transition-all space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Active Bookings
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <CalendarCheck className="h-5 w-5" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                {pendingOrders.length + confirmedOrders.length}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                <span className="text-primary font-semibold">{pendingOrders.length} pending</span> action today
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Active Listings */}
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs hover:border-primary/40 transition-all space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Service Listings
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Wrench className="h-5 w-5" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                {services.length}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                <span className="text-emerald-600 font-semibold">{activeServices.length} online</span> for customer orders
-              </p>
-            </div>
-          </div>
-
-          {/* Card 4: Customer Rating */}
-          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs hover:border-primary/40 transition-all space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Partner Rating
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-                <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                <span>4.9</span>
-                <span className="text-xs font-normal text-muted-foreground">/ 5.0</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                99.2% positive client reviews
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Main 2-Column Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Recent Orders & Top Services (8 cols) */}
-          <div className="lg:col-span-8 space-y-8">
-            
-            {/* Section: Recent Booking Requests */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-border/60 pb-4">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    Recent Bookings & Appointments
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    Latest customer service requests assigned to your profile
-                  </p>
-                </div>
-                <Button asChild variant="ghost" size="sm" className="gap-1 text-xs">
-                  <Link href="/account/my-orders">
-                    View All
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </Button>
-              </div>
-
-              {isLoading ? (
-                <div className="py-8 text-center text-xs text-muted-foreground">
-                  Loading bookings...
-                </div>
-              ) : orders.length === 0 ? (
-                <div className="py-10 text-center space-y-2">
-                  <Calendar className="h-8 w-8 text-muted-foreground mx-auto" />
-                  <p className="text-sm font-medium text-foreground">No bookings yet</p>
-                  <p className="text-xs text-muted-foreground">
-                    New customer requests will show up right here.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {orders.slice(0, 4).map((order) => (
-                    <div
-                      key={order.id}
-                      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/70 p-4 transition-all hover:border-primary/40 hover:bg-muted/30"
-                    >
-                      <div className="flex items-start sm:items-center gap-3.5">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
-                          <Image
-                            src={order.serviceImage}
-                            alt={order.serviceTitle}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-foreground">
-                              {order.orderNumber}
-                            </span>
-                            {getStatusBadge(order.status)}
-                          </div>
-                          <h3 className="text-xs sm:text-sm font-semibold text-foreground line-clamp-1">
-                            {order.serviceTitle}
-                          </h3>
-                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3 text-primary" />
-                              {order.scheduledDate}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3 text-muted-foreground" />
-                              {order.scheduledTimeSlot}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/40">
-                        <div className="text-left sm:text-right">
-                          <span className="text-sm sm:text-base font-extrabold text-foreground block">
-                            ${order.totalAmount}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {order.paymentMethod}
-                          </span>
-                        </div>
-                        <Button asChild variant="outline" size="sm" className="h-8 gap-1 text-xs rounded-lg">
-                          <Link href={`/account/my-orders/${order.id}`}>
-                            Details
-                            <ArrowUpRight className="h-3 w-3 text-muted-foreground" />
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Section: Your Top Services */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-border/60 pb-4">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    Your Active Services
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    Quickly check and manage your published service offerings
-                  </p>
-                </div>
-                <Button asChild variant="ghost" size="sm" className="gap-1 text-xs">
-                  <Link href="/provider/p_services">
-                    Manage All
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {services.slice(0, 3).map((svc) => (
-                  <div
-                    key={svc.id}
-                    className="flex flex-col justify-between rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs hover:border-primary/40 transition-all space-y-3"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="relative h-28 w-full overflow-hidden rounded-lg border border-border bg-muted">
-                        <Image
-                          src={svc.imageUrl}
-                          alt={svc.title}
-                          fill
-                          className="object-cover"
-                        />
-                        <span className="absolute top-2 left-2 rounded-md bg-background/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-foreground">
-                          {svc.category}
-                        </span>
-                      </div>
-
-                      <h4 className="text-xs sm:text-sm font-bold text-foreground line-clamp-1">
-                        {svc.title}
-                      </h4>
-                      <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-                        {svc.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-border/50 flex items-center justify-between text-xs">
-                      <div>
-                        <span className="text-[10px] text-muted-foreground block">Starting at</span>
-                        <span className="font-extrabold text-foreground text-sm">
-                          ${svc.price}
-                        </span>
-                      </div>
-                      <Button asChild variant="outline" size="sm" className="h-7 text-xs px-2.5 rounded-lg">
-                        <Link href={`/provider/p_services/edit/${svc.id}`}>
-                          Edit
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-
-          {/* Right Column: Quick Actions & Reviews (4 cols) */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            {/* Quick Actions Shortcuts Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
-              <h3 className="text-sm font-bold text-foreground">
-                Quick Shortcuts
-              </h3>
-
-              <div className="space-y-2">
-                <Link
-                  href="/provider/p_services/create"
-                  className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 p-3 text-xs font-medium text-foreground hover:bg-muted hover:border-primary/30 transition-all group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <PlusCircle className="h-4 w-4" />
-                    </div>
-                    <span>Create New Service</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-
-                <Link
-                  href="/provider/p_services"
-                  className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 p-3 text-xs font-medium text-foreground hover:bg-muted hover:border-primary/30 transition-all group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <ListOrdered className="h-4 w-4" />
-                    </div>
-                    <span>Service Catalog</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-
-                <Link
-                  href="/provider/p_profile"
-                  className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/20 p-3 text-xs font-medium text-foreground hover:bg-muted hover:border-primary/30 transition-all group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Wrench className="h-4 w-4" />
-                    </div>
-                    <span>Provider Profile</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Payout & Banking Status Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-                <CreditCard className="h-4 w-4 text-primary" />
-                <span>Next Scheduled Payout</span>
-              </div>
-              <div className="rounded-xl bg-muted/40 p-3.5 space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Estimated Amount</span>
-                  <span className="font-extrabold text-foreground text-sm">$480.00</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span>Transfer Date</span>
-                  <span>Friday, Oct 9, 2026</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Direct bank deposit verified</span>
-              </div>
-            </div>
-
-            {/* Recent Customer Reviews Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground">
-                  Recent Reviews
-                </h3>
-                <span className="text-[11px] text-muted-foreground">
-                  4.9 ★ Rating
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                {RECENT_REVIEWS.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="rounded-xl border border-border/60 bg-muted/20 p-3 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground">
-                        {rev.customer}
-                      </span>
-                      <div className="flex items-center gap-0.5 text-amber-500">
-                        {Array.from({ length: rev.rating }).map((_, i) => (
-                          <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      &quot;{rev.comment}&quot;
-                    </p>
-                    <div className="flex items-center justify-between text-[10px] text-muted-foreground/70 pt-0.5">
-                      <span>{rev.service}</span>
-                      <span>{rev.date}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Provider Support Banner */}
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                <Phone className="h-3.5 w-3.5 text-primary" />
-                <span>Partner Support 24/7</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Need help with a job or customer request? Contact our dedicated technician assistance line.
-              </p>
-            </div>
-
-          </div>
-
-        </div>
-
       </div>
+
+      {/* stats */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Revenue this month" value={formatCurrency(finance.balances.thisMonth)} hint={`${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last month`} icon={DollarSign} tone="emerald" />
+        <StatCard label="Total orders" value={orders.length} hint={`${pending.length} pending`} icon={ClipboardList} tone="blue" />
+        <StatCard label="Average rating" value={avgRating.toFixed(1)} hint={`${PROVIDER_REVIEWS.length} reviews`} icon={StarIcon} tone="amber" />
+        <StatCard label="Response rate" value="96%" hint="Avg. reply in 18 min" icon={Percent} tone="neutral" />
+      </div>
+
+      {/* charts */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Panel className="lg:col-span-2" title="Revenue" description="Net earnings, last 6 months"
+          action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_earnings">Details <ArrowRight className="h-3 w-3" /></Link></Button>}>
+          <AreaTrend data={revenue} money series={[{ key: "net", label: "Net earnings" }]} height={240} />
+        </Panel>
+        <Panel title="Orders by status">
+          <Donut data={statusData} colors={["#10b981", "#3b82f6", "#f59e0b", "#f43f5e"]} />
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* upcoming jobs */}
+        <Panel className="lg:col-span-2" title="Upcoming jobs" description="Next bookings on your schedule"
+          action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_calendar">Calendar <ArrowRight className="h-3 w-3" /></Link></Button>} bodyClassName="p-0">
+          {upcoming.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No upcoming jobs right now.</p> : (
+            <ul className="divide-y divide-border/60">
+              {upcoming.slice(0, 5).map((o) => (
+                <li key={o.id}>
+                  <Link href={`/provider/p_orders/${o.id}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-muted/40">
+                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <span className="text-[10px] font-bold uppercase">{new Date(`${o.scheduledDate}T00:00:00`).toLocaleDateString("en-US", { month: "short" })}</span>
+                      <span className="text-lg font-bold leading-none">{new Date(`${o.scheduledDate}T00:00:00`).getDate()}</span>
+                    </div>
+                    <div className="relative hidden h-11 w-11 shrink-0 overflow-hidden rounded-lg sm:block"><Image src={o.serviceImage} alt="" fill sizes="44px" className="object-cover" /></div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{o.serviceTitle}</p>
+                      <p className="flex items-center gap-1 truncate text-xs text-muted-foreground"><Timer className="h-3 w-3" />{o.scheduledTimeSlot} · {o.customer.name}</p>
+                    </div>
+                    <div className="text-right"><p className="text-sm font-bold">{formatCurrency(o.price)}</p><Badge variant={STATUS_VARIANT[o.status]}>{o.status.charAt(0) + o.status.slice(1).toLowerCase()}</Badge></div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        {/* quick actions */}
+        <Panel title="Quick actions">
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { href: "/provider/p_services/create", label: "Add service", icon: PlusCircle },
+              { href: "/provider/p_calendar", label: "View calendar", icon: CalendarDays },
+              { href: "/provider/p_earnings", label: "Withdraw", icon: Banknote },
+              { href: "/provider/p_messages", label: "Messages", icon: MessageCircle },
+            ].map((a) => (
+              <Link key={a.label} href={a.href} className="group flex flex-col items-center gap-2 rounded-2xl border border-border p-4 text-center text-xs font-semibold transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><a.icon className="h-5 w-5" /></span>
+                {a.label}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+            <p className="flex items-center gap-1.5 font-semibold text-foreground"><Sparkles className="h-3.5 w-3.5 text-primary" />{services.filter((s) => s.availability).length} active services</p>
+            <p className="mt-1">Available balance: <b className="text-foreground">{formatCurrency(finance.balances.available)}</b></p>
+          </div>
+        </Panel>
+      </div>
+
+      {/* recent reviews */}
+      <Panel title="Recent reviews" action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_reviews">All reviews <ArrowRight className="h-3 w-3" /></Link></Button>}>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PROVIDER_REVIEWS.slice(0, 3).map((r) => (
+            <div key={r.id} className="rounded-2xl border border-border p-4">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-9 w-9"><AvatarImage src={r.avatar} alt={r.customer} /><AvatarFallback className="bg-primary/10 text-[11px] font-bold text-primary">{getInitials(r.customer)}</AvatarFallback></Avatar>
+                <div className="min-w-0"><p className="truncate text-sm font-semibold">{r.customer}</p><Stars value={r.rating} /></div>
+              </div>
+              <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted-foreground">“{r.comment}”</p>
+              <p className="mt-2 truncate text-[11px] font-medium">{r.service} · {formatDate(r.date, { day: "numeric", month: "short" })}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
 }

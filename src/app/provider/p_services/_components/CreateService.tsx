@@ -71,7 +71,7 @@ export default function CreateService() {
       });
 
       toast.success(`Service "${newService.title}" created successfully!`);
-      router.push("/provider/services");
+      router.push("/provider/p_services");
     } catch {
       toast.error("Failed to create service. Please try again.");
     } finally {
@@ -264,7 +264,7 @@ export default function CreateService() {
             {/* Buttons */}
             <div className="pt-4 border-t border-border/60 flex items-center justify-end gap-3">
               <Button asChild variant="outline">
-                <Link href="/provider/services">Cancel</Link>
+                <Link href="/provider/p_services">Cancel</Link>
               </Button>
               <Button type="submit" disabled={isSubmitting} className="h-10 px-6 gap-2">
                 {isSubmitting ? (

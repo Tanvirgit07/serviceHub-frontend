@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import AppProvider from "@/provider/AppProvider";
 import AuthProvider from "@/provider/AuthProvider";
 import { Toaster } from "sonner";
 
-const montserrat = Montserrat({
+// Body / UI text: very readable at small sizes, tabular numbers for prices
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-montserrat",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+// Headings: friendly, modern geometric feel without being wide or shouty
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+// Bengali fallback so বাংলা text renders with a proper, readable typeface
+const hind = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  variable: "--font-hind",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -25,8 +41,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${montserrat.className} antialiased`}>
-        <NextTopLoader color="#0070f3" height={3} showSpinner={false} />
+      <body className={`${inter.variable} ${jakarta.variable} ${hind.variable} font-sans antialiased`}>
+        <NextTopLoader color="#e30b17" height={3} showSpinner={false} />
         <AppProvider>
           <AuthProvider>
             <div className="">{children}</div>

@@ -12,7 +12,8 @@ export function useSignup() {
     mutationFn: (payload: SignupPayload) => authApi.signup(payload),
     onSuccess: () => {
       toast.success("Account created successfully! Please sign in.");
-      router.push("/signin");
+      const cb = new URLSearchParams(window.location.search).get("callbackUrl");
+      router.push(cb && cb.startsWith("/") && !cb.startsWith("//") ? `/signin?callbackUrl=${encodeURIComponent(cb)}` : "/signin");
     },
     onError: (error: Error) => {
       toast.error(error.message || "Signup failed. Please try again.");

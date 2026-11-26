@@ -241,7 +241,7 @@ export default function AboutPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="rounded-lg text-sm">
-              <Link href="/provider/services/create">
+              <Link href="/provider/p_services/create">
                 Become a Service Provider
               </Link>
             </Button>

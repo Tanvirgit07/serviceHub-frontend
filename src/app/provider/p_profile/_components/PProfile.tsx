@@ -256,12 +256,9 @@ export default function PProfile() {
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Provider Profile
+                Business Profile
               </h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Verified Business
-              </span>
+
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
               Manage your business identity, service coverage areas, operating hours, and payout details.
