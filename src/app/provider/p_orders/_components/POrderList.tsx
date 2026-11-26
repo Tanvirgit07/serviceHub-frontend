@@ -2,26 +2,30 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Search,
   Calendar,
   User,
-  Mail,
+  Phone,
+  MapPin,
   CheckCircle2,
   XCircle,
-  ArrowUpDown,
   Check,
   X,
   Eye,
-  CreditCard,
   PackageCheck,
-  Sparkles,
+  Clock,
   Loader2,
-  AlertCircle,
+  ShoppingBag,
+  DollarSign,
+  Hourglass,
   Briefcase,
+  CalendarClock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -30,637 +34,345 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  useProviderOrders,
-  useUpdateOrderStatus,
-} from "@/features/orders/hooks/useOrders";
-import { Order, OrderStatus } from "@/features/orders/api/orders.api";
+import { useProviderOrdersData, type OrderStatus, type UiOrder } from "@/data/provider/ordersDemo";
+import { formatDate } from "@/data/customerData";
+import { cn } from "@/lib/utils";
+
+type Filter = "ALL" | OrderStatus;
+type Sort = "newest" | "oldest" | "amount-high" | "amount-low";
+
+const STATUS_STYLE: Record<OrderStatus, { label: string; chip: string; dot: string; icon: React.ElementType }> = {
+  PENDING: { label: "Pending action", chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400", dot: "bg-amber-500 animate-pulse", icon: Hourglass },
+  CONFIRMED: { label: "Confirmed", chip: "bg-blue-500/10 text-blue-600 dark:text-blue-400", dot: "bg-blue-500", icon: CheckCircle2 },
+  COMPLETED: { label: "Completed", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400", dot: "bg-emerald-500", icon: CheckCircle2 },
+  CANCELLED: { label: "Cancelled", chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400", dot: "bg-rose-500", icon: XCircle },
+};
+
+const TABS: { id: Filter; label: string }[] = [
+  { id: "ALL", label: "All" },
+  { id: "PENDING", label: "Pending" },
+  { id: "CONFIRMED", label: "Confirmed" },
+  { id: "COMPLETED", label: "Completed" },
+  { id: "CANCELLED", label: "Cancelled" },
+];
+
+function StatusChip({ status, className }: { status: OrderStatus; className?: string }) {
+  const s = STATUS_STYLE[status];
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold", s.chip, className)}>
+      <span className={cn("h-1.5 w-1.5 rounded-full", s.dot)} />
+      {s.label}
+    </span>
+  );
+}
 
 export default function POrderList() {
-  const { data: orders = [], isLoading, isError, error } = useProviderOrders();
-  const { updateOrderStatus, isPending: isUpdating } = useUpdateOrderStatus();
+  const { orders, isLoading, setStatus, isPending: isUpdating } = useProviderOrdersData();
 
-  // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
-  const [sortBy, setSortBy] = useState<
-    "newest" | "oldest" | "amount-high" | "amount-low"
-  >("newest");
+  const [statusFilter, setStatusFilter] = useState<Filter>("ALL");
+  const [sortBy, setSortBy] = useState<Sort>("newest");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedOrder = orders.find((o) => o.id === selectedId) ?? null;
 
-  // Selected Order for quick inspection & management dialog
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const counts = useMemo(() => {
+    const c: Record<Filter, number> = { ALL: orders.length, PENDING: 0, CONFIRMED: 0, COMPLETED: 0, CANCELLED: 0 };
+    orders.forEach((o) => { c[o.status] += 1; });
+    return c;
+  }, [orders]);
 
-  // Filtered & sorted orders
+  const revenue = useMemo(
+    () => orders.filter((o) => o.status === "COMPLETED").reduce((n, o) => n + o.price, 0),
+    [orders]
+  );
+
   const filteredOrders = useMemo(() => {
-    return (orders as Order[])
-      .filter((order: Order) => {
-        const query = searchQuery.toLowerCase().trim();
-        const shortId = order.id.slice(0, 8).toLowerCase();
-        const fullId = order.id.toLowerCase();
-        const serviceTitle = order.service?.title?.toLowerCase() || "";
-        const customerName = order.customer?.name?.toLowerCase() || "";
-        const customerEmail = order.customer?.email?.toLowerCase() || "";
-
+    const q = searchQuery.toLowerCase().trim();
+    return orders
+      .filter((o) => {
         const matchesSearch =
-          !query ||
-          shortId.includes(query) ||
-          fullId.includes(query) ||
-          serviceTitle.includes(query) ||
-          customerName.includes(query) ||
-          customerEmail.includes(query);
-
-        const matchesStatus =
-          statusFilter === "ALL" || order.status === statusFilter;
-
-        return matchesSearch && matchesStatus;
+          !q ||
+          o.orderNumber.toLowerCase().includes(q) ||
+          o.id.toLowerCase().includes(q) ||
+          o.serviceTitle.toLowerCase().includes(q) ||
+          o.customer.name.toLowerCase().includes(q) ||
+          (o.customer.email ?? "").toLowerCase().includes(q) ||
+          (o.customer.phone ?? "").includes(q);
+        return matchesSearch && (statusFilter === "ALL" || o.status === statusFilter);
       })
-      .sort((a: Order, b: Order) => {
-        const priceA = Number(a.service?.price || 0);
-        const priceB = Number(b.service?.price || 0);
-        const dateA = new Date(a.createdAt).getTime();
-        const dateB = new Date(b.createdAt).getTime();
-
-        if (sortBy === "amount-high") return priceB - priceA;
-        if (sortBy === "amount-low") return priceA - priceB;
-        if (sortBy === "oldest") return dateA - dateB;
-        return dateB - dateA;
+      .sort((a, b) => {
+        if (sortBy === "amount-high") return b.price - a.price;
+        if (sortBy === "amount-low") return a.price - b.price;
+        if (sortBy === "oldest") return a.bookingDate.localeCompare(b.bookingDate);
+        return b.bookingDate.localeCompare(a.bookingDate);
       });
   }, [orders, searchQuery, statusFilter, sortBy]);
 
-  // Handle status update
-  const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
-    updateOrderStatus(
-      { id: orderId, payload: { status: newStatus } },
-      {
-        onSuccess: (updatedOrder: Order) => {
-          if (selectedOrder && selectedOrder.id === orderId) {
-            setSelectedOrder({
-              ...selectedOrder,
-              ...updatedOrder,
-              status: newStatus,
-            });
-          }
-        },
-      }
-    );
-  };
-
-  // Status badge renderer
-  const renderStatusBadge = (status: OrderStatus) => {
-    switch (status) {
-      case "PENDING":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Pending Action
-          </span>
-        );
-      case "CONFIRMED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <CheckCircle2 className="h-3 w-3" />
-            Confirmed
-          </span>
-        );
-      case "COMPLETED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-3 w-3" />
-            Completed
-          </span>
-        );
-      case "CANCELLED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
-            <XCircle className="h-3 w-3" />
-            Cancelled
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
-
-  // KPI counts
-  const totalCount = orders.length;
-  const pendingCount = (orders as Order[]).filter(
-    (o: Order) => o.status === "PENDING"
-  ).length;
-  const confirmedCount = (orders as Order[]).filter(
-    (o: Order) => o.status === "CONFIRMED"
-  ).length;
-  const completedCount = (orders as Order[]).filter(
-    (o: Order) => o.status === "COMPLETED"
-  ).length;
+  const hasFilters = searchQuery !== "" || statusFilter !== "ALL";
+  const resetFilters = () => { setSearchQuery(""); setStatusFilter("ALL"); };
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
+        <Loader2 className="mb-3 h-8 w-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">Loading service bookings...</p>
       </div>
     );
   }
 
-  if (isError) {
-    return (
-      <div className="p-6 text-center space-y-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive mx-auto">
-          <AlertCircle className="h-6 w-6" />
-        </div>
-        <h2 className="text-xl font-bold text-foreground">Failed to Load Orders</h2>
-        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-          {error?.message || "Could not retrieve bookings. Please try again."}
-        </p>
-      </div>
-    );
-  }
+  const STATS = [
+    { icon: ShoppingBag, label: "Total bookings", value: String(orders.length) },
+    { icon: Hourglass, label: "Need your action", value: String(counts.PENDING) },
+    { icon: CalendarClock, label: "Upcoming jobs", value: String(counts.CONFIRMED) },
+    { icon: DollarSign, label: "Completed revenue", value: `$${revenue.toFixed(0)}` },
+  ];
+
+  const QuickActions = ({ order }: { order: UiOrder }) => (
+    <>
+      {order.status === "PENDING" && (
+        <>
+          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CONFIRMED")} className="h-10 gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm text-white shadow-2xs hover:bg-emerald-700">
+            <Check className="h-4 w-4" />Accept
+          </Button>
+          <Button variant="outline" size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CANCELLED")} className="h-10 gap-1.5 rounded-xl border-rose-200 px-3.5 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">
+            <X className="h-4 w-4" />Decline
+          </Button>
+        </>
+      )}
+      {order.status === "CONFIRMED" && (
+        <>
+          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "COMPLETED")} className="h-10 gap-1.5 rounded-xl px-4 text-sm shadow-2xs">
+            <CheckCircle2 className="h-4 w-4" />Complete
+          </Button>
+          <Button variant="outline" size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CANCELLED")} className="h-10 gap-1.5 rounded-xl border-rose-200 px-3.5 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">
+            <X className="h-4 w-4" />Cancel
+          </Button>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div className="p-6">
       <div className="space-y-6">
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Service Bookings
-              </h1>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-                {totalCount} Total
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Review and manage incoming customer bookings, order status, and job completion.
+        {/* Header */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Service Bookings</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Review incoming customer bookings, manage order status and track job completion.
             </p>
           </div>
-
-          <div className="flex items-center gap-2">
-            {pendingCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{pendingCount} Pending Orders Need Action</span>
-              </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {counts.PENDING > 0 && (
+              <button
+                type="button"
+                onClick={() => setStatusFilter("PENDING")}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-500/20 dark:text-amber-400"
+              >
+                <Hourglass className="h-4 w-4" />
+                {counts.PENDING} pending {counts.PENDING === 1 ? "order needs" : "orders need"} action
+              </button>
             )}
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold">
+              <Link href="/provider/p_calendar"><Calendar className="h-4 w-4" />Booking calendar</Link>
+            </Button>
           </div>
         </div>
 
-        {/* Minimal Search & Filter Toolbar */}
-        <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs space-y-3.5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
+              <div>
+                <p className="text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Toolbar */}
+        <div className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Search by order #, service, customer, email..."
+                placeholder="Search by order #, service, customer, email or phone..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9.5 pr-8 h-9 text-xs sm:text-sm rounded-xl bg-muted/30 border-border/70"
+                aria-label="Search bookings"
+                className="h-12 rounded-xl border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
               />
               {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-                >
-                  <X className="h-3.5 w-3.5" />
+                <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as Sort)}>
+              <SelectTrigger aria-label="Sort bookings" className="h-12 w-full rounded-xl text-sm lg:w-[230px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Booking: Newest first</SelectItem>
+                <SelectItem value="oldest">Booking: Oldest first</SelectItem>
+                <SelectItem value="amount-high">Amount: High to low</SelectItem>
+                <SelectItem value="amount-low">Amount: Low to high</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-            {/* Status Tabs & Sort */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Status Tabs */}
-              <div className="flex flex-wrap items-center rounded-xl border border-border/70 bg-muted/30 p-1 text-xs">
-                <button
-                  onClick={() => setStatusFilter("ALL")}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    statusFilter === "ALL"
-                      ? "bg-card text-foreground shadow-xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  All ({totalCount})
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {TABS.map((t) => (
+                <button key={t.id} type="button" onClick={() => setStatusFilter(t.id)}
+                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
+                    statusFilter === t.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+                  {t.label}
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", statusFilter === t.id ? "bg-primary-foreground/20" : "bg-muted")}>{counts[t.id]}</span>
                 </button>
-                <button
-                  onClick={() => setStatusFilter("PENDING")}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    statusFilter === "PENDING"
-                      ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Pending ({pendingCount})
-                </button>
-                <button
-                  onClick={() => setStatusFilter("CONFIRMED")}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    statusFilter === "CONFIRMED"
-                      ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Confirmed ({confirmedCount})
-                </button>
-                <button
-                  onClick={() => setStatusFilter("COMPLETED")}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    statusFilter === "COMPLETED"
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Completed ({completedCount})
-                </button>
-              </div>
-
-              {/* Sort Selector */}
-              <div className="flex items-center gap-1.5 rounded-xl border border-border/70 bg-card px-2.5 py-1.5 text-xs">
-                <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(
-                      e.target.value as
-                        | "newest"
-                        | "oldest"
-                        | "amount-high"
-                        | "amount-low"
-                    )
-                  }
-                  className="bg-transparent text-foreground font-medium focus:outline-none cursor-pointer text-xs"
-                >
-                  <option value="newest">Booking: Newest First</option>
-                  <option value="oldest">Booking: Oldest First</option>
-                  <option value="amount-high">Amount: High to Low</option>
-                  <option value="amount-low">Amount: Low to High</option>
-                </select>
-              </div>
+              ))}
             </div>
+            <p className="text-sm text-muted-foreground">
+              Showing <span className="font-bold text-foreground">{filteredOrders.length}</span> of {orders.length}
+              {hasFilters && (
+                <button type="button" onClick={resetFilters} className="ml-3 inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                  <X className="h-3.5 w-3.5" />Clear filters
+                </button>
+              )}
+            </p>
           </div>
         </div>
 
-        {/* Orders List View */}
+        {/* Orders */}
         {filteredOrders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border/80 bg-card p-12 text-center space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted mx-auto text-muted-foreground">
-              <PackageCheck className="h-6 w-6" />
-            </div>
+          <div className="space-y-4 rounded-3xl border border-dashed border-border/80 bg-card p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><PackageCheck className="h-7 w-7" /></div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-foreground">No bookings found</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
-                No orders match your current search or status filter.
-              </p>
+              <h3 className="text-lg font-bold text-foreground">No bookings found</h3>
+              <p className="mx-auto max-w-sm text-sm text-muted-foreground">No orders match your current search or status filter.</p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  setStatusFilter("ALL");
-                }}
-                className="text-xs"
-              >
-                Reset Filters
-              </Button>
-            </div>
+            <Button variant="outline" onClick={resetFilters} className="h-10 rounded-xl">Reset filters</Button>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredOrders.map((order: Order) => {
-              const formattedPrice = Number(order.service?.price || 0).toFixed(2);
-              const formattedDate = new Date(order.createdAt).toLocaleDateString(
-                "en-US",
-                {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                }
-              );
+          <div className="space-y-4">
+            {filteredOrders.map((order) => (
+              <div key={order.id} className="group overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+                <div className="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center">
+                  {/* Thumb */}
+                  <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-2xl bg-muted lg:h-28 lg:w-40">
+                    {order.serviceImage ? (
+                      <Image src={order.serviceImage} alt={order.serviceTitle} fill sizes="(max-width:1024px) 100vw, 160px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-primary"><Briefcase className="h-8 w-8" /></div>
+                    )}
+                    {order.category && <span className="absolute left-2.5 top-2.5 rounded-full bg-background/90 px-2.5 py-0.5 text-xs font-semibold text-foreground backdrop-blur">{order.category}</span>}
+                  </div>
 
-              return (
-                <div
-                  key={order.id}
-                  className="group flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs hover:border-primary/40 hover:shadow-xs transition-all"
-                >
-                  {/* Left: Thumbnail & Service Info */}
-                  <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                    <div className="flex h-16 w-16 sm:h-18 sm:w-18 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/60 text-muted-foreground group-hover:bg-primary/5 transition-colors">
-                      <Briefcase className="h-7 w-7 text-primary" />
+                  {/* Info */}
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-mono text-sm font-bold text-foreground">#{order.orderNumber.replace(/^ORD-/, "")}</span>
+                      <StatusChip status={order.status} />
                     </div>
-
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-foreground">
-                          #{order.id.slice(0, 8).toUpperCase()}
+                    <Link href={`/provider/p_orders/${order.id}`} className="block truncate text-lg font-bold text-foreground transition-colors hover:text-primary" title={order.serviceTitle}>
+                      {order.serviceTitle}
+                    </Link>
+                    <div className="grid gap-x-6 gap-y-1.5 text-sm text-muted-foreground sm:grid-cols-2">
+                      <span className="flex items-center gap-2"><User className="h-4 w-4 shrink-0" /><span className="truncate font-medium text-foreground">{order.customer.name}</span></span>
+                      {order.customer.phone && <span className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0" />{order.customer.phone}</span>}
+                      {order.scheduledDate && (
+                        <span className="flex flex-wrap items-center gap-x-2">
+                          <Calendar className="h-4 w-4 shrink-0 text-primary" />{formatDate(order.scheduledDate, { weekday: "short", day: "numeric", month: "short" })}
+                          {order.scheduledTimeSlot && <span className="flex items-center gap-1 text-xs"><Clock className="h-3.5 w-3.5" />{order.scheduledTimeSlot}</span>}
                         </span>
-                        {renderStatusBadge(order.status)}
-                      </div>
-
-                      <Link
-                        href={`/provider/p_orders/${order.id}`}
-                        className="text-sm sm:text-base font-bold text-foreground hover:text-primary transition-colors truncate block"
-                        title={order.service?.title}
-                      >
-                        {order.service?.title || "Service Title"}
-                      </Link>
-
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground pt-0.5">
-                        <span className="flex items-center gap-1 font-medium text-foreground">
-                          <User className="h-3.5 w-3.5 text-muted-foreground" />
-                          {order.customer?.name || "Customer"}
-                        </span>
-                        {order.customer?.email && (
-                          <>
-                            <span className="text-muted-foreground">•</span>
-                            <span className="flex items-center gap-1">
-                              <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                              {order.customer.email}
-                            </span>
-                          </>
-                        )}
-                        <span className="text-muted-foreground">•</span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-primary" />
-                          {formattedDate}
-                        </span>
-                      </div>
+                      )}
+                      {order.customer.address && <span className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" /><span className="truncate">{order.customer.address}</span></span>}
                     </div>
                   </div>
 
-                  {/* Right: Pricing, Status Management & Actions */}
-                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-border/40">
-                    {/* Price */}
-                    <div className="text-left lg:text-right">
-                      <span className="text-base sm:text-lg font-extrabold text-foreground tracking-tight block">
-                        ${formattedPrice}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                        <CreditCard className="h-3 w-3" />
-                        Service Rate
-                      </span>
+                  {/* Price + actions */}
+                  <div className="flex shrink-0 flex-col gap-3 border-t border-border/50 pt-4 lg:w-[270px] lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                    <div className="flex items-end justify-between">
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground">Service rate</p>
+                        <p className="text-2xl font-extrabold tracking-tight text-foreground">${order.price.toFixed(2)}</p>
+                      </div>
+                      {order.paymentStatus && (
+                        <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", order.paymentStatus === "PAID" ? "bg-emerald-500/10 text-emerald-600" : order.paymentStatus === "REFUNDED" ? "bg-muted text-muted-foreground" : "bg-amber-500/10 text-amber-600")}>
+                          {order.paymentStatus === "PAID" ? "Paid" : order.paymentStatus === "REFUNDED" ? "Refunded" : "Payment due"}
+                        </span>
+                      )}
                     </div>
-
-                    {/* Quick Status Action Buttons */}
-                    <div className="flex items-center gap-2">
-                      {order.status === "PENDING" && (
-                        <>
-                          <Button
-                            size="sm"
-                            disabled={isUpdating}
-                            onClick={() =>
-                              handleStatusChange(order.id, "CONFIRMED")
-                            }
-                            className="h-8 px-3 text-xs rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white gap-1 shadow-2xs"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            <span>Accept</span>
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isUpdating}
-                            onClick={() =>
-                              handleStatusChange(order.id, "CANCELLED")
-                            }
-                            className="h-8 px-2.5 text-xs rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                            <span>Decline</span>
-                          </Button>
-                        </>
-                      )}
-
-                      {order.status === "CONFIRMED" && (
-                        <>
-                          <Button
-                            size="sm"
-                            disabled={isUpdating}
-                            onClick={() =>
-                              handleStatusChange(order.id, "COMPLETED")
-                            }
-                            className="h-8 px-3 text-xs rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground gap-1 shadow-2xs"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Complete</span>
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isUpdating}
-                            onClick={() =>
-                              handleStatusChange(order.id, "CANCELLED")
-                            }
-                            className="h-8 px-2.5 text-xs rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                            <span>Cancel</span>
-                          </Button>
-                        </>
-                      )}
-
-                      {/* View Details Button */}
-                      <Button asChild variant="outline" size="sm" className="h-8 px-2.5 text-xs rounded-xl gap-1">
-                        <Link href={`/provider/p_orders/${order.id}`}>
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>Details</span>
-                        </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <QuickActions order={order} />
+                      <Button asChild variant="outline" size="sm" className="h-10 gap-1.5 rounded-xl px-3.5 text-sm">
+                        <Link href={`/provider/p_orders/${order.id}`}><Eye className="h-4 w-4" />Details</Link>
                       </Button>
-
-                      {/* Quick Inspect Dialog Button */}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSelectedOrder(order)}
-                        className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-                        title="Quick Manage"
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => setSelectedId(order.id)} className="h-10 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground">
                         Status
                       </Button>
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Quick Order Inspection & Management Dialog */}
-      <Dialog
-        open={!!selectedOrder}
-        onOpenChange={(open) => !open && setSelectedOrder(null)}
-      >
-        <DialogContent className="sm:max-w-lg rounded-2xl">
-          <DialogHeader>
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <div>
-                <DialogTitle className="text-base font-bold flex items-center gap-2">
-                  <span>
-                    Booking #{selectedOrder?.id.slice(0, 8).toUpperCase()}
-                  </span>
-                  {selectedOrder && renderStatusBadge(selectedOrder.status)}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  Booked on{" "}
-                  {selectedOrder &&
-                    new Date(selectedOrder.createdAt).toLocaleDateString(
-                      "en-US",
-                      {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      }
-                    )}
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
+      {/* Quick manage dialog */}
+      <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedId(null)}>
+        <DialogContent className="rounded-2xl sm:max-w-lg">
           {selectedOrder && (
-            <div className="space-y-4 py-2 text-xs">
-              {/* Service Preview */}
-              <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-primary">
-                  <Briefcase className="h-6 w-6" />
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex flex-wrap items-center gap-2 text-lg font-bold">
+                  Booking #{selectedOrder.orderNumber.replace(/^ORD-/, "")}
+                  <StatusChip status={selectedOrder.status} />
+                </DialogTitle>
+                <DialogDescription className="text-sm">Booked on {formatDate(selectedOrder.bookingDate, { day: "numeric", month: "long", year: "numeric" })}</DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-sm">
+                <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-3.5">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Briefcase className="h-6 w-6" /></span>
+                  <div className="min-w-0">
+                    <h4 className="truncate font-bold text-foreground">{selectedOrder.serviceTitle}</h4>
+                    <p className="line-clamp-1 text-xs text-muted-foreground">{selectedOrder.serviceDescription}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-foreground text-xs sm:text-sm">
-                    {selectedOrder.service?.title}
-                  </h4>
-                  <p className="text-[11px] text-muted-foreground line-clamp-1">
-                    {selectedOrder.service?.description}
-                  </p>
+
+                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-3.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Customer</p>
+                  <p className="flex items-center gap-2 font-semibold text-foreground"><User className="h-4 w-4 text-primary" />{selectedOrder.customer.name}</p>
+                  {selectedOrder.customer.email && <a href={`mailto:${selectedOrder.customer.email}`} className="block text-primary hover:underline">{selectedOrder.customer.email}</a>}
+                  {selectedOrder.customer.phone && <p className="text-muted-foreground">{selectedOrder.customer.phone}</p>}
+                </div>
+
+                <div className="flex justify-between rounded-2xl border border-border/60 p-3.5 text-base font-bold text-foreground">
+                  <span>Total amount</span><span>${selectedOrder.price.toFixed(2)}</span>
+                </div>
+
+                <div className="space-y-2.5 rounded-2xl border border-border/60 bg-muted/30 p-3.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Update booking status</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {([["PENDING", "Pending"], ["CONFIRMED", "Confirm"], ["COMPLETED", "Complete"], ["CANCELLED", "Cancel"]] as const).map(([st, label]) => (
+                      <Button key={st} size="sm" disabled={isUpdating} variant={selectedOrder.status === st ? (st === "CANCELLED" ? "destructive" : "default") : "outline"} onClick={() => setStatus(selectedOrder.id, st)} className="h-10 rounded-xl text-sm">
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Customer Information */}
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3 space-y-2">
-                <span className="text-[10px] text-muted-foreground uppercase font-bold block">
-                  Customer Information
-                </span>
-                <div className="space-y-1">
-                  <p className="font-semibold text-foreground flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-primary" />
-                    {selectedOrder.customer?.name || "Customer"}
-                  </p>
-                  {selectedOrder.customer?.email && (
-                    <p className="text-muted-foreground flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                      <a
-                        href={`mailto:${selectedOrder.customer.email}`}
-                        className="text-primary hover:underline"
-                      >
-                        {selectedOrder.customer.email}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Billing Breakdown */}
-              <div className="rounded-xl border border-border/60 bg-card p-3 space-y-1.5">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Service Rate</span>
-                  <span>
-                    ${Number(selectedOrder.service?.price || 0).toFixed(2)}
-                  </span>
-                </div>
-                <div className="border-t border-border/50 pt-1.5 flex justify-between font-bold text-foreground text-sm">
-                  <span>Total Amount</span>
-                  <span>
-                    ${Number(selectedOrder.service?.price || 0).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Change Status Controls */}
-              <div className="rounded-xl border border-border/60 bg-muted/30 p-3 space-y-2">
-                <span className="text-[10px] text-muted-foreground uppercase font-bold block">
-                  Update Booking Status
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    disabled={isUpdating}
-                    variant={
-                      selectedOrder.status === "PENDING" ? "default" : "outline"
-                    }
-                    onClick={() =>
-                      handleStatusChange(selectedOrder.id, "PENDING")
-                    }
-                    className="h-8 text-xs rounded-xl"
-                  >
-                    Pending
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={isUpdating}
-                    variant={
-                      selectedOrder.status === "CONFIRMED"
-                        ? "default"
-                        : "outline"
-                    }
-                    onClick={() =>
-                      handleStatusChange(selectedOrder.id, "CONFIRMED")
-                    }
-                    className="h-8 text-xs rounded-xl"
-                  >
-                    Confirm
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={isUpdating}
-                    variant={
-                      selectedOrder.status === "COMPLETED"
-                        ? "default"
-                        : "outline"
-                    }
-                    onClick={() =>
-                      handleStatusChange(selectedOrder.id, "COMPLETED")
-                    }
-                    className="h-8 text-xs rounded-xl"
-                  >
-                    Complete
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={isUpdating}
-                    variant={
-                      selectedOrder.status === "CANCELLED"
-                        ? "destructive"
-                        : "outline"
-                    }
-                    onClick={() =>
-                      handleStatusChange(selectedOrder.id, "CANCELLED")
-                    }
-                    className="h-8 text-xs rounded-xl"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            </div>
+              <DialogFooter className="flex-row items-center justify-between gap-2 sm:justify-between">
+                <Button variant="outline" onClick={() => setSelectedId(null)} className="h-10 rounded-xl">Close</Button>
+                <Button asChild className="h-10 rounded-xl"><Link href={`/provider/p_orders/${selectedOrder.id}`}>Full order page →</Link></Button>
+              </DialogFooter>
+            </>
           )}
-
-          <DialogFooter className="pt-2 flex flex-row items-center justify-between gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSelectedOrder(null)}
-              className="text-xs rounded-xl"
-            >
-              Close
-            </Button>
-            {selectedOrder && (
-              <Button asChild size="sm" className="text-xs rounded-xl">
-                <Link href={`/provider/p_orders/${selectedOrder.id}`}>
-                  Full Order Page →
-                </Link>
-              </Button>
-            )}
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

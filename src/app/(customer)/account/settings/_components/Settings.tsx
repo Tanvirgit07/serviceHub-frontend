@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, BadgeCheck, Bell, Eye, EyeOff, LogOut, Monitor, Shield, Smartphone, Trash2, UserX, Laptop } from "lucide-react";
+import { AlertTriangle, Check, KeyRound, Lock, ShieldCheck, BadgeCheck, Bell, Eye, EyeOff, LogOut, Monitor, Shield, Smartphone, Trash2, UserX, Laptop } from "lucide-react";
 import { useLogout } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { cn } from "@/lib/utils";
 import { readStorage, writeStorage } from "@/data/customerData";
 
@@ -106,7 +106,7 @@ export default function Settings() {
   };
 
   return (
-    <DashboardPage className="max-w-4xl">
+    <AccountPage>
       <PageHeader title="Account Settings" description="Control your security, notifications and privacy." />
 
       <div className="flex gap-1.5 overflow-x-auto rounded-xl bg-muted p-1">
@@ -127,36 +127,71 @@ export default function Settings() {
       {tab === "security" && (
         <>
           <Card title="Change password" description="Use a strong password you don't use elsewhere.">
-            <form onSubmit={changePassword} className="grid max-w-md gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="pw-cur">Current password</Label>
-                <Input id="pw-cur" type={showPw ? "text" : "password"} value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="pw-new">New password</Label>
-                  <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
-                    {showPw ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{showPw ? "Hide" : "Show"}
-                  </button>
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+              <form onSubmit={changePassword} className="grid content-start gap-5">
+                <div className="space-y-2">
+                  <Label htmlFor="pw-cur" className="text-sm font-semibold">Current password</Label>
+                  <Input id="pw-cur" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="Enter your current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
                 </div>
-                <Input id="pw-new" type={showPw ? "text" : "password"} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
-                {pw.next && (
-                  <div className="space-y-1">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4].map((i) => (
-                        <span key={i} className={cn("h-1.5 flex-1 rounded-full", i <= score ? (score <= 1 ? "bg-rose-500" : score <= 2 ? "bg-amber-500" : "bg-emerald-500") : "bg-muted")} />
-                      ))}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground">{meter}</p>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="pw-new" className="text-sm font-semibold">New password</Label>
+                    <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+                      {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{showPw ? "Hide" : "Show"}
+                    </button>
                   </div>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="pw-conf">Confirm new password</Label>
-                <Input id="pw-conf" type={showPw ? "text" : "password"} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
-              </div>
-              <Button type="submit" className="w-fit">Update password</Button>
-            </form>
+                  <Input id="pw-new" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="At least 8 characters" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
+                  {pw.next && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex gap-1.5">
+                        {[1, 2, 3, 4].map((i) => (
+                          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i <= score ? (score <= 1 ? "bg-rose-500" : score <= 2 ? "bg-amber-500" : "bg-emerald-500") : "bg-muted")} />
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{meter}</p>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pw-conf" className="text-sm font-semibold">Confirm new password</Label>
+                  <Input id="pw-conf" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="Re-enter the new password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+                </div>
+                <Button type="submit" size="lg" className="h-12 w-full gap-2 rounded-xl text-sm font-semibold sm:w-fit sm:px-8">
+                  <KeyRound className="h-4 w-4" />Update password
+                </Button>
+              </form>
+
+              {/* Password guide */}
+              <aside className="self-start rounded-2xl border border-border/70 bg-muted/40 p-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-5 w-5" /></span>
+                  <div>
+                    <p className="text-sm font-bold">Keep your account safe</p>
+                    <p className="text-xs text-muted-foreground">Your password should meet these rules</p>
+                  </div>
+                </div>
+                <ul className="mt-5 space-y-3">
+                  {[
+                    { ok: pw.next.length >= 8, label: "At least 8 characters" },
+                    { ok: /[A-Z]/.test(pw.next) && /[a-z]/.test(pw.next), label: "Upper and lower case letters" },
+                    { ok: /\d/.test(pw.next), label: "At least one number" },
+                    { ok: /[^A-Za-z0-9]/.test(pw.next), label: "At least one symbol (e.g. ! @ #)" },
+                    { ok: !!pw.confirm && pw.next === pw.confirm, label: "Both passwords match" },
+                  ].map((r) => (
+                    <li key={r.label} className={cn("flex items-center gap-3 text-sm transition-colors", r.ok ? "font-medium text-foreground" : "text-muted-foreground")}>
+                      <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors", r.ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-border bg-background")}>
+                        {r.ok && <Check className="h-3 w-3" />}
+                      </span>
+                      {r.label}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex items-start gap-3 rounded-xl border border-border/70 bg-background p-4 text-xs leading-relaxed text-muted-foreground">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+                  Never share your password with anyone, including ServiceHub support. We will never ask for it.
+                </div>
+              </aside>
+            </div>
           </Card>
 
           <Card title="Verification" description="Verified contact details help providers and support reach you.">
@@ -266,6 +301,6 @@ export default function Settings() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </DashboardPage>
+    </AccountPage>
   );
 }

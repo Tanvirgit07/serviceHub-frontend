@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Search, ShoppingBag, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/customer/StatusBadge";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
@@ -30,7 +30,7 @@ export default function MyOrders() {
   const payNow = (o: OrderItem) => o.paymentStatus === "PENDING" && o.status !== "CANCELLED";
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="My Orders" description="Track every service you've requested, paid for and completed."
         actions={<Button asChild><Link href="/services">New booking</Link></Button>} />
 
@@ -56,7 +56,7 @@ export default function MyOrders() {
           <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                <tr>{["Order", "Service", "Provider", "Date", "Amount", "Status", ""].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+                <tr>{["Order", "Service", "Provider", "Date", "Amount", "Status", ""].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Amount" ? "pr-8 lg:pr-12" : h === "Status" ? "pl-8 lg:pl-12" : ""}`}>{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {list.map((o) => (
@@ -65,8 +65,8 @@ export default function MyOrders() {
                     <td className="px-4 py-3"><div className="flex items-center gap-3"><div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-muted"><Image src={o.serviceImage} alt="" fill sizes="40px" className="object-cover" /></div><span className="line-clamp-1 max-w-[200px] font-medium">{o.serviceTitle}</span></div></td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{o.provider.name}</td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(o.bookingDate)}</td>
-                    <td className="px-4 py-3 font-semibold">{formatCurrency(o.totalAmount)}</td>
-                    <td className="px-4 py-3"><div className="flex flex-col items-start gap-1"><OrderStatusBadge status={o.status} /><PaymentStatusBadge status={o.paymentStatus} /></div></td>
+                    <td className="px-4 py-3 pr-8 font-semibold lg:pr-12">{formatCurrency(o.totalAmount)}</td>
+                    <td className="px-4 py-3 pl-8 lg:pl-12"><div className="flex flex-col items-start gap-1"><OrderStatusBadge status={o.status} /><PaymentStatusBadge status={o.paymentStatus} /></div></td>
                     <td className="px-4 py-3"><div className="flex justify-end gap-2">
                       {payNow(o) && <Button asChild size="sm"><Link href={`/checkout?order=${o.orderNumber}`}><CreditCard />Pay now</Link></Button>}
                       <Button asChild size="sm" variant="outline"><Link href={`/account/my-orders/${o.id}`}>Details</Link></Button>
@@ -94,6 +94,6 @@ export default function MyOrders() {
           </div>
         </>
       )}
-    </DashboardPage>
+    </AccountPage>
   );
 }

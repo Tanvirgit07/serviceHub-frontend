@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Ban, CalendarPlus, CalendarClock, Clock, FileText, MapPin, MessageCircle, Navigation, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DashboardPage } from "@/components/customer/PageHeader";
+import { AccountPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { OrderStatusBadge } from "@/components/customer/StatusBadge";
 import { getStoredOrderById, type OrderItem } from "@/data/ordersData";
@@ -21,14 +21,14 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
   const load = () => setO(getStoredOrderById(bookingId) ?? null);
   useEffect(load, [bookingId]);
 
-  if (o === undefined) return <DashboardPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></DashboardPage>;
-  if (o === null) return <DashboardPage><EmptyState icon={FileText} title="Booking not found" action={<Button asChild><Link href="/account/bookings">Back to bookings</Link></Button>} /></DashboardPage>;
+  if (o === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
+  if (o === null) return <AccountPage><EmptyState icon={FileText} title="Booking not found" action={<Button asChild><Link href="/account/bookings">Back to bookings</Link></Button>} /></AccountPage>;
 
   const editable = o.status === "PENDING" || o.status === "CONFIRMED";
   const d = monthDay(o.scheduledDate);
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <Link href="/account/bookings" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to bookings</Link>
 
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
@@ -80,6 +80,6 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
       </div>
       <RescheduleDialog order={o} open={resched} onOpenChange={setResched} onDone={load} />
       <CancelDialog order={o} open={cancel} onOpenChange={setCancel} onDone={load} />
-    </DashboardPage>
+    </AccountPage>
   );
 }

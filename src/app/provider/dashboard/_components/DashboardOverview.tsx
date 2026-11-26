@@ -56,7 +56,7 @@ export default function DashboardOverview() {
   const delta = prevMonth ? Math.round(((finance.balances.thisMonth - prevMonth) / prevMonth) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="w-full space-y-6 p-6">
       {/* welcome */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-red-700 to-red-950 p-6 text-primary-foreground shadow-sm sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />

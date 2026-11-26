@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { getStoredOrders } from "@/data/ordersData";
 import {
   CURRENT_CUSTOMER, INITIAL_MY_REVIEWS, formatDate, getFavoriteIds, getInitials, readStorage, writeStorage,
@@ -94,7 +94,7 @@ export default function Profile() {
   );
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="My Profile" description="Manage your personal information." />
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -163,6 +163,6 @@ export default function Profile() {
           </div>
         )}
       </section>
-    </DashboardPage>
+    </AccountPage>
   );
 }

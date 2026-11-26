@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -12,8 +13,7 @@ import {
   ArrowRight,
   UserCheck,
   Briefcase,
-  Wrench,
-} from "lucide-react";
+  } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -60,14 +60,7 @@ export default function SignupFrom() {
       <div>
         {/* Brand Logo & Header */}
         <div className="flex flex-col items-center text-center space-y-2 mb-6">
-          <Link href="/" className="inline-flex items-center gap-2 mb-1">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Wrench className="h-5 w-5" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">
-              Service<span className="text-primary font-extrabold">Hub</span>
-            </span>
-          </Link>
+          <Logo href="/" size="lg" className="mb-1" />
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Create an Account
           </h1>

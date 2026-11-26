@@ -254,7 +254,7 @@ export default function Sidebar({
           ) : (
             <div className="flex flex-col gap-1 overflow-hidden" onClick={closeMobile}>
               <Logo href="/provider/dashboard" size="sm" />
-              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>Provider</span>
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
               </span>
@@ -311,7 +311,7 @@ export default function Sidebar({
                   {isCollapsed ? (
                     <div className="my-2 border-t border-border/50" />
                   ) : (
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70 mb-1.5">
                       {section.title}
                     </p>
                   )}
@@ -334,10 +334,10 @@ export default function Sidebar({
                       href={item.href}
                       onClick={closeMobile}
                       title={isCollapsed ? item.title : undefined}
-                      className={`group flex items-center rounded-xl text-xs font-medium transition-all ${
+                      className={`group relative flex items-center rounded-xl text-sm font-medium transition-all ${
                         isCollapsed
-                          ? "h-10 w-10 mx-auto justify-center"
-                          : "h-9 px-3 gap-3"
+                          ? "h-11 w-11 mx-auto justify-center"
+                          : "h-11 px-3.5 gap-3"
                       } ${
                         isActive
                           ? "bg-primary text-primary-foreground shadow-2xs font-semibold"
@@ -345,7 +345,7 @@ export default function Sidebar({
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                        className={`h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                           isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
                         }`}
                       />
@@ -355,7 +355,7 @@ export default function Sidebar({
                           <span className="truncate">{item.title}</span>
                           {item.badge && (
                             <span
-                              className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold uppercase ${
+                              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                                 isActive
                                   ? "bg-primary-foreground/20 text-primary-foreground"
                                   : "bg-primary/10 text-primary"
@@ -381,8 +381,8 @@ export default function Sidebar({
           href="/account"
           onClick={closeMobile}
           title="Switch to customer view"
-          className={`flex items-center rounded-xl border border-dashed border-border text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary ${
-            isCollapsed ? "mx-auto h-10 w-10 justify-center" : "h-9 gap-2 px-3"
+          className={`flex items-center rounded-xl border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary ${
+            isCollapsed ? "mx-auto h-11 w-11 justify-center" : "h-10 gap-2 px-3 text-sm"
           }`}
         >
           <Repeat className="h-4 w-4 shrink-0" />
@@ -428,10 +428,10 @@ export default function Sidebar({
                 </AvatarFallback>
               </Avatar>
               <div className="overflow-hidden text-left">
-                <p className="truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                   {user?.name || "Service Partner"}
                 </p>
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground truncate">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground truncate">
                   <Sparkles className="h-3 w-3 text-primary shrink-0" />
                   <span className="truncate">Verified Partner</span>
                 </div>
@@ -458,7 +458,7 @@ export default function Sidebar({
       {/* Desktop Sidebar */}
       <aside
         className={`hidden md:flex flex-col shrink-0 border-r border-border/60 bg-card transition-all duration-300 ease-in-out sticky top-0 h-screen z-30 ${
-          isCollapsed ? "w-[72px]" : "w-64"
+          isCollapsed ? "w-[80px]" : "w-72"
         } ${className}`}
       >
         {renderNavContent()}

@@ -9,9 +9,6 @@ export const metadata = {
 
 export default function ProviderProfilePage() {
   return (
-    <>
-      <ProfileOverview />
-      <PProfile />
-    </>
+    <PProfile overview={<ProfileOverview />} />
   );
 }

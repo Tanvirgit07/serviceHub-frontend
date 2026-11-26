@@ -6,7 +6,7 @@ import Image from "next/image";
 import { BadgeCheck, Heart, MapPin, Star, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { getStoredServices, type Service } from "@/data/servicesData";
 import { PROVIDERS, formatCurrency, getFavoriteIds, toggleFavoriteId } from "@/data/customerData";
@@ -23,7 +23,7 @@ export default function Favorites() {
   const remove = (id: string) => setIds(toggleFavoriteId(id));
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="Favorites" description="Services and providers you've saved for later." />
       <div className="flex gap-1 rounded-xl border border-border bg-card p-1 sm:w-fit">
         {([["services", "Services", saved.length, Heart], ["providers", "Providers", providers.length, Users]] as const).map(([k, label, n, Icon]) => (
@@ -71,6 +71,6 @@ export default function Favorites() {
           ))}
         </div>
       )}
-    </DashboardPage>
+    </AccountPage>
   );
 }

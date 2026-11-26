@@ -1,5 +1,7 @@
 "use client";
 
+import { isRichTextEmpty, stripHtml } from "@/lib/richText";
+import RichTextEditor from "@/components/shared/RichTextEditor";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -116,7 +118,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
       return;
     }
 
-    if (!description.trim()) {
+    if (isRichTextEmpty(description)) {
       toast.error("Please enter a description for your service.");
       return;
     }
@@ -133,8 +135,8 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
   };
 
   return (
-    <div className="py-6 sm:py-10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl space-y-6">
+    <div className="p-6">
+      <div className="w-full space-y-6">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
@@ -280,13 +282,10 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
                       <FileText className="h-3.5 w-3.5 text-muted-foreground" />
                       Service Description *
                     </label>
-                    <textarea
-                      rows={5}
-                      placeholder="Describe what is included, technician experience, standard turnaround time, and safety measures..."
+                    <RichTextEditor
                       value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      required
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      onChange={setDescription}
+                      placeholder="Describe what is included, technician experience, standard turnaround time, and safety measures..."
                     />
                     <p className="text-[11px] text-muted-foreground">
                       Detailed descriptions help build trust and improve booking conversion rates.
@@ -372,7 +371,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
                   </h3>
 
                   <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-                    {description.trim() ||
+                    {stripHtml(description) ||
                       "Your service description will appear here as customers browse services on the marketplace..."}
                   </p>
 

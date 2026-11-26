@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, Paperclip, RotateCcw, Send, Ticket } from "luc
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { DashboardPage } from "@/components/customer/PageHeader";
+import { AccountPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { TicketStatusBadge } from "@/components/customer/StatusBadge";
 import { cn } from "@/lib/utils";
@@ -67,19 +67,19 @@ export default function TicketDetails({ ticketId }: { ticketId: string }) {
     toast.success(status === "RESOLVED" ? "Ticket marked as resolved" : "Ticket reopened");
   };
 
-  if (!loaded) return <DashboardPage><div className="h-64 animate-pulse rounded-2xl bg-muted" /></DashboardPage>;
+  if (!loaded) return <AccountPage><div className="h-64 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
 
   if (!ticket)
     return (
-      <DashboardPage>
+      <AccountPage>
         <EmptyState icon={Ticket} title="Ticket not found" description={`We couldn't find ticket ${ticketId}.`} action={<Button asChild><Link href="/account/support">Back to support</Link></Button>} />
-      </DashboardPage>
+      </AccountPage>
     );
 
   const closed = ticket.status === "RESOLVED" || ticket.status === "CLOSED";
 
   return (
-    <DashboardPage className="max-w-4xl">
+    <AccountPage>
       <Link href="/account/support" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back to support</Link>
 
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
@@ -149,6 +149,6 @@ export default function TicketDetails({ ticketId }: { ticketId: string }) {
           <Button type="submit" size="icon" disabled={!reply.trim()} aria-label="Send reply"><Send className="h-4 w-4" /></Button>
         </form>
       </section>
-    </DashboardPage>
+    </AccountPage>
   );
 }

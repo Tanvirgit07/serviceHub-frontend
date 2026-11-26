@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Bell, CalendarClock, CheckCircle2, Clock, Compass, Heart, LifeBuoy, ShoppingBag, Sparkles, Hourglass, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { StatCard } from "@/components/customer/StatCard";
 import { ServiceCard } from "@/components/customer/ServiceCard";
 import { OrderStatusBadge } from "@/components/customer/StatusBadge";
@@ -36,7 +36,7 @@ export default function DashboardOverview() {
   const first = CURRENT_CUSTOMER.name.split(" ")[0];
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-red-900 p-6 text-white shadow-lg sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-red-500/25 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -146,6 +146,6 @@ export default function DashboardOverview() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{recommended.map((s) => <ServiceCard key={s.id} service={s} />)}</div>
         </section>
       )}
-    </DashboardPage>
+    </AccountPage>
   );
 }

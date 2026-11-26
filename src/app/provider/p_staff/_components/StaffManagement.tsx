@@ -12,7 +12,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
 import { StatCard } from "@/components/customer/StatCard";
 import { EmptyState } from "@/components/customer/EmptyState";
-import { Field, NativeSelect } from "@/components/provider/FormBits";
+import { Field } from "@/components/provider/FormBits";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useStored } from "@/data/provider/useStored";
 import { INITIAL_STAFF, STAFF_KEY, STAFF_ROLES, STAFF_STATUSES, StaffMember, StaffRole, StaffStatus } from "@/data/provider/businessData";
 import { getStoredOrders, OrderItem } from "@/data/ordersData";
@@ -119,8 +120,18 @@ export default function StaffManagement() {
               <Field label="Full name" className="sm:col-span-2"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sajid Hasan" /></Field>
               <Field label="Email"><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
               <Field label="Phone"><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+880 1XXX-XXXXXX" /></Field>
-              <Field label="Role"><NativeSelect value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })}>{STAFF_ROLES.map((r) => <option key={r}>{r}</option>)}</NativeSelect></Field>
-              <Field label="Status"><NativeSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as StaffStatus })}>{STAFF_STATUSES.map((r) => <option key={r}>{r}</option>)}</NativeSelect></Field>
+              <Field label="Role">
+                <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v as StaffRole })}>
+                  <SelectTrigger aria-label="Role"><SelectValue /></SelectTrigger>
+                  <SelectContent>{STAFF_ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                </Select>
+              </Field>
+              <Field label="Status">
+                <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v as StaffStatus })}>
+                  <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
+                  <SelectContent>{STAFF_STATUSES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                </Select>
+              </Field>
               <Field label="Services assigned" className="sm:col-span-2"><Input type="number" min={0} value={form.services} onChange={(e) => setForm({ ...form, services: Number(e.target.value) })} /></Field>
             </div>
           )}

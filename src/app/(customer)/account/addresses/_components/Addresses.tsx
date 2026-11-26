@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { cn } from "@/lib/utils";
 import { CURRENT_CUSTOMER, INITIAL_ADDRESSES, getStoredAddresses, saveStoredAddresses, type Address } from "@/data/customerData";
@@ -55,7 +55,7 @@ export default function Addresses() {
   const upd = (patch: Partial<Address>) => setForm((f) => (f ? { ...f, ...patch } : f));
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader
         title="My Addresses"
         description="Save the places where you'd like services delivered."
@@ -148,6 +148,6 @@ export default function Addresses() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </DashboardPage>
+    </AccountPage>
   );
 }

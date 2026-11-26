@@ -1,5 +1,6 @@
 "use client";
 
+import RichText from "@/components/shared/RichText";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -132,7 +133,7 @@ export default function ServiceDetails() {
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Clock className="h-4 w-4" />{service.duration}</span>
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" />{provider?.location ?? "Dhaka"}</span>
               </div>
-              <p className="mt-4 leading-relaxed text-muted-foreground">{service.description}</p>
+              <RichText html={service.description} className="mt-4 leading-relaxed text-muted-foreground" />
             </div>
 
             {/* Provider summary */}

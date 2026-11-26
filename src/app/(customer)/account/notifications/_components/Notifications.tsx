@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CalendarCheck, CheckCheck, CreditCard, MessageCircle, RotateCcw, Sparkles, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { cn } from "@/lib/utils";
 import { INITIAL_NOTIFICATIONS, type NotificationItem, type NotificationType } from "@/data/customerData";
@@ -47,7 +47,7 @@ export default function Notifications() {
   };
 
   return (
-    <DashboardPage className="max-w-3xl">
+    <AccountPage>
       <PageHeader
         title="Notifications"
         description={unread ? `You have ${unread} unread notification${unread > 1 ? "s" : ""}.` : "You're all caught up."}
@@ -112,6 +112,6 @@ export default function Notifications() {
           </section>
         ))
       )}
-    </DashboardPage>
+    </AccountPage>
   );
 }

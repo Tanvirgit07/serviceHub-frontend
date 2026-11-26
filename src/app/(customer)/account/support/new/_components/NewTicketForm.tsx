@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
 import type { SupportTicket } from "@/data/customerData";
 import { getStoredTickets, saveStoredTickets } from "../../_components/ticketStore";
@@ -59,7 +59,7 @@ export default function NewTicketForm() {
   };
 
   return (
-    <DashboardPage className="max-w-2xl">
+    <AccountPage>
       <Link href="/account/support" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back to support</Link>
       <PageHeader title="Submit a ticket" description="Tell us what went wrong and we'll get back within 24 hours." />
 
@@ -115,6 +115,6 @@ export default function NewTicketForm() {
           <Button type="submit">Submit ticket</Button>
         </div>
       </form>
-    </DashboardPage>
+    </AccountPage>
   );
 }

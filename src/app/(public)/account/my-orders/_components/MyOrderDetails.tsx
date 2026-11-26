@@ -1,5 +1,6 @@
 "use client";
 
+import { stripHtml } from "@/lib/richText";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -220,7 +221,7 @@ export default function MyOrderDetails() {
                     {order.service.title}
                   </h3>
                   <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
-                    {order.service.description}
+                    {stripHtml(order.service.description)}
                   </p>
                   <div className="flex items-center gap-3 text-xs text-muted-foreground pt-0.5">
                     <span className="flex items-center gap-1 font-semibold text-foreground">

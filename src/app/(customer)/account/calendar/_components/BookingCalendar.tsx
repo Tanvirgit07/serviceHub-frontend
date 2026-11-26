@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { OrderStatusBadge } from "@/components/customer/StatusBadge";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
 import { byScheduleAsc, isActiveOrder } from "../../_components/orderHelpers";
@@ -50,7 +50,7 @@ export default function BookingCalendar() {
   const title = cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="Calendar" description="All your appointments in one schedule." actions={<Button asChild variant="outline"><Link href="/account/bookings">List view</Link></Button>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:col-span-2">
@@ -109,6 +109,6 @@ export default function BookingCalendar() {
           )}
         </aside>
       </div>
-    </DashboardPage>
+    </AccountPage>
   );
 }

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, Check, CreditCard, Download, FileText, LifeBuoy, MapPin, Mail, MessageCircle, Paperclip, Phone, Star, Calendar, Clock, XCircle, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DashboardPage } from "@/components/customer/PageHeader";
+import { AccountPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/customer/StatusBadge";
 import { getStoredOrderById, type OrderItem } from "@/data/ordersData";
@@ -45,9 +45,9 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
   const load = () => setOrder(getStoredOrderById(orderId) ?? null);
   useEffect(load, [orderId]);
 
-  if (order === undefined) return <DashboardPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></DashboardPage>;
+  if (order === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
   if (order === null) return (
-    <DashboardPage><EmptyState icon={FileText} title="Order not found" description="This order doesn't exist or was removed." action={<Button asChild><Link href="/account/my-orders">Back to orders</Link></Button>} /></DashboardPage>
+    <AccountPage><EmptyState icon={FileText} title="Order not found" description="This order doesn't exist or was removed." action={<Button asChild><Link href="/account/my-orders">Back to orders</Link></Button>} /></AccountPage>
   );
 
   const cancelled = order.status === "CANCELLED";
@@ -56,7 +56,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
   const payNow = order.paymentStatus === "PENDING" && !cancelled;
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <Link href="/account/my-orders" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to orders</Link>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -147,6 +147,6 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
         </div>
       </div>
       <CancelDialog order={order} open={cancelOpen} onOpenChange={setCancelOpen} onDone={load} />
-    </DashboardPage>
+    </AccountPage>
   );
 }

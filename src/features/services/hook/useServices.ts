@@ -8,6 +8,16 @@ import {
   GetAllServicesQuery,
 } from "../api/services.api";
 
+import { demoDelete, demoGet, demoList, demoUpdate, isDemoId } from "@/data/provider/servicesDemo";
+import type { Service } from "../api/services.api";
+
+/**
+ * The project runs on dummy data (localStorage) until the services backend is wired in.
+ * Set NEXT_PUBLIC_USE_BACKEND_SERVICES=true to talk to the real API instead.
+ */
+const USE_BACKEND = process.env.NEXT_PUBLIC_USE_BACKEND_SERVICES === "true";
+const asService = (s: unknown) => s as Service;
+
 // Query keys for caching and invalidation
 export const serviceKeys = {
   all: ["services"] as const,
@@ -25,7 +35,7 @@ export const serviceKeys = {
 export function useMyServices() {
   return useQuery({
     queryKey: serviceKeys.myServices(),
-    queryFn: () => servicesApi.getMyServices(),
+    queryFn: async () => (USE_BACKEND ? servicesApi.getMyServices() : (demoList() as unknown as Service[])),
   });
 }
 
@@ -35,7 +45,12 @@ export function useMyServices() {
 export function useServiceDetails(id: string) {
   return useQuery({
     queryKey: serviceKeys.detail(id),
-    queryFn: () => servicesApi.getServiceDetails(id),
+    queryFn: async () => {
+      if (USE_BACKEND && !isDemoId(id)) return servicesApi.getServiceDetails(id);
+      const found = demoGet(id);
+      if (!found) throw new Error("Service not found");
+      return asService(found);
+    },
     enabled: Boolean(id),
   });
 }
@@ -88,7 +103,7 @@ export function useUpdateService() {
     }: {
       id: string;
       payload: UpdateServicePayload;
-    }) => servicesApi.updateService(id, payload),
+    }) => (USE_BACKEND && !isDemoId(id) ? servicesApi.updateService(id, payload) : Promise.resolve(asService(demoUpdate(id, payload)))),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.myServices() });
       queryClient.invalidateQueries({ queryKey: serviceKeys.detail(variables.id) });
@@ -116,7 +131,7 @@ export function useToggleAvailability() {
     }: {
       id: string;
       availability: boolean;
-    }) => servicesApi.updateService(id, { availability }),
+    }) => (USE_BACKEND && !isDemoId(id) ? servicesApi.updateService(id, { availability }) : Promise.resolve(asService(demoUpdate(id, { availability })))),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.myServices() });
       queryClient.invalidateQueries({ queryKey: serviceKeys.detail(variables.id) });
@@ -139,7 +154,11 @@ export function useDeleteService() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => servicesApi.deleteService(id),
+    mutationFn: async (id: string) => {
+      if (USE_BACKEND && !isDemoId(id)) return servicesApi.deleteService(id);
+      demoDelete(id);
+      return undefined as unknown as Service;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.myServices() });
       queryClient.invalidateQueries({ queryKey: serviceKeys.lists() });

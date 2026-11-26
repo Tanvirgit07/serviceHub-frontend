@@ -1,5 +1,6 @@
 "use client";
 
+import { stripHtml } from "@/lib/richText";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -262,7 +263,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
   /** category counts reflect every OTHER active filter, so the numbers stay honest */
   const base = (s: Service, ignoreCategory = false) => {
     if (!ignoreCategory && f.category !== "All" && s.category.toLowerCase() !== f.category.toLowerCase()) return false;
-    if (q && !`${s.title} ${s.description} ${s.category} ${s.provider.name}`.toLowerCase().includes(q)) return false;
+    if (q && !`${s.title} ${stripHtml(s.description)} ${s.category} ${s.provider.name}`.toLowerCase().includes(q)) return false;
     if (s.price < price[0] || (price[1] < maxPrice && s.price > price[1])) return false;
     if (s.rating < f.minRating) return false;
     if (f.duration !== "any" && durationBucket(s.duration) !== f.duration) return false;

@@ -29,9 +29,11 @@ import {
   Calendar,
   Check,
   MessageSquare,
+  ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 
@@ -134,7 +136,118 @@ const CATEGORY_OPTIONS = [
   "Shifting",
 ];
 
-export default function PProfile() {
+/** Resize + compress a chosen image to a data URL so it fits in localStorage. */
+function fileToDataUrl(file: File, maxSide: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read"));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error("decode"));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("canvas"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Image picker: choose a file from the device, see a live preview, replace or remove it. */
+function ImageUpload({
+  value,
+  onChange,
+  variant,
+  id,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  variant: "avatar" | "cover";
+  id: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const has = !!value.trim();
+
+  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file (JPG, PNG or WebP).");
+    if (file.size > 8 * 1024 * 1024) return toast.error("Image is too large. Please choose one under 8 MB.");
+    setBusy(true);
+    try {
+      onChange(await fileToDataUrl(file, variant === "avatar" ? 480 : 1600));
+      toast.success(variant === "avatar" ? "Logo selected — save to apply." : "Cover photo selected — save to apply.");
+    } catch {
+      toast.error("Could not read that image. Try another file.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const box = variant === "avatar" ? "h-28 w-28" : "aspect-[16/5] w-full";
+
+  return (
+    <div className={`flex gap-4 ${variant === "avatar" ? "items-center" : "flex-col"}`}>
+      <input ref={inputRef} id={id} type="file" accept="image/*" className="hidden" onChange={pick} />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary/50 hover:bg-muted ${box}`}
+        aria-label={has ? "Replace image" : "Choose image"}
+      >
+        {has ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <span className="flex flex-col items-center gap-1.5 px-3 text-center text-muted-foreground">
+            <ImageIcon className="h-6 w-6" />
+            <span className="text-xs font-medium">Click to choose</span>
+          </span>
+        )}
+        {has && (
+          <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <Camera className="mr-1.5 h-4 w-4" /> Change
+          </span>
+        )}
+      </button>
+
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()} className="h-10 gap-2 rounded-xl text-sm">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+            {has ? "Replace image" : "Choose image"}
+          </Button>
+          {has && (
+            <Button type="button" variant="ghost" onClick={() => onChange("")} className="h-10 gap-1.5 rounded-xl text-sm text-destructive hover:bg-destructive/10 hover:text-destructive">
+              <X className="h-4 w-4" /> Remove
+            </Button>
+          )}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {variant === "avatar" ? "Square image works best. JPG, PNG or WebP." : "Wide image, about 1600×500, works best. JPG, PNG or WebP."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const TABS = [
+  { id: "business", label: "Business Details", hint: "Name, category, bio & photos", icon: Building2 },
+  { id: "contact", label: "Locations & Hours", hint: "Phone, address & service areas", icon: MapPin },
+  { id: "payout", label: "Payout & Banking", hint: "How you get paid", icon: CreditCard },
+  { id: "security", label: "Credentials & Security", hint: "Verification & password", icon: ShieldCheck },
+] as const;
+
+export default function PProfile({ overview }: { overview?: React.ReactNode }) {
   const { data: session } = useSession();
   const [profile, setProfile] = useState<ProviderProfileData>(DEFAULT_PROVIDER_PROFILE);
   const [activeTab, setActiveTab] = useState<"business" | "contact" | "payout" | "security">("business");
@@ -249,7 +362,7 @@ export default function PProfile() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="space-y-6">
         
         {/* Header Title & Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -302,7 +415,7 @@ export default function PProfile() {
         {/* Hero Card with Cover & Avatar */}
         <div className="rounded-3xl border border-border/70 bg-card overflow-hidden shadow-2xs">
           {/* Cover Photo */}
-          <div className="relative h-44 sm:h-52 w-full bg-muted/40">
+          <div className="relative h-56 sm:h-72 lg:h-80 w-full bg-muted/40">
             {profile.coverUrl ? (
               <Image
                 src={profile.coverUrl}
@@ -310,11 +423,12 @@ export default function PProfile() {
                 fill
                 className="object-cover"
                 priority
+                sizes="(max-width: 1536px) 100vw, 1400px"
               />
             ) : (
               <div className="w-full h-full bg-linear-to-r from-primary/20 via-primary/10 to-muted" />
             )}
-            <div className="absolute inset-0 bg-linear-to-t from-background via-background/40 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent" />
             
             {/* Quick Availability Badge */}
             <div className="absolute top-4 right-4 z-10">
@@ -366,12 +480,16 @@ export default function PProfile() {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
-                        if (file) {
-                          const url = URL.createObjectURL(file);
-                          handleInputChange("avatarUrl", url);
-                          toast.success("Avatar image updated!");
+                        e.target.value = "";
+                        if (!file) return;
+                        if (!file.type.startsWith("image/")) return toast.error("Please choose an image file.");
+                        try {
+                          handleInputChange("avatarUrl", await fileToDataUrl(file, 480));
+                          toast.success("Avatar image updated — save to apply.");
+                        } catch {
+                          toast.error("Could not read that image.");
                         }
                       }}
                     />
@@ -411,7 +529,7 @@ export default function PProfile() {
                     <Star className="h-4 w-4 fill-amber-500" />
                     <span>{profile.rating}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {profile.totalReviews} Reviews
                   </span>
                 </div>
@@ -422,7 +540,7 @@ export default function PProfile() {
                   <span className="text-sm sm:text-base font-extrabold text-foreground block">
                     {profile.completedJobs}+
                   </span>
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     Jobs Done
                   </span>
                 </div>
@@ -433,70 +551,49 @@ export default function PProfile() {
                   <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 block">
                     100%
                   </span>
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     Verified
                   </span>
                 </div>
               </div>
             </div>
-
-            {/* Navigation Tabs */}
-            <div className="flex items-center gap-2 border-t border-border/60 pt-4 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveTab("business")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-                  activeTab === "business"
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <Building2 className="h-3.5 w-3.5" />
-                <span>Business Details</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("contact")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-                  activeTab === "contact"
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                <span>Locations & Hours</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("payout")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-                  activeTab === "payout"
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <CreditCard className="h-3.5 w-3.5" />
-                <span>Payout & Banking</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("security")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-                  activeTab === "security"
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Credentials & Security</span>
-              </button>
-            </div>
           </div>
         </div>
 
+        {/* Overview slot (completeness + verification) */}
+        {overview}
+
+        {/* Settings layout: left navigation + active panel */}
+        <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <nav aria-label="Profile sections" className="rounded-3xl border border-border/70 bg-card p-3 shadow-2xs lg:sticky lg:top-24">
+            <p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Profile settings</p>
+            <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+              {TABS.map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveTab(t.id)}
+                    className={`flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all lg:w-full ${
+                      active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? "bg-primary-foreground/15" : "bg-muted"}`}>
+                      <Icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block whitespace-nowrap text-sm font-semibold lg:whitespace-normal">{t.label}</span>
+                      <span className={`hidden text-xs lg:block ${active ? "text-primary-foreground/75" : "text-muted-foreground"}`}>{t.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          <div className="min-w-0 space-y-6">
         {/* Tab 1: Business Details Form */}
         {activeTab === "business" && (
           <form
@@ -504,73 +601,75 @@ export default function PProfile() {
             className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
-              <h3 className="text-base font-bold text-foreground">
+              <h3 className="text-lg font-bold text-foreground">
                 Business Identity & Overview
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 This information is displayed publicly on your service listings and provider card.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
               {/* Business Name */}
-              <div className="space-y-1.5">
-                <label className="font-semibold text-foreground flex items-center gap-1.5">
+              <div className="space-y-2">
+                <label htmlFor="biz-name" className="font-semibold text-foreground flex items-center gap-1.5">
                   <Building2 className="h-3.5 w-3.5 text-primary" />
                   <span>Business / Company Name</span>
                 </label>
                 <Input
+                  id="biz-name"
                   type="text"
                   value={profile.businessName}
                   onChange={(e) => handleInputChange("businessName", e.target.value)}
                   placeholder="e.g. Tanvir Cooling & Appliance Care"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
 
               {/* Owner / Contact Person */}
-              <div className="space-y-1.5">
-                <label className="font-semibold text-foreground flex items-center gap-1.5">
+              <div className="space-y-2">
+                <label htmlFor="biz-owner" className="font-semibold text-foreground flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5 text-primary" />
                   <span>Owner / Representative Name</span>
                 </label>
                 <Input
+                  id="biz-owner"
                   type="text"
                   value={profile.ownerName}
                   onChange={(e) => handleInputChange("ownerName", e.target.value)}
                   placeholder="e.g. Tanvir Ahmed"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
 
               {/* Primary Trade / Category */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label className="font-semibold text-foreground flex items-center gap-1.5">
                   <Briefcase className="h-3.5 w-3.5 text-primary" />
                   <span>Primary Service Category</span>
                 </label>
-                <select
-                  value={profile.category}
-                  onChange={(e) => handleInputChange("category", e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs sm:text-sm font-medium focus:ring-1 focus:ring-primary outline-hidden"
-                >
-                  {CATEGORY_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                <Select value={profile.category} onValueChange={(v) => handleInputChange("category", v)}>
+                  <SelectTrigger aria-label="Primary service category" className="h-12 rounded-xl px-4 text-sm font-medium">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORY_OPTIONS.map((cat) => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Experience in Years */}
-              <div className="space-y-1.5">
-                <label className="font-semibold text-foreground flex items-center gap-1.5">
+              <div className="space-y-2">
+                <label htmlFor="biz-exp" className="font-semibold text-foreground flex items-center gap-1.5">
                   <Award className="h-3.5 w-3.5 text-primary" />
                   <span>Experience (Years in Business)</span>
                 </label>
                 <Input
+                  id="biz-exp"
                   type="number"
                   min="0"
                   max="50"
@@ -578,65 +677,54 @@ export default function PProfile() {
                   onChange={(e) =>
                     handleInputChange("experienceYears", parseInt(e.target.value) || 0)
                   }
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                 />
               </div>
 
-              {/* Avatar URL */}
-              <div className="space-y-1.5">
+              {/* Logo */}
+              <div className="space-y-2">
                 <label className="font-semibold text-foreground flex items-center gap-1.5">
                   <Camera className="h-3.5 w-3.5 text-primary" />
-                  <span>Logo / Avatar Image URL</span>
+                  <span>Logo / Avatar Image</span>
                 </label>
-                <Input
-                  type="url"
-                  value={profile.avatarUrl}
-                  onChange={(e) => handleInputChange("avatarUrl", e.target.value)}
-                  placeholder="https://..."
-                  className="rounded-xl h-10 text-xs sm:text-sm"
-                />
+                <ImageUpload id="avatar-file" variant="avatar" value={profile.avatarUrl} onChange={(v) => handleInputChange("avatarUrl", v)} />
               </div>
 
-              {/* Cover Photo URL */}
-              <div className="space-y-1.5">
+              {/* Cover Photo */}
+              <div className="space-y-2 md:col-span-2">
                 <label className="font-semibold text-foreground flex items-center gap-1.5">
                   <Camera className="h-3.5 w-3.5 text-primary" />
-                  <span>Banner / Cover Photo URL</span>
+                  <span>Banner / Cover Photo</span>
                 </label>
-                <Input
-                  type="url"
-                  value={profile.coverUrl}
-                  onChange={(e) => handleInputChange("coverUrl", e.target.value)}
-                  placeholder="https://..."
-                  className="rounded-xl h-10 text-xs sm:text-sm"
-                />
+                <ImageUpload id="cover-file" variant="cover" value={profile.coverUrl} onChange={(v) => handleInputChange("coverUrl", v)} />
               </div>
             </div>
 
             {/* Business Bio / Description */}
-            <div className="space-y-1.5 text-xs">
-              <label className="font-semibold text-foreground flex items-center gap-1.5">
+            <div className="space-y-2 text-sm">
+              <label htmlFor="biz-bio" className="font-semibold text-foreground flex items-center gap-1.5">
                 <MessageSquare className="h-3.5 w-3.5 text-primary" />
                 <span>Professional Bio & Service Standards</span>
               </label>
               <textarea
-                rows={4}
+                id="biz-bio"
+                rows={5}
                 value={profile.bio}
                 onChange={(e) => handleInputChange("bio", e.target.value)}
                 placeholder="Describe your expertise, certifications, guarantee, and commitment to quality..."
-                className="w-full p-3 rounded-2xl border border-input bg-background text-xs sm:text-sm leading-relaxed focus:ring-1 focus:ring-primary outline-hidden"
+                className="w-full p-4 rounded-2xl border border-input bg-background text-sm leading-relaxed focus:ring-1 focus:ring-primary outline-hidden"
               />
-              <span className="text-[11px] text-muted-foreground block text-right">
+              <span className="text-xs text-muted-foreground block text-right">
                 {profile.bio.length} characters
               </span>
             </div>
 
             {/* Form Footer */}
-            <div className="border-t border-border/60 pt-4 flex items-center justify-end gap-3">
+            <div className="flex items-center justify-end gap-3">
               <Button
                 type="submit"
                 disabled={isSaving}
-                className="text-xs rounded-xl font-semibold gap-1.5 h-9"
+                className="text-sm rounded-xl font-semibold gap-2 h-11 px-6"
               >
                 {isSaving ? (
                   <>
@@ -661,15 +749,15 @@ export default function PProfile() {
             className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
-              <h3 className="text-base font-bold text-foreground">
+              <h3 className="text-lg font-bold text-foreground">
                 Contact, Location & Operating Hours
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Configure your dispatch address, customer phone numbers, and active service zones.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
               {/* Primary Phone */}
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground flex items-center gap-1.5">
@@ -681,7 +769,7 @@ export default function PProfile() {
                   value={profile.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
                   placeholder="+880 1812-345678"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
@@ -697,7 +785,7 @@ export default function PProfile() {
                   value={profile.whatsapp}
                   onChange={(e) => handleInputChange("whatsapp", e.target.value)}
                   placeholder="+880 1712-345678"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                 />
               </div>
 
@@ -712,7 +800,7 @@ export default function PProfile() {
                   value={profile.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
                   placeholder="contact@example.com"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
@@ -728,7 +816,7 @@ export default function PProfile() {
                   value={profile.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
                   placeholder="e.g. Dhaka"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
@@ -744,7 +832,7 @@ export default function PProfile() {
                   value={profile.address}
                   onChange={(e) => handleInputChange("address", e.target.value)}
                   placeholder="House #, Road #, Area, City"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                   required
                 />
               </div>
@@ -760,7 +848,7 @@ export default function PProfile() {
                   value={profile.workingDays}
                   onChange={(e) => handleInputChange("workingDays", e.target.value)}
                   placeholder="e.g. Saturday - Thursday"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                 />
               </div>
 
@@ -775,7 +863,7 @@ export default function PProfile() {
                   value={profile.workingHours}
                   onChange={(e) => handleInputChange("workingHours", e.target.value)}
                   placeholder="e.g. 09:00 AM - 08:00 PM"
-                  className="rounded-xl h-10 text-xs sm:text-sm"
+                  className="rounded-xl h-12 text-sm"
                 />
               </div>
             </div>
@@ -787,7 +875,7 @@ export default function PProfile() {
                   <h4 className="font-bold text-foreground">
                     Service Coverage Areas ({profile.serviceAreas.length})
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Areas and neighborhoods where your technicians provide on-site services.
                   </p>
                 </div>
@@ -806,13 +894,13 @@ export default function PProfile() {
                     }
                   }}
                   placeholder="Type an area name (e.g. Mirpur DOHS) & press Add"
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-xl h-11 text-sm"
                 />
                 <Button
                   type="button"
                   size="sm"
                   onClick={handleAddArea}
-                  className="rounded-xl h-9 text-xs gap-1 shrink-0"
+                  className="rounded-xl h-11 text-sm gap-1 shrink-0 px-5"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Area</span>
@@ -845,7 +933,7 @@ export default function PProfile() {
               <Button
                 type="submit"
                 disabled={isSaving}
-                className="text-xs rounded-xl font-semibold gap-1.5 h-9"
+                className="text-sm rounded-xl font-semibold gap-2 h-11 px-6"
               >
                 {isSaving ? (
                   <>
@@ -870,7 +958,7 @@ export default function PProfile() {
             className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
-              <h3 className="text-base font-bold text-foreground">
+              <h3 className="text-lg font-bold text-foreground">
                 Payout & Settlement Accounts
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -905,7 +993,7 @@ export default function PProfile() {
                         <Check className="h-4 w-4 text-primary" />
                       )}
                     </div>
-                    <span className="text-[11px] text-muted-foreground">{method.desc}</span>
+                    <span className="text-xs text-muted-foreground">{method.desc}</span>
                   </button>
                 ))}
               </div>
@@ -913,7 +1001,7 @@ export default function PProfile() {
 
             {/* Bank Form Fields */}
             {profile.payoutMethod === "bank" ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm pt-2">
                 <div className="space-y-1.5">
                   <label className="font-semibold text-foreground">Bank Name</label>
                   <Input
@@ -921,7 +1009,7 @@ export default function PProfile() {
                     value={profile.bankName}
                     onChange={(e) => handleInputChange("bankName", e.target.value)}
                     placeholder="e.g. City Bank Limited, BRAC Bank"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                     required
                   />
                 </div>
@@ -933,7 +1021,7 @@ export default function PProfile() {
                     value={profile.accountName}
                     onChange={(e) => handleInputChange("accountName", e.target.value)}
                     placeholder="Must match Trade License or NID name"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                     required
                   />
                 </div>
@@ -945,7 +1033,7 @@ export default function PProfile() {
                     value={profile.accountNumber}
                     onChange={(e) => handleInputChange("accountNumber", e.target.value)}
                     placeholder="e.g. 2104-5891-2300-1"
-                    className="rounded-xl h-10 text-xs sm:text-sm font-mono"
+                    className="rounded-xl h-12 text-sm font-mono"
                     required
                   />
                 </div>
@@ -957,7 +1045,7 @@ export default function PProfile() {
                     value={profile.branchName}
                     onChange={(e) => handleInputChange("branchName", e.target.value)}
                     placeholder="e.g. Gulshan Avenue Branch"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                   />
                 </div>
 
@@ -968,12 +1056,12 @@ export default function PProfile() {
                     value={profile.routingNumber}
                     onChange={(e) => handleInputChange("routingNumber", e.target.value)}
                     placeholder="9-digit routing code"
-                    className="rounded-xl h-10 text-xs sm:text-sm font-mono"
+                    className="rounded-xl h-12 text-sm font-mono"
                   />
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm pt-2">
                 <div className="space-y-1.5">
                   <label className="font-semibold text-foreground">
                     {profile.payoutMethod === "bkash" ? "bKash" : "Nagad"} Wallet Number
@@ -983,7 +1071,7 @@ export default function PProfile() {
                     value={profile.accountNumber}
                     onChange={(e) => handleInputChange("accountNumber", e.target.value)}
                     placeholder="01XXXXXXXXX"
-                    className="rounded-xl h-10 text-xs sm:text-sm font-mono"
+                    className="rounded-xl h-12 text-sm font-mono"
                     required
                   />
                 </div>
@@ -995,7 +1083,7 @@ export default function PProfile() {
                     value={profile.accountName}
                     onChange={(e) => handleInputChange("accountName", e.target.value)}
                     placeholder="Account owner full name"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                     required
                   />
                 </div>
@@ -1018,7 +1106,7 @@ export default function PProfile() {
               <Button
                 type="submit"
                 disabled={isSaving}
-                className="text-xs rounded-xl font-semibold gap-1.5 h-9"
+                className="text-sm rounded-xl font-semibold gap-2 h-11 px-6"
               >
                 {isSaving ? (
                   <>
@@ -1044,7 +1132,7 @@ export default function PProfile() {
             <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5">
               <div className="space-y-1 border-b border-border/60 pb-4">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-foreground">
+                  <h3 className="text-lg font-bold text-foreground">
                     Legal Credentials & Verification Badges
                   </h3>
                   <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -1071,9 +1159,9 @@ export default function PProfile() {
                     type="text"
                     value={profile.nidNumber}
                     onChange={(e) => handleInputChange("nidNumber", e.target.value)}
-                    className="rounded-xl h-9 text-xs font-mono"
+                    className="rounded-xl h-11 text-sm font-mono"
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Verified by Election Commission BD database.
                   </p>
                 </div>
@@ -1092,9 +1180,9 @@ export default function PProfile() {
                     type="text"
                     value={profile.tradeLicense}
                     onChange={(e) => handleInputChange("tradeLicense", e.target.value)}
-                    className="rounded-xl h-9 text-xs font-mono"
+                    className="rounded-xl h-11 text-sm font-mono"
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Valid trade permit for commercial appliances & repair services.
                   </p>
                 </div>
@@ -1104,11 +1192,11 @@ export default function PProfile() {
             {/* Notification Preferences */}
             <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5">
               <div className="space-y-1 border-b border-border/60 pb-4">
-                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Bell className="h-4 w-4 text-primary" />
                   <span>Order Alert Channels</span>
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Choose how you want to be notified when a new customer books your services.
                 </p>
               </div>
@@ -1167,7 +1255,7 @@ export default function PProfile() {
               className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5"
             >
               <div className="space-y-1 border-b border-border/60 pb-4">
-                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <KeyRound className="h-4 w-4 text-primary" />
                   <span>Change Password</span>
                 </h3>
@@ -1184,7 +1272,7 @@ export default function PProfile() {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                   />
                 </div>
 
@@ -1195,7 +1283,7 @@ export default function PProfile() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min. 6 characters"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                   />
                 </div>
 
@@ -1206,7 +1294,7 @@ export default function PProfile() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="rounded-xl h-10 text-xs sm:text-sm"
+                    className="rounded-xl h-12 text-sm"
                   />
                 </div>
               </div>
@@ -1215,7 +1303,7 @@ export default function PProfile() {
                 <Button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="text-xs rounded-xl font-semibold gap-1.5 h-9"
+                  className="text-sm rounded-xl font-semibold gap-2 h-11 px-6"
                 >
                   {isUpdatingPassword ? (
                     <>
@@ -1234,6 +1322,9 @@ export default function PProfile() {
 
           </div>
         )}
+
+          </div>
+        </div>
 
       </div>
     </div>

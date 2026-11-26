@@ -2,9 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 import {
   Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Clock,
   ArrowLeft,
   CheckCircle2,
   XCircle,
@@ -17,6 +22,12 @@ import {
   ExternalLink,
   Briefcase,
   Loader2,
+  CreditCard,
+  StickyNote,
+  History,
+  Hourglass,
+  Navigation,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -28,21 +39,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  useOrderById,
-  useUpdateOrderStatus,
-} from "@/features/orders/hooks/useOrders";
-import { OrderStatus } from "@/features/orders/api/orders.api";
+import { useOrderData, type OrderStatus } from "@/data/provider/ordersDemo";
+import { formatDate } from "@/data/customerData";
+import { cn } from "@/lib/utils";
 
 interface POrderDetailsProps {
   orderId?: string;
+}
+
+const STATUS_STYLE: Record<OrderStatus, { label: string; chip: string; dot: string }> = {
+  PENDING: { label: "Pending action", chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400", dot: "bg-amber-500 animate-pulse" },
+  CONFIRMED: { label: "Confirmed", chip: "bg-blue-500/10 text-blue-600 dark:text-blue-400", dot: "bg-blue-500" },
+  COMPLETED: { label: "Completed", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400", dot: "bg-emerald-500" },
+  CANCELLED: { label: "Cancelled", chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400", dot: "bg-rose-500" },
+};
+
+function Card({ icon: Icon, title, aside, children, className }: {
+  icon: React.ElementType; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
+}) {
+  return (
+    <section className={cn("overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs", className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/30 px-5 py-4 sm:px-6">
+        <h3 className="flex items-center gap-3 text-base font-bold text-foreground">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-[18px] w-[18px]" /></span>
+          {title}
+        </h3>
+        {aside}
+      </div>
+      <div className="p-5 sm:p-6">{children}</div>
+    </section>
+  );
 }
 
 export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
   const params = useParams();
   const searchParams = useSearchParams();
 
-  // Support route param [orderId], [id], query param ?id=, or direct prop
   const resolvedId =
     propId ||
     (params?.orderId as string) ||
@@ -51,562 +83,279 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
     searchParams?.get("orderId") ||
     "";
 
-  const {
-    data: order,
-    isLoading,
-    isError,
-    error,
-  } = useOrderById(resolvedId);
+  const { order, isLoading, setStatus, isPending: isUpdating } = useOrderData(resolvedId);
 
-  const { updateOrderStatus, isPending: isUpdating } = useUpdateOrderStatus();
-
-  // Private job notes (local state)
   const [workNotes, setWorkNotes] = useState("");
-
-  // Cancel dialog
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
   if (isLoading) {
     return (
-      <div className="py-24 text-center space-y-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-        <p className="text-xs text-muted-foreground">Loading booking details...</p>
+      <div className="space-y-3 py-24 text-center">
+        <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Loading booking details...</p>
       </div>
     );
   }
 
-  if (isError || !order) {
+  if (!order) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive mx-auto">
-          <AlertCircle className="h-6 w-6" />
+      <div className="space-y-4 py-20 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+          <AlertCircle className="h-7 w-7" />
         </div>
-        <h2 className="text-xl font-bold text-foreground">Booking Not Found</h2>
-        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-          {error?.message ||
-            "The requested service order could not be located."}
-        </p>
-        <Button asChild size="sm">
-          <Link href="/provider/p_orders">Back to Bookings</Link>
+        <h2 className="text-xl font-bold text-foreground">Booking not found</h2>
+        <p className="mx-auto max-w-sm text-sm text-muted-foreground">The requested service order could not be located.</p>
+        <Button asChild className="h-11 rounded-xl px-6">
+          <Link href="/provider/p_orders">Back to bookings</Link>
         </Button>
       </div>
     );
   }
 
-  // Update order status handler
   const handleStatusChange = (newStatus: OrderStatus) => {
-    updateOrderStatus(
-      { id: order.id, payload: { status: newStatus } },
-      {
-        onSuccess: () => {
-          if (newStatus === "CANCELLED") {
-            setIsCancelModalOpen(false);
-          }
-        },
-      }
-    );
+    setStatus(order.id, newStatus, () => {
+      if (newStatus === "CANCELLED") setIsCancelModalOpen(false);
+    });
   };
 
-  // Print invoice / job sheet
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print();
-    }
+  const st = STATUS_STYLE[order.status];
+  const customerInitials = order.customer.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
+  const mapLink = order.customer.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.customer.address)}` : "";
+
+  // 4-step progress
+  const cancelled = order.status === "CANCELLED";
+  const stepState = (n: number): "done" | "current" | "todo" | "cancelled" => {
+    if (cancelled) return n === 1 ? "done" : n === 2 ? "cancelled" : "todo";
+    const reached = { PENDING: 1, CONFIRMED: 3, COMPLETED: 4, CANCELLED: 1 }[order.status];
+    if (n < reached) return "done";
+    if (n === reached) return order.status === "COMPLETED" ? "done" : "current";
+    return "todo";
   };
+  const STEPS = [
+    { title: "Booking placed", sub: formatDate(order.bookingDate) },
+    { title: cancelled ? "Declined" : "Provider confirmed", sub: order.status === "PENDING" ? "Waiting for you" : cancelled ? "Booking cancelled" : "Accepted" },
+    { title: "Job scheduled", sub: order.scheduledDate ? formatDate(order.scheduledDate, { day: "numeric", month: "short" }) : "Date to be set" },
+    { title: "Job completed", sub: order.status === "COMPLETED" ? "Verified & closed" : "Not yet finished" },
+  ];
 
-  // Status badge styling
-  const renderStatusBadge = (status: OrderStatus) => {
-    switch (status) {
-      case "PENDING":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-            Pending Action
-          </span>
-        );
-      case "CONFIRMED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Confirmed
-          </span>
-        );
-      case "COMPLETED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Completed
-          </span>
-        );
-      case "CANCELLED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
-            <XCircle className="h-3.5 w-3.5" />
-            Cancelled
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+  const timeline = [
+    { icon: FileText, title: "Booking placed by customer", sub: formatDate(order.bookingDate), show: true },
+    { icon: CheckCircle2, title: "Provider accepted the booking", sub: "Customer notified", show: order.status === "CONFIRMED" || order.status === "COMPLETED" },
+    { icon: Calendar, title: "Job scheduled", sub: order.scheduledDate ? `${formatDate(order.scheduledDate, { weekday: "long", day: "numeric", month: "long" })}${order.scheduledTimeSlot ? ` · ${order.scheduledTimeSlot}` : ""}` : "", show: !!order.scheduledDate && !cancelled },
+    { icon: ShieldCheck, title: "Job completed", sub: "Payment released after review", show: order.status === "COMPLETED" },
+    { icon: XCircle, title: "Booking cancelled", sub: "Customer notified", show: cancelled },
+  ].filter((t) => t.show);
 
-  // Progress Stepper calculation
-  const getStepState = (stepNumber: number) => {
-    if (order.status === "CANCELLED") {
-      return stepNumber === 1 ? "completed" : "cancelled";
-    }
-    if (order.status === "COMPLETED") return "completed";
-    if (order.status === "CONFIRMED") {
-      if (stepNumber === 1) return "completed";
-      if (stepNumber === 2) return "current";
-      return "pending";
-    }
-    // PENDING
-    if (stepNumber === 1) return "current";
-    return "pending";
-  };
-
-  const customerName = order.customer?.name || "Customer";
-  const customerInitials = customerName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-
-  const formattedPrice = Number(order.service?.price || 0).toFixed(2);
-  const formattedDate = new Date(order.createdAt).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const platformFee = order.platformFee || 0;
 
   return (
     <div className="p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Top Breadcrumb & Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
+      <div className="space-y-6">
+        {/* Top bar */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-9 gap-1.5 text-xs rounded-xl"
-            >
-              <Link href="/provider/p_orders">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>All Bookings</span>
-              </Link>
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm">
+              <Link href="/provider/p_orders"><ArrowLeft className="h-4 w-4" />All bookings</Link>
             </Button>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>/</span>
-              <span className="font-mono font-bold text-foreground">
-                #{order.id.slice(0, 8).toUpperCase()}
-              </span>
-            </div>
+            <span className="hidden text-sm text-muted-foreground sm:inline">/</span>
+            <span className="font-mono text-sm font-bold text-foreground">#{order.orderNumber.replace(/^ORD-/, "")}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Quick Actions depending on status */}
             {order.status === "PENDING" && (
               <>
-                <Button
-                  size="sm"
-                  disabled={isUpdating}
-                  onClick={() => handleStatusChange("CONFIRMED")}
-                  className="h-9 px-3.5 text-xs rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-2xs"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Accept Booking</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isUpdating}
-                  onClick={() => setIsCancelModalOpen(true)}
-                  className="h-9 px-3 text-xs rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  <span>Decline</span>
-                </Button>
+                <Button disabled={isUpdating} onClick={() => handleStatusChange("CONFIRMED")} className="h-11 gap-2 rounded-xl bg-emerald-600 px-5 text-sm text-white shadow-2xs hover:bg-emerald-700"><Check className="h-4 w-4" />Accept booking</Button>
+                <Button variant="outline" disabled={isUpdating} onClick={() => setIsCancelModalOpen(true)} className="h-11 gap-2 rounded-xl border-rose-200 px-4 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"><X className="h-4 w-4" />Decline</Button>
               </>
             )}
-
             {order.status === "CONFIRMED" && (
               <>
-                <Button
-                  size="sm"
-                  disabled={isUpdating}
-                  onClick={() => handleStatusChange("COMPLETED")}
-                  className="h-9 px-3.5 text-xs rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-2xs"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Mark as Completed</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isUpdating}
-                  onClick={() => setIsCancelModalOpen(true)}
-                  className="h-9 px-3 text-xs rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  <span>Cancel Booking</span>
-                </Button>
+                <Button disabled={isUpdating} onClick={() => handleStatusChange("COMPLETED")} className="h-11 gap-2 rounded-xl px-5 text-sm shadow-2xs"><CheckCircle2 className="h-4 w-4" />Mark as completed</Button>
+                <Button variant="outline" disabled={isUpdating} onClick={() => setIsCancelModalOpen(true)} className="h-11 gap-2 rounded-xl border-rose-200 px-4 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"><X className="h-4 w-4" />Cancel booking</Button>
               </>
             )}
-
-            {/* Direct Email Link */}
-            {order.customer?.email && (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 gap-1.5 text-xs rounded-xl text-foreground"
-              >
-                <a href={`mailto:${order.customer.email}`}>
-                  <Mail className="h-3.5 w-3.5 text-primary" />
-                  <span>Email Client</span>
-                </a>
-              </Button>
+            {order.customer.email && (
+              <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><a href={`mailto:${order.customer.email}`}><Mail className="h-4 w-4 text-primary" />Email client</a></Button>
             )}
-
-            {/* Print / Job Sheet */}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handlePrint}
-              className="h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
-              title="Print Job Sheet"
-            >
-              <Printer className="h-4 w-4" />
-            </Button>
+            <Button variant="outline" size="icon" onClick={() => typeof window !== "undefined" && window.print()} className="h-11 w-11 rounded-xl text-muted-foreground hover:text-foreground" title="Print job sheet" aria-label="Print job sheet"><Printer className="h-4 w-4" /></Button>
           </div>
         </div>
 
-        {/* Order Header Summary Banner */}
-        <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xs space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-base font-extrabold text-foreground">
-                  #{order.id.slice(0, 8).toUpperCase()}
-                </span>
-                {renderStatusBadge(order.status)}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Booking placed on <strong>{formattedDate}</strong>
-              </p>
+        {/* Hero summary */}
+        <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <div className="flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-center">
+            <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-muted md:h-32 md:w-48">
+              {order.serviceImage ? (
+                <Image src={order.serviceImage} alt={order.serviceTitle} fill sizes="(max-width:768px) 100vw, 192px" className="object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-primary"><Briefcase className="h-9 w-9" /></div>
+              )}
             </div>
-
-            <div className="text-left md:text-right">
-              <span className="text-[11px] text-muted-foreground block font-medium">
-                Total Job Value
-              </span>
-              <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                ${formattedPrice}
-              </span>
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-mono text-base font-extrabold text-foreground">#{order.orderNumber.replace(/^ORD-/, "")}</span>
+                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold", st.chip)}><span className={cn("h-1.5 w-1.5 rounded-full", st.dot)} />{st.label}</span>
+                {order.category && <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{order.category}</span>}
+              </div>
+              <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">{order.serviceTitle}</h1>
+              <p className="text-sm text-muted-foreground">Booking placed on <strong className="text-foreground">{formatDate(order.bookingDate, { day: "numeric", month: "long", year: "numeric" })}</strong></p>
+            </div>
+            <div className="rounded-2xl bg-muted/40 p-5 md:min-w-[190px] md:text-right">
+              <p className="text-xs font-medium text-muted-foreground">Total job value</p>
+              <p className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">${order.price.toFixed(2)}</p>
             </div>
           </div>
 
-          {/* 3-Step Execution Stepper */}
-          <div className="border-t border-border/60 pt-6">
-            <div className="grid grid-cols-3 gap-4">
-              {/* Step 1 */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white text-xs font-bold shadow-xs">
-                    <Check className="h-3.5 w-3.5" />
-                  </div>
-                  <span className="text-xs font-bold text-foreground">
-                    1. Booking Placed
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground pl-8">
-                  {formattedDate}
-                </p>
-              </div>
-
-              {/* Step 2 */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold shadow-xs ${
-                      getStepState(2) === "completed"
-                        ? "bg-emerald-500 text-white"
-                        : getStepState(2) === "current"
-                        ? "bg-blue-500 text-white ring-4 ring-blue-500/20"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {getStepState(2) === "completed" ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      "2"
-                    )}
-                  </div>
-                  <span className="text-xs font-bold text-foreground">
-                    2. Provider Confirmed
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground pl-8">
-                  {order.status === "PENDING"
-                    ? "Pending acceptance"
-                    : order.status === "CANCELLED"
-                    ? "Declined"
-                    : "Confirmed"}
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold shadow-xs ${
-                      getStepState(3) === "completed"
-                        ? "bg-emerald-500 text-white"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {getStepState(3) === "completed" ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      "3"
-                    )}
-                  </div>
-                  <span className="text-xs font-bold text-foreground">
-                    3. Job Completed
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground pl-8">
-                  {order.status === "COMPLETED"
-                    ? "Verified & closed"
-                    : "Not yet finished"}
-                </p>
-              </div>
-            </div>
+          {/* Stepper */}
+          <div className="border-t border-border/60 bg-muted/20 px-5 py-6 sm:px-7">
+            <ol className="grid grid-cols-2 gap-5 md:grid-cols-4">
+              {STEPS.map((s, i) => {
+                const state = stepState(i + 1);
+                return (
+                  <li key={s.title} className="flex items-start gap-3">
+                    <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold shadow-xs",
+                      state === "done" ? "bg-emerald-500 text-white" : state === "current" ? "bg-primary text-primary-foreground ring-4 ring-primary/20" : state === "cancelled" ? "bg-rose-500 text-white" : "bg-muted text-muted-foreground")}>
+                      {state === "done" ? <Check className="h-4 w-4" /> : state === "cancelled" ? <X className="h-4 w-4" /> : state === "current" ? <Hourglass className="h-4 w-4" /> : i + 1}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{s.title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{s.sub}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
 
-        {/* 2-Column Main Content Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Service Details & Job Log (7 cols) */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Service Offering Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Ordered Service Specifications
-                </h3>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 gap-1 text-xs"
-                >
-                  <Link href={`/provider/p_services/${order.serviceId}`}>
-                    <span>View Listing</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </Link>
-                </Button>
-              </div>
+        {/* Content */}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0 space-y-6">
+            {/* Service */}
+            <Card icon={Briefcase} title="Ordered service" aside={
+              <Button asChild variant="ghost" size="sm" className="h-9 gap-1.5 rounded-xl text-sm"><Link href={`/provider/p_services/${order.serviceId}`}>View listing<ExternalLink className="h-3.5 w-3.5" /></Link></Button>}>
+              <h4 className="text-lg font-bold text-foreground">{order.serviceTitle}</h4>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{order.serviceDescription}</p>
+              <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><ShieldCheck className="h-4 w-4" />Backed by ServiceHub quality guarantee</p>
+            </Card>
 
-              <div className="flex items-start gap-4">
-                <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/60 text-primary">
-                  <Briefcase className="h-8 w-8" />
+            {/* Schedule */}
+            <Card icon={Calendar} title="Appointment & location">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Calendar className="h-3.5 w-3.5" />Date</p>
+                  <p className="mt-1.5 text-base font-bold text-foreground">{order.scheduledDate ? formatDate(order.scheduledDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "To be scheduled"}</p>
                 </div>
-
-                <div className="space-y-1.5 min-w-0">
-                  <h4 className="text-base font-bold text-foreground">
-                    {order.service?.title}
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {order.service?.description}
-                  </p>
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold pt-1">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>Backed by ServiceHub Quality Guarantee</span>
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Clock className="h-3.5 w-3.5" />Time slot</p>
+                  <p className="mt-1.5 text-base font-bold text-foreground">{order.scheduledTimeSlot ?? "Flexible"}</p>
+                </div>
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 sm:col-span-2">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><MapPin className="h-3.5 w-3.5" />Service address</p>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-base font-semibold text-foreground">{order.customer.address ?? "Address not provided"}</p>
+                    {mapLink && <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-xl text-sm"><a href={mapLink} target="_blank" rel="noopener noreferrer"><Navigation className="h-4 w-4" />Open in Maps</a></Button>}
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            {/* Provider Private Work Log / Execution Notes */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span>Technician Job Log & Notes</span>
+            {/* Notes */}
+            <Card icon={StickyNote} title="Notes" aside={<span className="text-xs text-muted-foreground">Internal log is private to you</span>}>
+              {order.customer.notes && (
+                <div className="mb-5 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-primary">Customer note</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-foreground">{order.customer.notes}</p>
                 </div>
-                <span className="text-[11px] text-muted-foreground">
-                  Internal provider view only
-                </span>
-              </div>
-
+              )}
+              <label htmlFor="job-notes" className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground"><Sparkles className="h-4 w-4 text-primary" />Technician job log</label>
               <textarea
-                rows={3}
+                id="job-notes"
+                rows={4}
                 placeholder="Log internal job notes, diagnosis findings, replacement parts, or client feedback..."
                 value={workNotes}
                 onChange={(e) => setWorkNotes(e.target.value)}
-                className="w-full rounded-xl border border-border/70 bg-muted/20 p-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-2xl border border-border/70 bg-muted/20 p-4 text-sm text-foreground outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
-            </div>
+            </Card>
+
+            {/* Timeline */}
+            <Card icon={History} title="Activity timeline">
+              <ol className="relative space-y-5 border-l-2 border-border/70 pl-6">
+                {timeline.map((t) => (
+                  <li key={t.title} className="relative">
+                    <span className="absolute -left-[37px] flex h-7 w-7 items-center justify-center rounded-full bg-card text-primary ring-2 ring-border"><t.icon className="h-3.5 w-3.5" /></span>
+                    <p className="text-sm font-semibold text-foreground">{t.title}</p>
+                    {t.sub && <p className="text-xs text-muted-foreground">{t.sub}</p>}
+                  </li>
+                ))}
+              </ol>
+            </Card>
           </div>
 
-          {/* Right Column: Customer Profile & Financials (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Customer Profile Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Customer Information
-                </h3>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                  Verified Client
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10 border border-border">
-                  <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                    {customerInitials}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h4 className="font-bold text-foreground text-sm">
-                    {customerName}
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    Registered ServiceHub Customer
-                  </p>
+          {/* Sidebar */}
+          <div className="min-w-0 space-y-6 xl:sticky xl:top-24">
+            <Card icon={Phone} title="Customer" aside={<span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Verified client</span>}>
+              <div className="flex items-center gap-4">
+                <Avatar className="h-14 w-14 border border-border"><AvatarFallback className="bg-primary/10 text-base font-bold text-primary">{customerInitials}</AvatarFallback></Avatar>
+                <div className="min-w-0">
+                  <h4 className="truncate text-base font-bold text-foreground">{order.customer.name}</h4>
+                  <p className="text-sm text-muted-foreground">Registered ServiceHub customer</p>
                 </div>
               </div>
-
-              <div className="space-y-2.5 pt-2 border-t border-border/50 text-xs">
-                {order.customer?.email && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                      Email:
-                    </span>
-                    <a
-                      href={`mailto:${order.customer.email}`}
-                      className="font-semibold text-primary hover:underline"
-                    >
-                      {order.customer.email}
-                    </a>
-                  </div>
-                )}
+              <div className="mt-5 space-y-3 border-t border-border/60 pt-5 text-sm">
+                {order.customer.phone && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-muted-foreground"><Phone className="h-4 w-4" />Phone</span><a href={`tel:${order.customer.phone.replace(/[^+\d]/g, "")}`} className="font-semibold text-primary hover:underline">{order.customer.phone}</a></div>}
+                {order.customer.email && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" />Email</span><a href={`mailto:${order.customer.email}`} className="truncate font-semibold text-primary hover:underline">{order.customer.email}</a></div>}
               </div>
-            </div>
-
-            {/* Financial Breakdown & Settlement */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-foreground border-b border-border/60 pb-2.5">
-                Financial Summary
-              </h3>
-
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Base Service Rate</span>
-                  <span className="font-semibold text-foreground">
-                    ${formattedPrice}
-                  </span>
+              {(order.customer.phone || order.customer.email) && (
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  {order.customer.phone && <Button asChild className="h-11 gap-2 rounded-xl text-sm"><a href={`tel:${order.customer.phone.replace(/[^+\d]/g, "")}`}><Phone className="h-4 w-4" />Call</a></Button>}
+                  {order.customer.email && <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><a href={`mailto:${order.customer.email}`}><Mail className="h-4 w-4" />Email</a></Button>}
                 </div>
-                <div className="border-t border-border/60 pt-2 flex justify-between font-extrabold text-foreground text-sm">
-                  <span>Total Amount</span>
-                  <span>${formattedPrice}</span>
-                </div>
+              )}
+            </Card>
+
+            <Card icon={CreditCard} title="Payment summary">
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between text-muted-foreground"><span>Base service rate</span><span className="font-semibold text-foreground">${order.price.toFixed(2)}</span></div>
+                {platformFee > 0 && <div className="flex justify-between text-muted-foreground"><span>Platform fee (paid by customer)</span><span className="font-semibold text-foreground">${platformFee.toFixed(2)}</span></div>}
+                <div className="flex justify-between border-t border-border/60 pt-3 text-base font-extrabold text-foreground"><span>Your earning</span><span>${order.price.toFixed(2)}</span></div>
               </div>
-
-              <div className="rounded-xl bg-muted/30 p-3 text-[11px] space-y-1 border border-border/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Payment Status:</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    Pay upon completion
+              <div className="mt-4 space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4 text-sm">
+                <div className="flex items-center justify-between"><span className="text-muted-foreground">Method</span><span className="font-semibold text-foreground">{order.paymentMethod ?? "Pay on completion"}</span></div>
+                <div className="flex items-center justify-between"><span className="text-muted-foreground">Status</span>
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", order.paymentStatus === "PAID" ? "bg-emerald-500/10 text-emerald-600" : order.paymentStatus === "REFUNDED" ? "bg-muted text-muted-foreground" : "bg-amber-500/10 text-amber-600")}>
+                    {order.paymentStatus === "PAID" ? "Paid" : order.paymentStatus === "REFUNDED" ? "Refunded" : "Payment due"}
                   </span>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            {/* Quick Status Control Panel */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Update Order Lifecycle
-              </h3>
-
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <Button
-                  size="sm"
-                  disabled={isUpdating}
-                  variant={order.status === "CONFIRMED" ? "default" : "outline"}
-                  onClick={() => handleStatusChange("CONFIRMED")}
-                  className="rounded-xl h-8"
-                >
-                  Confirm
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={isUpdating}
-                  variant={order.status === "COMPLETED" ? "default" : "outline"}
-                  onClick={() => handleStatusChange("COMPLETED")}
-                  className="rounded-xl h-8"
-                >
-                  Complete
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={isUpdating}
-                  variant={
-                    order.status === "CANCELLED" ? "destructive" : "outline"
-                  }
-                  onClick={() => setIsCancelModalOpen(true)}
-                  className="rounded-xl h-8 text-rose-600 border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                >
-                  Cancel
-                </Button>
+            <Card icon={Sparkles} title="Update order lifecycle">
+              <div className="grid grid-cols-3 gap-2">
+                <Button disabled={isUpdating} variant={order.status === "CONFIRMED" ? "default" : "outline"} onClick={() => handleStatusChange("CONFIRMED")} className="h-11 rounded-xl text-sm">Confirm</Button>
+                <Button disabled={isUpdating} variant={order.status === "COMPLETED" ? "default" : "outline"} onClick={() => handleStatusChange("COMPLETED")} className="h-11 rounded-xl text-sm">Complete</Button>
+                <Button disabled={isUpdating} variant={order.status === "CANCELLED" ? "destructive" : "outline"} onClick={() => setIsCancelModalOpen(true)} className="h-11 rounded-xl border-rose-200 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">Cancel</Button>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
 
-      {/* Cancel Confirmation Dialog */}
+      {/* Cancel confirmation */}
       <Dialog open={isCancelModalOpen} onOpenChange={setIsCancelModalOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive mb-2">
-              <XCircle className="h-5 w-5" />
-            </div>
-            <DialogTitle className="text-base font-bold">
-              Decline / Cancel Booking
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              Are you sure you want to cancel booking #
-              {order.id.slice(0, 8).toUpperCase()}? The customer will be
-              notified immediately.
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><XCircle className="h-5 w-5" /></div>
+            <DialogTitle className="text-lg font-bold">Decline / cancel booking</DialogTitle>
+            <DialogDescription className="text-sm">
+              Are you sure you want to cancel booking #{order.orderNumber.replace(/^ORD-/, "")}? The customer will be notified immediately.
             </DialogDescription>
           </DialogHeader>
-
-          <DialogFooter className="gap-2 sm:gap-0 pt-4 border-t border-border/60">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isUpdating}
-              onClick={() => setIsCancelModalOpen(false)}
-              className="text-xs rounded-xl"
-            >
-              Back
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              disabled={isUpdating}
-              onClick={() => handleStatusChange("CANCELLED")}
-              className="text-xs rounded-xl"
-            >
-              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Confirm Cancellation
+          <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-0">
+            <Button variant="outline" disabled={isUpdating} onClick={() => setIsCancelModalOpen(false)} className="h-10 rounded-xl">Back</Button>
+            <Button variant="destructive" disabled={isUpdating} onClick={() => handleStatusChange("CANCELLED")} className="h-10 rounded-xl">
+              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirm cancellation
             </Button>
           </DialogFooter>
         </DialogContent>

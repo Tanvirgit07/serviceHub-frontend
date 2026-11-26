@@ -6,7 +6,7 @@ import { CalendarCheck, CreditCard, Headphones, LifeBuoy, Mail, MessageCircle, P
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { TicketStatusBadge } from "@/components/customer/StatusBadge";
 import { FAQS, formatDate, type SupportTicket } from "@/data/customerData";
@@ -32,7 +32,7 @@ export default function SupportCenter() {
   }, [query]);
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader
         title="Help & Support"
         description="Find quick answers or talk to our team."
@@ -115,6 +115,6 @@ export default function SupportCenter() {
           <p className="text-[11px] text-muted-foreground">Support hours: Sat–Thu, 9 AM – 9 PM.</p>
         </aside>
       </div>
-    </DashboardPage>
+    </AccountPage>
   );
 }

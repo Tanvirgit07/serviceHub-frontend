@@ -1,8 +1,9 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import React, { useState } from "react";
 import Link from "next/link";
-import { Mail, Loader2, ArrowLeft, ArrowRight, Wrench, MailCheck } from "lucide-react";
+import { Mail, Loader2, ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -29,10 +30,7 @@ export default function ForgotPasswordForm() {
   return (
     <div className="flex w-full flex-col rounded-2xl border border-border/80 bg-card p-7 shadow-md sm:p-9">
       <div className="mb-7 flex flex-col items-center space-y-2 text-center">
-        <Link href="/" className="mb-1 inline-flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Wrench className="h-5 w-5" /></div>
-          <span className="text-xl font-bold tracking-tight">Service<span className="font-extrabold text-primary">Hub</span></span>
-        </Link>
+        <Logo href="/" size="lg" className="mb-1" />
         {sent ? (
           <>
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><MailCheck className="h-7 w-7" /></div>

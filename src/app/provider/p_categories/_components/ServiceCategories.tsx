@@ -1,24 +1,32 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
-import { ArrowRight, FolderPlus, Layers, Star } from "lucide-react";
+import {
+  ArrowRight, CheckCircle2, Clock, FolderPlus, Inbox, LayoutGrid, Layers, PauseCircle, Search, Star, X,
+  ThumbsUp, XCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
-import { Field, SectionCard } from "@/components/provider/FormBits";
+import { DashboardPage } from "@/components/customer/PageHeader";
 import { useStored } from "@/data/provider/useStored";
 import { CATEGORY_ACTIVE_KEY, CATEGORY_REQUEST_KEY, CURRENT_PROVIDER_ID, CategoryRequest, INITIAL_CATEGORY_REQUESTS } from "@/data/provider/businessData";
 import { CATEGORY_INFO, formatDate } from "@/data/customerData";
 import { getStoredServices, Service } from "@/data/servicesData";
+import { cn } from "@/lib/utils";
 
-const REQ_VARIANT = { Pending: "warning", Approved: "success", Rejected: "danger" } as const;
+type Filter = "all" | "on" | "off";
+
+const REQ_STYLE = {
+  Pending: { icon: Clock, chip: "bg-amber-500/10 text-amber-600", dot: "bg-amber-500" },
+  Approved: { icon: ThumbsUp, chip: "bg-emerald-500/10 text-emerald-600", dot: "bg-emerald-500" },
+  Rejected: { icon: XCircle, chip: "bg-rose-500/10 text-rose-600", dot: "bg-rose-500" },
+} as const;
 
 export default function ServiceCategories() {
   const [services, setServices] = useState<Service[]>([]);
@@ -27,6 +35,8 @@ export default function ServiceCategories() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
 
   useEffect(() => setServices(getStoredServices().filter((s) => s.provider.id === CURRENT_PROVIDER_ID)), []);
 
@@ -36,6 +46,23 @@ export default function ServiceCategories() {
     return { count: list.length, avg };
   };
 
+  const enabledCount = CATEGORY_INFO.filter((c) => !disabled.includes(c.slug)).length;
+  const totalServices = CATEGORY_INFO.reduce((n, c) => n + stats(c.name).count, 0);
+  const rated = services.filter((s) => s.rating);
+  const avgRating = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : 0;
+
+  const counts: Record<Filter, number> = { all: CATEGORY_INFO.length, on: enabledCount, off: CATEGORY_INFO.length - enabledCount };
+
+  const visible = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return CATEGORY_INFO.filter((c) => {
+      const on = !disabled.includes(c.slug);
+      if (filter === "on" && !on) return false;
+      if (filter === "off" && on) return false;
+      return !q || c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.subcategories.some((s) => s.toLowerCase().includes(q));
+    });
+  }, [query, filter, disabled]);
+
   const send = () => {
     if (name.trim().length < 3) return toast.error("Enter a category name");
     setRequests((p) => [{ id: `cr-${Date.now()}`, name: name.trim(), reason: reason.trim() || "—", status: "Pending", date: "2026-11-26" }, ...p]);
@@ -43,60 +70,184 @@ export default function ServiceCategories() {
     toast.success("Request sent to ServiceHub admin");
   };
 
+  const STATS = [
+    { icon: LayoutGrid, label: "Categories", value: String(CATEGORY_INFO.length) },
+    { icon: CheckCircle2, label: "Enabled", value: String(enabledCount) },
+    { icon: Layers, label: "Your services", value: String(totalServices) },
+    { icon: Star, label: "Average rating", value: avgRating ? avgRating.toFixed(1) : "—" },
+  ];
+
   return (
     <DashboardPage>
-      <PageHeader title="Service Categories" description="Turn categories on or off and request new ones."
-        actions={<Button className="gap-1.5 rounded-xl" onClick={() => setOpen(true)}><FolderPlus className="h-4 w-4" />Request category</Button>} />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {CATEGORY_INFO.map((c) => {
-          const { count, avg } = stats(c.name);
-          const on = !disabled.includes(c.slug);
-          return (
-            <div key={c.slug} className={`overflow-hidden rounded-2xl border bg-card shadow-sm transition-opacity ${on ? "border-border" : "border-dashed opacity-70"}`}>
-              <div className="relative h-28">
-                <Image src={c.image} alt={c.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
-                  <h3 className="text-base font-bold text-white">{c.name}</h3>
-                  <Switch checked={on} onCheckedChange={(v) => { setDisabled((p) => (v ? p.filter((x) => x !== c.slug) : [...p, c.slug])); toast.success(`${c.name} ${v ? "enabled" : "disabled"}`); }} aria-label={`Toggle ${c.name}`} />
-                </div>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-xs text-muted-foreground">{c.description}</p>
-                <div className="flex flex-wrap gap-1.5">{c.subcategories.map((s) => <span key={s} className="rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">{s}</span>)}</div>
-                <div className="flex items-center justify-between border-t border-border/60 pt-3 text-xs">
-                  <span className="flex items-center gap-1.5 text-muted-foreground"><Layers className="h-3.5 w-3.5" />{count} {count === 1 ? "service" : "services"}</span>
-                  <span className="flex items-center gap-1 font-semibold">{avg ? <><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{avg.toFixed(1)}</> : <span className="font-normal text-muted-foreground">No ratings yet</span>}</span>
-                  <Link href="/provider/p_services" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">Manage <ArrowRight className="h-3 w-3" /></Link>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Service Categories</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Choose the categories you work in, and request new ones.</p>
+        </div>
+        <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm" onClick={() => setOpen(true)}>
+          <FolderPlus className="h-4 w-4" />Request category
+        </Button>
       </div>
 
-      <SectionCard title="Category requests" description="New categories are reviewed by the ServiceHub team.">
-        {requests.length === 0 ? <p className="text-sm text-muted-foreground">No requests yet.</p> : (
-          <ul className="divide-y divide-border/60">
-            {requests.map((r) => (
-              <li key={r.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                <div><p className="text-sm font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">{r.reason}</p></div>
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">{formatDate(r.date)}<Badge variant={REQ_VARIANT[r.status]}>{r.status}</Badge></div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </SectionCard>
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {STATS.map((s) => (
+          <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
+            <div>
+              <p className="text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative lg:w-96">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories or sub-services..." aria-label="Search categories" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          {([["all", "All"], ["on", "Enabled"], ["off", "Disabled"]] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setFilter(id)}
+              className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
+                filter === id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+              {label}
+              <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", filter === id ? "bg-primary-foreground/20" : "bg-muted")}>{counts[id]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category grid */}
+      {visible.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Search className="h-7 w-7" /></div>
+          <h3 className="mt-4 text-lg font-bold text-foreground">No categories found</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Try a different search or filter.</p>
+          <Button variant="outline" className="mt-5 h-10 rounded-xl" onClick={() => { setQuery(""); setFilter("all"); }}>Reset filters</Button>
+        </div>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visible.map((c) => {
+            const { count, avg } = stats(c.name);
+            const on = !disabled.includes(c.slug);
+            return (
+              <article key={c.slug} className={cn("group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl", on ? "border-border/70 hover:border-primary/40" : "border-dashed border-border")}>
+                <div className="relative h-44 overflow-hidden">
+                  <Image src={c.image} alt={c.name} fill sizes="(max-width:768px) 100vw, 33vw" className={cn("object-cover transition-transform duration-700 group-hover:scale-110", !on && "grayscale")} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  <span className={cn("absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur", on ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
+                    {on ? <CheckCircle2 className="h-3.5 w-3.5" /> : <PauseCircle className="h-3.5 w-3.5" />}{on ? "Enabled" : "Disabled"}
+                  </span>
+                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                    <h3 className="text-xl font-extrabold tracking-tight text-white">{c.name}</h3>
+                    <Switch checked={on} onCheckedChange={(v) => { setDisabled((p) => (v ? p.filter((x) => x !== c.slug) : [...p, c.slug])); toast.success(`${c.name} ${v ? "enabled" : "disabled"}`); }} aria-label={`Toggle ${c.name}`} />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="text-sm leading-relaxed text-muted-foreground">{c.description}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {c.subcategories.map((s) => <span key={s} className="rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground/80">{s}</span>)}
+                  </div>
+
+                  <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
+                    <div className="rounded-2xl bg-muted/40 p-3">
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5" />Services</p>
+                      <p className="mt-0.5 text-lg font-extrabold text-foreground">{count}</p>
+                    </div>
+                    <div className="rounded-2xl bg-muted/40 p-3">
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Star className="h-3.5 w-3.5" />Rating</p>
+                      <p className="mt-0.5 flex items-center gap-1 text-lg font-extrabold text-foreground">
+                        {avg ? <><Star className="h-4 w-4 fill-amber-400 text-amber-400" />{avg.toFixed(1)}</> : <span className="text-sm font-medium text-muted-foreground">No ratings</span>}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link href="/provider/p_services" className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary">
+                    Manage services <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Requests */}
+      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <div className="flex flex-col gap-3 border-b border-border/60 bg-muted/30 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Inbox className="h-5 w-5" /></span>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-foreground">Category requests</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">New categories are reviewed by the ServiceHub team.</p>
+            </div>
+          </div>
+          <span className="w-fit rounded-full bg-background px-3 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-border">{requests.length} total</span>
+        </div>
+
+        <div className="p-6 sm:p-8">
+          {requests.length === 0 ? (
+            <div className="py-6 text-center">
+              <p className="text-sm text-muted-foreground">No requests yet.</p>
+              <Button variant="outline" className="mt-4 h-10 gap-2 rounded-xl" onClick={() => setOpen(true)}><FolderPlus className="h-4 w-4" />Request a category</Button>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {requests.map((r) => {
+                const st = REQ_STYLE[r.status];
+                const Icon = st.icon;
+                return (
+                  <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-background p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                    <div className="flex items-start gap-4">
+                      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", st.chip)}><Icon className="h-5 w-5" /></span>
+                      <div>
+                        <p className="text-base font-semibold text-foreground">{r.name}</p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{r.reason}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+                      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold", st.chip)}><span className={cn("h-1.5 w-1.5 rounded-full", st.dot)} />{r.status}</span>
+                      <span className="text-xs text-muted-foreground">{formatDate(r.date)}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Request a new category</DialogTitle><DialogDescription>Tell us what service you want to offer. We usually reply within 2 business days.</DialogDescription></DialogHeader>
-          <div className="space-y-4">
-            <Field label="Category name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Solar Panel Cleaning" /></Field>
-            <Field label="Why do you need it?"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Briefly describe the demand or your experience." /></Field>
+        <DialogContent className="rounded-2xl sm:max-w-lg">
+          <DialogHeader>
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><FolderPlus className="h-5 w-5" /></div>
+            <DialogTitle className="text-lg font-bold">Request a new category</DialogTitle>
+            <DialogDescription>Tell us what service you want to offer. We usually reply within 2 business days.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="cat-name" className="text-sm font-semibold text-foreground">Category name</label>
+              <Input id="cat-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Solar Panel Cleaning" className="h-12 rounded-xl text-sm" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="cat-reason" className="text-sm font-semibold text-foreground">Why do you need it?</label>
+              <Textarea id="cat-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Briefly describe the demand or your experience." className="min-h-[110px] rounded-xl text-sm" />
+            </div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={send}>Send request</Button></DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" className="h-11 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button className="h-11 rounded-xl px-6" onClick={send}>Send request</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </DashboardPage>

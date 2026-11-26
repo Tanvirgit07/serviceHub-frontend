@@ -25,7 +25,12 @@ export function PageHeader({
 
 /** Standard container used by every dashboard page. */
 export function DashboardPage({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8", className)}>{children}</div>;
+  return <div className={cn("w-full space-y-6 p-6", className)}>{children}</div>;
+}
+
+/** Full-width page wrapper for the customer account dashboard (p-6, no max width). */
+export function AccountPage({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("w-full space-y-6 p-6", className)}>{children}</div>;
 }
 
 /** Container used by public pages. */

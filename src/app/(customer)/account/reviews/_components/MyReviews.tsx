@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { Stars, StarPicker } from "@/components/customer/Stars";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
@@ -85,7 +85,7 @@ export default function MyReviews() {
   const heading = target?.review?.serviceTitle ?? target?.order?.serviceTitle;
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="My Reviews" description="Share feedback on completed services and manage what you've written." />
 
       <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-muted-foreground">
@@ -181,6 +181,6 @@ export default function MyReviews() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </DashboardPage>
+    </AccountPage>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import RichText from "@/components/shared/RichText";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -119,7 +120,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
 
   return (
     <div className="p-6">
-      <div className="mx-auto max-w-5xl space-y-8">
+      <div className="space-y-8">
         
         {/* Navigation Breadcrumb & Actions Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
@@ -273,9 +274,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
                 <FileText className="h-4 w-4 text-primary" />
                 <span>Service Description</span>
               </div>
-              <p className="text-sm sm:text-base text-foreground/90 leading-relaxed whitespace-pre-line bg-muted/10 p-5 rounded-2xl border border-border/60">
-                {service.description}
-              </p>
+              <RichText html={service.description} className="text-sm sm:text-base text-foreground/90 leading-relaxed bg-muted/10 p-5 rounded-2xl border border-border/60" />
             </div>
 
             {/* Quick Actions Footer */}

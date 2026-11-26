@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Clock, Info, MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { OrderStatusBadge } from "@/components/customer/StatusBadge";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
@@ -30,7 +30,7 @@ export default function MyBookings() {
   const list = useMemo(() => orders.filter((o) => match(o, tab)).sort((a, b) => (tab === "Past" ? -byScheduleAsc(a, b) : byScheduleAsc(a, b))), [orders, tab]);
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="My Bookings" description="Your appointments at a glance — dates, times and where."
         actions={<Button asChild variant="outline"><Link href="/account/calendar"><CalendarDays />Calendar view</Link></Button>} />
 
@@ -84,6 +84,6 @@ export default function MyBookings() {
       )}
       <RescheduleDialog order={resched} open={!!resched} onOpenChange={(v) => !v && setResched(null)} onDone={load} />
       <CancelDialog order={cancel} open={!!cancel} onOpenChange={(v) => !v && setCancel(null)} onDone={load} />
-    </DashboardPage>
+    </AccountPage>
   );
 }

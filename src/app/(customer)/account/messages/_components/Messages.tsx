@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { DashboardPage, PageHeader } from "@/components/customer/PageHeader";
+import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { cn } from "@/lib/utils";
 import { getStoredOrders } from "@/data/ordersData";
 import {
@@ -108,7 +108,7 @@ export default function Messages() {
   const provider = active ? getProviderById(active.providerId) : undefined;
 
   return (
-    <DashboardPage>
+    <AccountPage>
       <PageHeader title="Messages" description="Chat with your service providers about bookings and requirements." />
 
       <div className="grid h-[calc(100vh-15rem)] min-h-[520px] overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[320px_1fr]">
@@ -257,6 +257,6 @@ export default function Messages() {
           )}
         </div>
       </div>
-    </DashboardPage>
+    </AccountPage>
   );
 }
