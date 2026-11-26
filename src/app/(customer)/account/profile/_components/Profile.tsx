@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { BadgeCheck, Camera, Heart, Mail, ShoppingBag, Star } from "lucide-react";
+import { BadgeCheck, Camera, Heart, Loader2, Mail, ShoppingBag, Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { getStoredOrders } from "@/data/ordersData";
+import { USE_BACKEND_ACCOUNT } from "@/lib/flags";
+import { useMe, useUpdateMe, useUploadAvatar } from "@/features/account/hooks";
 import {
   CURRENT_CUSTOMER, INITIAL_MY_REVIEWS, formatDate, getFavoriteIds, getInitials, readStorage, writeStorage,
 } from "@/data/customerData";
@@ -32,7 +34,29 @@ export default function Profile() {
   const [stats, setStats] = useState({ orders: 0, reviews: 0, favorites: 0 });
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Real backend (NEXT_PUBLIC_USE_BACKEND_ACCOUNT=true): name / phone / photo come from GET /me
+  const me = useMe();
+  const updateMe = useUpdateMe();
+  const uploadAvatar = useUploadAvatar();
+  const meData = me.data;
+  const memberSince = USE_BACKEND_ACCOUNT && meData ? meData.createdAt : CURRENT_CUSTOMER.memberSince;
+
   useEffect(() => {
+    if (!USE_BACKEND_ACCOUNT || !meData) return;
+    const next: ProfileData = { name: meData.name, email: meData.email, phone: meData.phone ?? "", city: "", bio: "", avatar: meData.avatarUrl ?? "" };
+    setData(next);
+    setDraft(next);
+  }, [meData]);
+
+  useEffect(() => {
+    if (USE_BACKEND_ACCOUNT) {
+      setStats({
+        orders: getStoredOrders().length,
+        reviews: readStorage("servicehub_my_reviews_v1", INITIAL_MY_REVIEWS).length,
+        favorites: getFavoriteIds().length,
+      });
+      return;
+    }
     const saved = readStorage<ProfileData | null>(KEY, null);
     const base: ProfileData = saved ?? {
       ...data,
@@ -53,14 +77,18 @@ export default function Profile() {
   const validate = () => {
     const e: typeof errors = {};
     if (draft.name.trim().length < 2) e.name = "Enter your full name";
-    if (!/^\S+@\S+\.\S+$/.test(draft.email)) e.email = "Enter a valid email";
-    if (!/^[+\d][\d\s-]{6,}$/.test(draft.phone.trim())) e.phone = "Enter a valid phone number";
+    if (!USE_BACKEND_ACCOUNT && !/^\S+@\S+\.\S+$/.test(draft.email)) e.email = "Enter a valid email";
+    if (USE_BACKEND_ACCOUNT ? draft.phone.trim() !== "" && !/^[+\d][\d\s-]{6,}$/.test(draft.phone.trim()) : !/^[+\d][\d\s-]{6,}$/.test(draft.phone.trim())) e.phone = "Enter a valid phone number";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const save = () => {
     if (!validate()) return;
+    if (USE_BACKEND_ACCOUNT) {
+      updateMe.mutate({ name: draft.name.trim(), phone: draft.phone.trim() || null }, { onSuccess: () => setEditing(false) });
+      return;
+    }
     setData(draft);
     writeStorage(KEY, draft);
     setEditing(false);
@@ -72,6 +100,13 @@ export default function Profile() {
   const onPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (USE_BACKEND_ACCOUNT) {
+      e.target.value = "";
+      if (!f.type.startsWith("image/")) return toast.error("Please choose an image file.");
+      if (f.size > 5 * 1024 * 1024) return toast.error("Image must be under 5MB.");
+      uploadAvatar.mutate(f);
+      return;
+    }
     if (f.size > 2 * 1024 * 1024) return toast.error("Image must be under 2MB.");
     const reader = new FileReader();
     reader.onload = () => {
@@ -88,10 +123,26 @@ export default function Profile() {
   const field = (k: keyof ProfileData, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="space-y-1.5">
       <Label htmlFor={`pf-${k}`}>{label}</Label>
-      <Input id={`pf-${k}`} value={draft[k]} disabled={!editing} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} {...props} />
+      <Input id={`pf-${k}`} value={draft[k]} disabled={!editing || (USE_BACKEND_ACCOUNT && k === "email")} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} {...props} />
       {errors[k] && <p className="text-[11px] text-destructive">{errors[k]}</p>}
     </div>
   );
+
+  if (USE_BACKEND_ACCOUNT && me.isLoading) {
+    return <AccountPage><PageHeader title="My Profile" description="Manage your personal information." /><div className="h-64 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
+  }
+  if (USE_BACKEND_ACCOUNT && me.isError) {
+    return (
+      <AccountPage>
+        <PageHeader title="My Profile" description="Manage your personal information." />
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
+          <p className="font-semibold">We couldn&apos;t load your profile</p>
+          <p className="mt-1 text-sm text-muted-foreground">{(me.error as Error)?.message}</p>
+          <Button variant="outline" className="mt-4" onClick={() => me.refetch()}>Try again</Button>
+        </div>
+      </AccountPage>
+    );
+  }
 
   return (
     <AccountPage>
@@ -111,7 +162,7 @@ export default function Profile() {
               aria-label="Change photo"
               className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow transition-transform hover:scale-105"
             >
-              <Camera className="h-4 w-4" />
+              {uploadAvatar.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
             </button>
           </div>
           <div className="min-w-0 flex-1">
@@ -119,7 +170,7 @@ export default function Profile() {
             <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground"><Mail className="h-3.5 w-3.5" />{data.email}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge variant="success"><BadgeCheck className="h-3 w-3" />Email verified</Badge>
-              <Badge variant="muted">Member since {formatDate(CURRENT_CUSTOMER.memberSince, { month: "short", year: "numeric" })}</Badge>
+              <Badge variant="muted">Member since {formatDate(memberSince, { month: "short", year: "numeric" })}</Badge>
             </div>
           </div>
         </div>
@@ -150,16 +201,20 @@ export default function Profile() {
           {field("name", "Full name")}
           {field("email", "Email address", { type: "email" })}
           {field("phone", "Phone number", { type: "tel" })}
-          {field("city", "City")}
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="pf-bio">About me</Label>
-            <Textarea id="pf-bio" value={draft.bio} disabled={!editing} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
-          </div>
+          {!USE_BACKEND_ACCOUNT && field("city", "City")}
+          {!USE_BACKEND_ACCOUNT && (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="pf-bio">About me</Label>
+              <Textarea id="pf-bio" value={draft.bio} disabled={!editing} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
+            </div>
+          )}
         </div>
         {editing && (
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="outline" onClick={cancel}>Cancel</Button>
-            <Button onClick={save}>Save changes</Button>
+            <Button onClick={save} disabled={USE_BACKEND_ACCOUNT && updateMe.isPending}>
+              {USE_BACKEND_ACCOUNT && updateMe.isPending ? <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" />Saving…</> : "Save changes"}
+            </Button>
           </div>
         )}
       </section>

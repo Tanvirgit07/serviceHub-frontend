@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { cn } from "@/lib/utils";
 import { readStorage, writeStorage } from "@/data/customerData";
+import { USE_BACKEND_ACCOUNT } from "@/lib/flags";
+import { useChangePassword, usePreferences, useUpdatePreferences } from "@/features/account/hooks";
 
 const TABS = [
   { id: "security", label: "Security", icon: Shield },
@@ -78,11 +80,31 @@ export default function Settings() {
   const [confirm, setConfirm] = useState<null | "deactivate" | "delete">(null);
   const [typed, setTyped] = useState("");
 
-  useEffect(() => setPrefs({ ...DEFAULT_PREFS, ...readStorage(PREFS_KEY, DEFAULT_PREFS) }), []);
+  // Real backend (NEXT_PUBLIC_USE_BACKEND_ACCOUNT=true): password + preferences use the API
+  const remotePrefs = usePreferences();
+  const savePrefs = useUpdatePreferences();
+  const changePasswordMutation = useChangePassword();
+
+  useEffect(() => { if (!USE_BACKEND_ACCOUNT) setPrefs({ ...DEFAULT_PREFS, ...readStorage(PREFS_KEY, DEFAULT_PREFS) }); }, []);
+
+  useEffect(() => {
+    const p = remotePrefs.data;
+    if (!USE_BACKEND_ACCOUNT || !p) return;
+    setPrefs({
+      topics: { booking: p.notifications.booking, payment: p.notifications.payment, messages: p.notifications.messages, promotions: p.notifications.promotions },
+      channels: { email: p.notifications.email, sms: p.notifications.sms, push: p.notifications.push },
+      privacy: { showProfile: p.privacy.showProfile, analytics: p.privacy.analytics },
+    });
+  }, [remotePrefs.data]);
 
   const updatePrefs = (next: typeof DEFAULT_PREFS) => {
+    const previous = prefs;
     setPrefs(next);
-    writeStorage(PREFS_KEY, next);
+    if (!USE_BACKEND_ACCOUNT) { writeStorage(PREFS_KEY, next); return; }
+    savePrefs.mutate(
+      { notifications: { ...next.topics, ...next.channels }, privacy: next.privacy },
+      { onSuccess: () => toast.success("Preferences saved"), onError: () => setPrefs(previous) },
+    );
   };
 
   const score = strength(pw.next);
@@ -94,6 +116,14 @@ export default function Settings() {
     if (pw.next.length < 8) return toast.error("New password must be at least 8 characters.");
     if (pw.next !== pw.confirm) return toast.error("Passwords do not match.");
     if (pw.next === pw.current) return toast.error("New password must differ from the current one.");
+    if (USE_BACKEND_ACCOUNT) {
+      if (!/[A-Za-z]/.test(pw.next) || !/\d/.test(pw.next)) return toast.error("Password must contain a letter and a number.");
+      changePasswordMutation.mutate(
+        { currentPassword: pw.current, newPassword: pw.next },
+        { onSuccess: () => setPw({ current: "", next: "", confirm: "" }) },
+      );
+      return;
+    }
     setPw({ current: "", next: "", confirm: "" });
     toast.success("Password changed successfully");
   };
@@ -156,7 +186,7 @@ export default function Settings() {
                   <Label htmlFor="pw-conf" className="text-sm font-semibold">Confirm new password</Label>
                   <Input id="pw-conf" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="Re-enter the new password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
                 </div>
-                <Button type="submit" size="lg" className="h-12 w-full gap-2 rounded-xl text-sm font-semibold sm:w-fit sm:px-8">
+                <Button type="submit" size="lg" disabled={USE_BACKEND_ACCOUNT && changePasswordMutation.isPending} className="h-12 w-full gap-2 rounded-xl text-sm font-semibold sm:w-fit sm:px-8">
                   <KeyRound className="h-4 w-4" />Update password
                 </Button>
               </form>
