@@ -1,5 +1,7 @@
 import React from "react";
 import EditService from "../../_components/EditService";
+import EditServiceLive from "../../_components/live/EditServiceLive";
+import { USE_BACKEND_SERVICES } from "@/lib/flags";
 
 export const metadata = {
   title: "Edit Service - Provider Portal",
@@ -7,5 +9,5 @@ export const metadata = {
 };
 
 export default function Page({ params }: { params: { id: string } }) {
-  return <EditService serviceId={params.id} />;
+  return USE_BACKEND_SERVICES ? <EditServiceLive serviceId={params.id} /> : <EditService serviceId={params.id} />;
 }

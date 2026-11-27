@@ -10,12 +10,9 @@ import {
 
 import { demoDelete, demoGet, demoList, demoUpdate, isDemoId } from "@/data/provider/servicesDemo";
 import type { Service } from "../api/services.api";
+import { USE_BACKEND_SERVICES } from "@/lib/flags";
 
-/**
- * The project runs on dummy data (localStorage) until the services backend is wired in.
- * Set NEXT_PUBLIC_USE_BACKEND_SERVICES=true to talk to the real API instead.
- */
-const USE_BACKEND = process.env.NEXT_PUBLIC_USE_BACKEND_SERVICES === "true";
+const USE_BACKEND = USE_BACKEND_SERVICES;
 const asService = (s: unknown) => s as Service;
 
 // Query keys for caching and invalidation

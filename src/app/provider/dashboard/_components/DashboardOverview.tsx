@@ -19,6 +19,9 @@ import { getStoredOrders, type OrderItem } from "@/data/ordersData";
 import { monthlyEarnings, useFinance } from "@/data/provider/financeData";
 import { PROVIDER_REVIEWS } from "@/data/provider/reviewsData";
 import { formatCurrency, formatDate, getInitials } from "@/data/customerData";
+import { useDashboardOrders } from "./live/useDashboardOrders";
+import UpcomingJobsLive from "./live/UpcomingJobsLive";
+import { useDashboardMoney } from "./live/useDashboardMoney";
 
 const STATUS_VARIANT = { PENDING: "warning", CONFIRMED: "info", COMPLETED: "success", CANCELLED: "danger" } as const;
 
@@ -41,16 +44,18 @@ export default function DashboardOverview() {
     setOrders(getStoredOrders());
   }, []);
 
+  const live = useDashboardOrders();
+  const money = useDashboardMoney();
   const name = session?.user?.name || "Service Partner";
-  const pending = orders.filter((o) => o.status === "PENDING");
+  const pending = live.on ? { length: live.counts?.PENDING ?? 0 } : orders.filter((o) => o.status === "PENDING");
   const upcoming = orders.filter((o) => o.status === "PENDING" || o.status === "CONFIRMED").sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
   const avgRating = PROVIDER_REVIEWS.reduce((s, r) => s + r.rating, 0) / PROVIDER_REVIEWS.length;
   const completedPct = PROFILE_STEPS.filter((s) => s.done).length / PROFILE_STEPS.length;
 
   const revenue = useMemo(() => monthlyEarnings(finance.txns, 6), [finance.txns]);
   const statusData = useMemo(
-    () => (["COMPLETED", "CONFIRMED", "PENDING", "CANCELLED"] as const).map((s) => ({ name: s.charAt(0) + s.slice(1).toLowerCase(), value: orders.filter((o) => o.status === s).length })),
-    [orders]
+    () => (["COMPLETED", "CONFIRMED", "PENDING", "CANCELLED"] as const).map((s) => ({ name: s.charAt(0) + s.slice(1).toLowerCase(), value: live.on ? live.counts?.[s] ?? 0 : orders.filter((o) => o.status === s).length })),
+    [orders, live.on, live.counts]
   );
   const prevMonth = revenue.length > 1 ? revenue[revenue.length - 2].net : 0;
   const delta = prevMonth ? Math.round(((finance.balances.thisMonth - prevMonth) / prevMonth) * 100) : 0;
@@ -85,19 +90,29 @@ export default function DashboardOverview() {
 
       {/* stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Revenue this month" value={formatCurrency(finance.balances.thisMonth)} hint={`${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last month`} icon={DollarSign} tone="emerald" />
-        <StatCard label="Total orders" value={orders.length} hint={`${pending.length} pending`} icon={ClipboardList} tone="blue" />
+        {live.on
+          ? <StatCard label="Today's jobs" value={live.todayCount} hint="Pending, confirmed or in progress" icon={CalendarDays} tone="emerald" />
+          : money.on
+            ? <StatCard label="Earned this month" value={money.loading || money.error ? "--" : formatCurrency(money.thisMonth)} hint={money.error ? "Could not load" : money.deltaPct === null ? "After platform commission" : `${money.deltaPct >= 0 ? "▲" : "▼"} ${Math.abs(money.deltaPct)}% vs last month`} icon={DollarSign} tone="emerald" />
+            : <StatCard label="Revenue this month" value={formatCurrency(finance.balances.thisMonth)} hint={`${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last month`} icon={DollarSign} tone="emerald" />}
+        <StatCard label="Total orders" value={live.on ? live.total : orders.length} hint={`${pending.length} pending`} icon={ClipboardList} tone="blue" />
         <StatCard label="Average rating" value={avgRating.toFixed(1)} hint={`${PROVIDER_REVIEWS.length} reviews`} icon={StarIcon} tone="amber" />
-        <StatCard label="Response rate" value="96%" hint="Avg. reply in 18 min" icon={Percent} tone="neutral" />
+        {money.on
+          ? <StatCard label="Available balance" value={money.loading || money.error ? "--" : formatCurrency(money.available)} hint={money.error ? "Could not load" : "Ready to withdraw"} icon={Banknote} tone="neutral" />
+          : <StatCard label="Response rate" value="96%" hint="Avg. reply in 18 min" icon={Percent} tone="neutral" />}
       </div>
 
       {/* charts */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel className="lg:col-span-2" title="Revenue" description="Net earnings, last 6 months"
+        {(!live.on || money.on) && <Panel className="lg:col-span-2" title="Revenue" description="Net earnings, last 6 months"
           action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_earnings">Details <ArrowRight className="h-3 w-3" /></Link></Button>}>
-          <AreaTrend data={revenue} money series={[{ key: "net", label: "Net earnings" }]} height={240} />
-        </Panel>
-        <Panel title="Orders by status">
+          {money.on
+            ? money.loading ? <div className="h-60 animate-pulse rounded-2xl bg-muted/70" />
+              : money.error ? <div className="py-10 text-center text-sm text-muted-foreground">Could not load your earnings. <button type="button" className="font-semibold text-primary hover:underline" onClick={money.retry}>Try again</button></div>
+              : <AreaTrend data={money.chart} money series={[{ key: "earned", label: "Earned" }]} height={240} />
+            : <AreaTrend data={revenue} money series={[{ key: "net", label: "Net earnings" }]} height={240} />}
+        </Panel>}
+        <Panel className={live.on && !money.on ? "lg:col-span-3" : undefined} title="Orders by status">
           <Donut data={statusData} colors={["#10b981", "#3b82f6", "#f59e0b", "#f43f5e"]} />
         </Panel>
       </div>
@@ -106,7 +121,7 @@ export default function DashboardOverview() {
         {/* upcoming jobs */}
         <Panel className="lg:col-span-2" title="Upcoming jobs" description="Next bookings on your schedule"
           action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_calendar">Calendar <ArrowRight className="h-3 w-3" /></Link></Button>} bodyClassName="p-0">
-          {upcoming.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No upcoming jobs right now.</p> : (
+          {live.on ? <UpcomingJobsLive loading={live.loading} error={live.error} retry={live.retry} orders={live.upcoming} /> : upcoming.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No upcoming jobs right now.</p> : (
             <ul className="divide-y divide-border/60">
               {upcoming.slice(0, 5).map((o) => (
                 <li key={o.id}>
@@ -145,7 +160,7 @@ export default function DashboardOverview() {
           </div>
           <div className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
             <p className="flex items-center gap-1.5 font-semibold text-foreground"><Sparkles className="h-3.5 w-3.5 text-primary" />{services.filter((s) => s.availability).length} active services</p>
-            <p className="mt-1">Available balance: <b className="text-foreground">{formatCurrency(finance.balances.available)}</b></p>
+            <p className="mt-1">Available balance: <b className="text-foreground">{money.on ? (money.loading || money.error ? "--" : formatCurrency(money.available)) : formatCurrency(finance.balances.available)}</b></p>
           </div>
         </Panel>
       </div>

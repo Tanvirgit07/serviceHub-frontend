@@ -41,9 +41,31 @@ async function refreshAuthToken(): Promise<string | null> {
   }
 }
 
+/** Returns the whole `{ success, message, data, meta }` envelope (for paginated lists that need `meta`). */
+export async function apiClientEnvelope<T, M = Record<string, unknown>>(
+  endpoint: string,
+  options: RequestOptions = {}
+): Promise<{ data: T; meta?: M; message?: string }> {
+  return request<{ data: T; meta?: M; message?: string }>(endpoint, options, true);
+}
+
+/** GET returning the raw response body as text (e.g. the HTML receipt). Same auth/refresh handling and error shape. */
+export async function apiClientText(endpoint: string, options: RequestOptions = {}): Promise<string> {
+  return request<string>(endpoint, options, false, true);
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestOptions = {}
+): Promise<T> {
+  return request<T>(endpoint, options, false);
+}
+
+async function request<T>(
+  endpoint: string,
+  options: RequestOptions,
+  envelope: boolean,
+  asText = false
 ): Promise<T> {
   const { data, headers, ...rest } = options;
 
@@ -55,7 +77,7 @@ export async function apiClient<T>(
 
   // 2. Setup Headers
   const reqHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(asText ? {} : { "Content-Type": "application/json" }),
     ...(headers as Record<string, string>),
   };
 
@@ -98,6 +120,7 @@ export async function apiClient<T>(
     }
   }
 
+  if (asText && res.ok) return (await res.text()) as T;
   const responseData = await res.json().catch(() => null);
 
   if (
@@ -105,8 +128,10 @@ export async function apiClient<T>(
     responseData?.status === false ||
     responseData?.success === false
   ) {
-    throw new Error(responseData?.message || "Something went wrong!");
+    const err = new Error(responseData?.message || "Something went wrong!") as Error & { status?: number };
+    err.status = res.status;
+    throw err;
   }
 
-  return responseData?.data as T;
+  return (envelope ? responseData : responseData?.data) as T;
 }

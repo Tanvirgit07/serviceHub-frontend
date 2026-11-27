@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import {
   AlertTriangle, Banknote, Bell, CalendarClock, CalendarDays, Clock, Copy, CreditCard, Mail, MapPin,
   MessageSquare, Plus, Power, Receipt, RotateCcw, Save, SlidersHorizontal, Smartphone, Wallet, X, Zap,
-  CheckCircle2, Info,
+  CheckCircle2, Info, Loader2, RefreshCw,
 } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -15,6 +16,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DashboardPage } from "@/components/customer/PageHeader";
 import { useStored } from "@/data/provider/useStored";
 import { BusinessSettings, DEFAULT_SETTINGS, SETTINGS_KEY, WEEK_DAYS } from "@/data/provider/businessData";
+import { EmptyState } from "@/components/customer/EmptyState";
+import { USE_BACKEND_BUSINESS } from "@/lib/flags";
+import { toApiSettings, toBusinessSettings, validateSettings } from "@/features/business/adapter";
+import { useBusiness, useBusinessSettings, useSaveBusiness, useSaveSettings } from "@/features/business/hooks";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -101,7 +106,18 @@ const triggerCls = "h-12 rounded-xl px-4 text-sm";
 /* --------------------------------- page ---------------------------------- */
 
 export default function BusinessSettingsView() {
-  const [saved, setSaved, hydrated] = useStored<BusinessSettings>(SETTINGS_KEY, DEFAULT_SETTINGS);
+  const [dummySaved, setDummySaved, dummyHydrated] = useStored<BusinessSettings>(SETTINGS_KEY, DEFAULT_SETTINGS);
+  // Live mode (NEXT_PUBLIC_USE_BACKEND_BUSINESS=true): settings come from the API; service areas and the
+  // "accepting orders" switch live on the business profile, everything else on /provider/business/settings.
+  const live = USE_BACKEND_BUSINESS;
+  const biz = useBusiness();
+  const apiSettings = useBusinessSettings(!!biz.data);
+  const saveSettings = useSaveSettings();
+  const saveBiz = useSaveBusiness({ silent: true });
+  const saving = saveSettings.isPending || saveBiz.isPending;
+  const liveSaved = useMemo(() => (biz.data && apiSettings.data ? toBusinessSettings(apiSettings.data, biz.data.serviceAreas, biz.data.isAcceptingOrders) : null), [biz.data, apiSettings.data]);
+  const saved = live ? liveSaved ?? DEFAULT_SETTINGS : dummySaved;
+  const hydrated = live ? !!liveSaved : dummyHydrated;
   const [draft, setDraft] = useState<BusinessSettings>(DEFAULT_SETTINGS);
   const [tab, setTab] = useState<TabId>("hours");
   const [areaInput, setAreaInput] = useState("");
@@ -111,16 +127,30 @@ export default function BusinessSettingsView() {
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved), [draft, saved]);
 
-  const save = (label?: string) => {
-    setSaved(draft);
+  const setSaved = (next: BusinessSettings) => {
+    if (live) { saveBiz.mutate({ isAcceptingOrders: next.active }, { onSuccess: () => toast.success(next.active ? "Business reactivated" : "Business deactivated") }); return; }
+    setDummySaved(next);
+  };
+  const save = async (label?: string) => {
+    if (live) {
+      const problem = validateSettings(draft);
+      if (problem) return toast.error(problem);
+      try {
+        if (JSON.stringify(toApiSettings(draft)) !== JSON.stringify(toApiSettings(saved))) await saveSettings.mutateAsync(toApiSettings(draft));
+        if (JSON.stringify(draft.areas) !== JSON.stringify(saved.areas)) await saveBiz.mutateAsync({ serviceAreas: draft.areas });
+        toast.success(label ? `${label} saved` : "Settings saved");
+      } catch { /* the mutation hooks already show the error message */ }
+      return;
+    }
+    setDummySaved(draft);
     toast.success(label ? `${label} saved` : "Settings saved");
   };
   const discard = () => { setDraft(saved); toast.message("Changes discarded"); };
   const patch = <K extends keyof BusinessSettings>(key: K, value: BusinessSettings[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   const SaveBtn = ({ label }: { label: string }) => (
-    <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => save(label)}>
-      <Save className="h-4 w-4" />Save {label.toLowerCase()}
+    <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" disabled={saving} onClick={() => save(label)}>
+      {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save {label.toLowerCase()}
     </Button>
   );
 
@@ -151,6 +181,12 @@ export default function BusinessSettingsView() {
     { icon: Zap, label: "Auto-accept", value: draft.booking.autoAccept ? "On" : "Off", tab: "booking" as TabId },
     { icon: Wallet, label: "Payment methods", value: `${methodsOn} active`, tab: "payments" as TabId },
   ];
+
+  if (live && biz.isLoading) return <DashboardPage><div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading your settings…</div></DashboardPage>;
+  if (live && biz.isError) return <DashboardPage><EmptyState icon={AlertTriangle} title="We could not load your business" description={biz.error?.message || "Please check your connection and try again."} action={<Button onClick={() => biz.refetch()} className="gap-2"><RefreshCw className="h-4 w-4" />Try again</Button>} /></DashboardPage>;
+  if (live && !biz.data) return <DashboardPage><EmptyState icon={Info} title="Register your business first" description="Your settings are created together with your business profile. Add your business details to get started." action={<Button asChild><Link href="/provider/p_profile">Go to Business Profile</Link></Button>} /></DashboardPage>;
+  if (live && apiSettings.isError) return <DashboardPage><EmptyState icon={AlertTriangle} title="We could not load your settings" description={apiSettings.error?.message || "Please try again."} action={<Button onClick={() => apiSettings.refetch()} className="gap-2"><RefreshCw className="h-4 w-4" />Try again</Button>} /></DashboardPage>;
+  if (live && !liveSaved) return <DashboardPage><div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading your settings…</div></DashboardPage>;
 
   return (
     <DashboardPage className={dirty ? "pb-28" : undefined}>
@@ -303,14 +339,14 @@ export default function BusinessSettingsView() {
                   <Label hint="Customers cancel free before this window.">Free cancellation window</Label>
                   <Select value={String(draft.booking.cancellationHours)} onValueChange={(v) => patch("booking", { ...draft.booking, cancellationHours: Number(v) })}>
                     <SelectTrigger className={triggerCls} aria-label="Free cancellation window"><SelectValue /></SelectTrigger>
-                    <SelectContent>{[2, 6, 12, 24, 48, 72].map((h) => <SelectItem key={h} value={String(h)}>{h} hours before</SelectItem>)}</SelectContent>
+                    <SelectContent>{Array.from(new Set([2, 6, 12, 24, 48, 72, draft.booking.cancellationHours])).sort((a, b) => a - b).map((h) => <SelectItem key={h} value={String(h)}>{h} hours before</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label hint="Gap kept between two jobs.">Buffer between jobs</Label>
                   <Select value={String(draft.booking.bufferMinutes)} onValueChange={(v) => patch("booking", { ...draft.booking, bufferMinutes: Number(v) })}>
                     <SelectTrigger className={triggerCls} aria-label="Buffer between jobs"><SelectValue /></SelectTrigger>
-                    <SelectContent>{[0, 15, 30, 45, 60].map((m) => <SelectItem key={m} value={String(m)}>{m === 0 ? "No buffer" : `${m} minutes`}</SelectItem>)}</SelectContent>
+                    <SelectContent>{Array.from(new Set([0, 15, 30, 45, 60, draft.booking.bufferMinutes])).sort((a, b) => a - b).map((m) => <SelectItem key={m} value={String(m)}>{m === 0 ? "No buffer" : `${m} minutes`}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
@@ -397,7 +433,7 @@ export default function BusinessSettingsView() {
                 {saved.active ? (
                   <Button variant="outline" className="h-11 rounded-xl border-rose-500/40 px-6 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setConfirmOpen(true)}>Deactivate</Button>
                 ) : (
-                  <Button className="h-11 gap-2 rounded-xl px-6" onClick={() => { setSaved({ ...saved, active: true }); toast.success("Business reactivated"); }}><CheckCircle2 className="h-4 w-4" />Reactivate</Button>
+                  <Button className="h-11 gap-2 rounded-xl px-6" disabled={saving} onClick={() => { setSaved({ ...saved, active: true }); if (!live) toast.success("Business reactivated"); }}><CheckCircle2 className="h-4 w-4" />Reactivate</Button>
                 )}
               </div>
             </Panel>
@@ -410,8 +446,8 @@ export default function BusinessSettingsView() {
         <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-3 pl-5 shadow-2xl backdrop-blur md:left-[calc(50%+144px)] md:right-auto md:w-[640px] md:-translate-x-1/2">
           <p className="flex items-center gap-2 text-sm font-medium text-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />You have unsaved changes</p>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard}>Discard</Button>
-            <Button className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => save()}><Save className="h-4 w-4" />Save changes</Button>
+            <Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard} disabled={saving}>Discard</Button>
+            <Button className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" disabled={saving} onClick={() => save()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save changes</Button>
           </div>
         </div>
       )}
@@ -421,7 +457,7 @@ export default function BusinessSettingsView() {
           <DialogHeader><DialogTitle>Deactivate your business?</DialogTitle><DialogDescription>Customers will no longer see your services or be able to book you. You can reactivate any time.</DialogDescription></DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>Keep active</Button>
-            <Button variant="destructive" onClick={() => { setSaved({ ...saved, active: false }); setConfirmOpen(false); toast.success("Business deactivated"); }}>Deactivate</Button>
+            <Button variant="destructive" disabled={saving} onClick={() => { setSaved({ ...saved, active: false }); setConfirmOpen(false); if (!live) toast.success("Business deactivated"); }}>Deactivate</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

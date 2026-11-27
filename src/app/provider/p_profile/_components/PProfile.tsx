@@ -36,6 +36,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
+import { USE_BACKEND_BUSINESS } from "@/lib/flags";
+import PProfileLive from "./PProfileLive";
 
 export interface ProviderProfileData {
   // Basic & Business Info
@@ -247,7 +249,12 @@ const TABS = [
   { id: "security", label: "Credentials & Security", hint: "Verification & password", icon: ShieldCheck },
 ] as const;
 
+/** Live mode (NEXT_PUBLIC_USE_BACKEND_BUSINESS=true) uses the API-backed page; otherwise the dummy (localStorage) page below. */
 export default function PProfile({ overview }: { overview?: React.ReactNode }) {
+  return USE_BACKEND_BUSINESS ? <PProfileLive overview={overview} /> : <PProfileDummy overview={overview} />;
+}
+
+function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
   const { data: session } = useSession();
   const [profile, setProfile] = useState<ProviderProfileData>(DEFAULT_PROVIDER_PROFILE);
   const [activeTab, setActiveTab] = useState<"business" | "contact" | "payout" | "security">("business");

@@ -16,11 +16,18 @@ import { LocationField } from "@/components/customer/LocationPicker";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { PublicContainer } from "@/components/customer/PageHeader";
 import { Service, getStoredServices } from "@/data/servicesData";
-import { CATEGORY_INFO, getProviderById } from "@/data/customerData";
+import { getProviderById } from "@/data/customerData";
+import { useCategoryInfo } from "@/features/categories/hooks";
 import { parseLocationParam, providerMatchesLocation } from "@/data/locations";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_CATALOG } from "@/lib/flags";
+import { useCatalogList, useCatalogCategories } from "@/features/catalog/hooks";
+import { toService } from "@/features/catalog/adapter";
+import type { CatalogQuery, CatalogSort } from "@/features/catalog/api";
 
 const PAGE_SIZE = 9;
+const LIVE_MAX_PRICE = 1000;
+const SORT_PARAM: Record<"popular" | "newest" | "price-asc" | "price-desc" | "rating", CatalogSort> = { popular: "popular", newest: "newest", "price-asc": "price_asc", "price-desc": "price_desc", rating: "rating" };
 const POPULAR_TAGS = ["AC Repair", "Home Cleaning", "Plumbing", "Electrician", "Painting"];
 
 type Sort = "popular" | "newest" | "price-asc" | "price-desc" | "rating";
@@ -97,6 +104,7 @@ function ToggleRow({ title, hint, checked, onChange, icon }: { title: string; hi
 }
 
 function FilterPanel({ f, set, maxPrice, counts }: { f: Filters; set: (p: Partial<Filters>) => void; maxPrice: number; counts: Record<string, number> }) {
+  const CATEGORY_INFO = useCategoryInfo();
   return (
     <div className="space-y-5">
       <FilterGroup title="Location">
@@ -184,6 +192,7 @@ function FilterPanel({ f, set, maxPrice, counts }: { f: Filters; set: (p: Partia
 /* -------------------------------------------------------------------------- */
 
 export default function ServiceResults({ mode }: { mode: "explore" | "search" }) {
+  const CATEGORY_INFO = useCategoryInfo();
   const sp = useSearchParams();
   const [services, setServices] = useState<Service[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -191,11 +200,12 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    if (USE_BACKEND_CATALOG) return;
     setServices(getStoredServices());
     setLoaded(true);
   }, []);
 
-  const maxPrice = useMemo(() => Math.max(100, Math.ceil(Math.max(0, ...services.map((s) => s.price)) / 10) * 10), [services]);
+  const maxPrice = useMemo(() => (USE_BACKEND_CATALOG ? LIVE_MAX_PRICE : Math.max(100, Math.ceil(Math.max(0, ...services.map((s) => s.price)) / 10) * 10)), [services]);
 
   const fromUrl = (): Filters => ({
     search: sp.get("search") || sp.get("q") || "",
@@ -260,6 +270,39 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
 
   const q = f.search.toLowerCase().trim();
 
+  /* ---- live mode: filters → GET /services (server-side filter, sort and pagination) ---- */
+  const [debouncedSearch, setDebouncedSearch] = useState(f.search.trim());
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(f.search.trim()), 350);
+    return () => clearTimeout(t);
+  }, [f.search]);
+  const apiCategories = useCatalogCategories();
+  const catSlug = useMemo(() => {
+    if (f.category === "All") return undefined;
+    const hit = apiCategories.data?.find((c) => c.name.toLowerCase() === f.category.toLowerCase() || c.slug === f.category.toLowerCase());
+    return hit?.slug ?? f.category.toLowerCase();
+  }, [f.category, apiCategories.data]);
+  const apiQuery: CatalogQuery = {
+    limit: PAGE_SIZE, search: debouncedSearch || undefined, category: catSlug, area: f.locations,
+    minPrice: price[0] > 0 ? price[0] : undefined, maxPrice: price[1] < maxPrice ? price[1] : undefined,
+    rating: f.minRating || undefined, duration: f.duration === "any" ? undefined : f.duration,
+    available: f.availableOnly || undefined, verified: f.verifiedOnly || undefined, sort: SORT_PARAM[f.sort],
+  };
+  const live = useCatalogList(apiQuery);
+  const livePages = live.data?.pages ?? [];
+  const liveItems = useMemo(() => livePages.flatMap((p) => p.items.map(toService)), [live.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const liveTotal = livePages[0]?.meta.total ?? 0;
+  const liveCounts = useMemo(() => {
+    const c: Record<string, number> = { All: 0 };
+    const raw = livePages[0]?.meta.categoryCounts ?? {};
+    Object.entries(raw).forEach(([id, n]) => {
+      const cat = apiCategories.data?.find((x) => x.id === id);
+      if (cat) c[cat.name] = n;
+      c.All += n;
+    });
+    return c;
+  }, [live.data, apiCategories.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** category counts reflect every OTHER active filter, so the numbers stay honest */
   const base = (s: Service, ignoreCategory = false) => {
     if (!ignoreCategory && f.category !== "All" && s.category.toLowerCase() !== f.category.toLowerCase()) return false;
@@ -274,6 +317,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
   };
 
   const results = useMemo(() => {
+    if (USE_BACKEND_CATALOG) return liveItems;
     const out = services.filter((s) => base(s));
     const sorters: Record<Sort, (a: Service, b: Service) => number> = {
       popular: (a, b) => b.reviewsCount - a.reviewsCount,
@@ -284,9 +328,10 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
     };
     return out.sort(sorters[f.sort]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [services, f, maxPrice]);
+  }, [services, f, maxPrice, liveItems]);
 
   const counts = useMemo(() => {
+    if (USE_BACKEND_CATALOG) return liveCounts;
     const c: Record<string, number> = { All: 0 };
     services.filter((s) => base(s, true)).forEach((s) => {
       c[s.category] = (c[s.category] ?? 0) + 1;
@@ -294,7 +339,9 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
     });
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [services, f, maxPrice]);
+  }, [services, f, maxPrice, liveCounts]);
+  const total = USE_BACKEND_CATALOG ? liveTotal : results.length;
+  const isLoading = USE_BACKEND_CATALOG ? live.isPending : !loaded;
 
   /* active-filter chips */
   const chips: { label: string; clear: () => void }[] = [];
@@ -400,7 +447,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
             {/* toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                <span className="text-base font-extrabold text-foreground">{results.length}</span> service{results.length === 1 ? "" : "s"} found
+                <span className="text-base font-extrabold text-foreground">{total}</span> service{total === 1 ? "" : "s"} found
                 {f.locations.length > 0 && <> in <span className="font-semibold text-foreground">{f.locations.slice(0, 2).join(", ")}{f.locations.length > 2 ? ` +${f.locations.length - 2}` : ""}</span></>}
               </p>
               <div className="flex items-center gap-2">
@@ -440,7 +487,14 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
 
             {/* results */}
             <div className="mt-6">
-              {!loaded ? (
+              {USE_BACKEND_CATALOG && live.isError && !live.data ? (
+                <EmptyState
+                  icon={SearchX}
+                  title="We couldn't load services"
+                  description={live.error instanceof Error ? live.error.message : "Something went wrong. Please try again."}
+                  action={<Button onClick={() => live.refetch()} disabled={live.isFetching}>{live.isFetching ? "Retrying..." : "Try again"}</Button>}
+                />
+              ) : isLoading ? (
                 <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="h-[420px] animate-pulse rounded-2xl bg-muted" />
@@ -477,20 +531,25 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
               ) : (
                 <>
                   <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-                    {results.slice(0, visible).map((s) => (
+                    {(USE_BACKEND_CATALOG ? results : results.slice(0, visible)).map((s) => (
                       <ServiceCard key={s.id} service={s} location={f.locations.find((l) => providerMatchesLocation(s.provider.id, [l]) && l !== "Dhaka")} />
                     ))}
                   </div>
-                  {visible < results.length && (
+                  {(USE_BACKEND_CATALOG ? live.hasNextPage : visible < results.length) && (
                     <div className="mt-10 flex flex-col items-center gap-2">
-                      <Button variant="outline" size="lg" className="rounded-full px-8" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-                        Load more services
+                      <Button
+                        variant="outline" size="lg" className="rounded-full px-8"
+                        disabled={USE_BACKEND_CATALOG && live.isFetchingNextPage}
+                        onClick={() => (USE_BACKEND_CATALOG ? live.fetchNextPage() : setVisible((v) => v + PAGE_SIZE))}
+                      >
+                        {USE_BACKEND_CATALOG && live.isFetchingNextPage ? "Loading..." : "Load more services"}
                       </Button>
                       <p className="text-xs text-muted-foreground">
-                        Showing {Math.min(visible, results.length)} of {results.length}
+                        Showing {USE_BACKEND_CATALOG ? results.length : Math.min(visible, results.length)} of {total}
                       </p>
                     </div>
                   )}
+                  {USE_BACKEND_CATALOG && live.isError && live.data && <p className="mt-4 text-center text-xs text-destructive">Could not load more. <button className="font-semibold underline" onClick={() => live.fetchNextPage()}>Retry</button></p>}
                 </>
               )}
             </div>
@@ -512,7 +571,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
               Reset
             </Button>
             <Button className="flex-1" onClick={() => setMobileOpen(false)}>
-              Show {results.length}
+              Show {total}
             </Button>
           </div>
         </SheetContent>

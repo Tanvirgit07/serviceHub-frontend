@@ -373,6 +373,10 @@ export interface BookingDraft {
   /** set after review → confirmation */
   orderNumber?: string;
   paymentMethod?: string;
+  /** live mode: ISO start of the chosen slot (what POST /orders sends as scheduledAt) */
+  slotStart?: string;
+  /** live mode: message shown on the booking form (e.g. the slot was just taken) */
+  slotNotice?: string;
 }
 
 export function emptyDraft(serviceId = ""): BookingDraft {

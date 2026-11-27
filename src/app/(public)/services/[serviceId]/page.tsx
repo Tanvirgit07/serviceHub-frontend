@@ -1,5 +1,7 @@
 import React from "react";
 import ServiceDetails from "../_components/ServiceDetails";
+import ServiceDetailsLive from "../_components/ServiceDetailsLive";
+import { USE_BACKEND_CATALOG } from "@/lib/flags";
 
 export const metadata = {
   title: "Service Details - ServiceHub",
@@ -7,5 +9,5 @@ export const metadata = {
 };
 
 export default function ServiceDetailsPageRoute() {
-  return <ServiceDetails />;
+  return USE_BACKEND_CATALOG ? <ServiceDetailsLive /> : <ServiceDetails />;
 }

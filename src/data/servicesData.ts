@@ -22,6 +22,8 @@ export interface Service {
   inclusions: string[];
   exclusions: string[];
   createdAt: string;
+  /** Only set for services that come from the real API (Phase 5): lets cards avoid dummy-only lookups. */
+  live?: { ratingCount: number; city: string | null; verified: boolean; isFeatured: boolean; ordersCount: number; hasDuration: boolean };
 }
 
 export const CATEGORIES = [

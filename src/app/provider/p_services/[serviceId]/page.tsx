@@ -1,5 +1,7 @@
 import React from "react";
 import ServiceDetails from "../_components/ServiceDetails";
+import ServiceDetailsLive from "../_components/live/ServiceDetailsLive";
+import { USE_BACKEND_SERVICES } from "@/lib/flags";
 
 export const metadata = {
   title: "Service Details - Provider Portal",
@@ -7,5 +9,5 @@ export const metadata = {
 };
 
 export default function Page({ params }: { params: { serviceId: string } }) {
-  return <ServiceDetails serviceId={params.serviceId} />;
+  return USE_BACKEND_SERVICES ? <ServiceDetailsLive serviceId={params.serviceId} /> : <ServiceDetails serviceId={params.serviceId} />;
 }

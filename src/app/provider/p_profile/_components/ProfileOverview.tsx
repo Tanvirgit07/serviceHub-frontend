@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useStored } from "@/data/provider/useStored";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_BUSINESS } from "@/lib/flags";
+import { stripHtml } from "@/lib/richText";
+import { DOCUMENT_TYPES, REQUIRED_DOCUMENT_TYPES } from "@/features/business/adapter";
+import { useBusiness } from "@/features/business/hooks";
 
 type VStatus = "VERIFIED" | "PENDING" | "REJECTED";
 interface Verification { status: VStatus; docs: Record<"tradeLicense" | "nid" | "tin", string | null>; rejectReason?: string }
@@ -27,7 +31,59 @@ const BANNER = {
   REJECTED: { icon: AlertCircle, tone: "border-rose-500/25 bg-rose-500/5", iconTone: "bg-rose-500/15 text-rose-600", title: "Verification needs attention", text: "Some documents could not be verified. Upload clear copies and resubmit." },
 } as const;
 
+/** Live mode: completeness is computed from the real business; the verification banner and documents live in the profile page itself. */
+function ProfileOverviewLive() {
+  const { data: b } = useBusiness();
+  const completeness = useMemo(() => {
+    if (!b) return null;
+    const checks: [string, boolean][] = [
+      ["Business description", stripHtml(b.description).length > 20],
+      ["Logo", !!b.logoUrl],
+      ["Cover photo", !!b.coverUrl],
+      ["Phone number", !!b.phone],
+      ["Business address", !!b.address],
+      ["Service category", !!b.category],
+      ["Service areas", b.serviceAreas.length > 0],
+      ...REQUIRED_DOCUMENT_TYPES.map((t): [string, boolean] => [DOCUMENT_TYPES.find((d) => d.value === t)?.label ?? t, b.documents.some((d) => d.type === t)]),
+    ];
+    const done = checks.filter(([, ok]) => ok).length;
+    return { pct: Math.round((done / checks.length) * 100), done, total: checks.length, items: checks, missing: checks.filter(([, ok]) => !ok) };
+  }, [b]);
+  if (!completeness) return null;
+  const R = 52; const C = 2 * Math.PI * R;
+  return (
+    <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs">
+      <h3 className="text-lg font-bold text-foreground">Profile completeness</h3>
+      <p className="mt-0.5 text-sm text-muted-foreground">{completeness.done} of {completeness.total} steps done</p>
+      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="relative h-32 w-32 shrink-0">
+          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+            <circle cx="60" cy="60" r={R} fill="none" strokeWidth="10" className="stroke-muted" />
+            <circle cx="60" cy="60" r={R} fill="none" strokeWidth="10" strokeLinecap="round" className="stroke-primary transition-all duration-700" strokeDasharray={C} strokeDashoffset={C - (C * completeness.pct) / 100} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-3xl font-extrabold text-foreground">{completeness.pct}%</span><span className="text-xs text-muted-foreground">complete</span></div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm leading-relaxed text-muted-foreground">{completeness.missing.length ? "Finish the remaining steps to build trust and get more bookings." : "Great job! Your profile is complete and ready for customers."}</p>
+          <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {completeness.items.map(([label, ok]) => (
+              <li key={label} className={cn("flex items-center gap-2.5 text-sm", ok ? "text-foreground" : "text-muted-foreground")}>
+                <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full", ok ? "bg-emerald-500 text-white" : "border border-border text-muted-foreground")}>{ok ? <Check className="h-3 w-3" /> : <Circle className="h-2 w-2" />}</span>
+                <span className="truncate">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function ProfileOverview() {
+  return USE_BACKEND_BUSINESS ? <ProfileOverviewLive /> : <ProfileOverviewDummy />;
+}
+
+function ProfileOverviewDummy() {
   const [v, setV] = useStored<Verification>(KEY, INITIAL);
   const [profile, setProfile] = useState<Record<string, unknown>>({});
   const fileRef = useRef<HTMLInputElement>(null);

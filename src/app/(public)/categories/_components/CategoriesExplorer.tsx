@@ -21,10 +21,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ServiceCard } from "@/components/customer/ServiceCard";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { PublicContainer, SectionHeading } from "@/components/customer/PageHeader";
-import { CATEGORY_INFO, type CategoryInfo } from "@/data/customerData";
+import { type CategoryInfo } from "@/data/customerData";
+import { useCategoryInfo } from "@/features/categories/hooks";
+import { isOptimizable } from "@/lib/image";
 import { POPULAR_AREAS } from "@/data/locations";
 import { getStoredServices, type Service } from "@/data/servicesData";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_CATALOG } from "@/lib/flags";
+import { useCatalogCards, useCatalogCategories } from "@/features/catalog/hooks";
 import { CATEGORY_ICONS } from "./CategoryIcon";
 
 type Sort = "services" | "rating" | "name";
@@ -44,21 +48,32 @@ interface Row {
 const enc = encodeURIComponent;
 
 export default function CategoriesExplorer() {
+  const CATEGORY_INFO = useCategoryInfo();
   const [services, setServices] = useState<Service[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("services");
 
   useEffect(() => {
+    if (USE_BACKEND_CATALOG) return;
     setServices(getStoredServices());
     setLoaded(true);
   }, []);
+  // live: per-category counts come from the API (servicesCount); the "most booked" strip from GET /services?sort=popular
+  const apiCats = useCatalogCategories();
+  const livePopular = useCatalogCards({ sort: "popular", limit: 4 });
+  const liveLoaded = !apiCats.isPending;
 
   const needle = q.trim().toLowerCase();
 
   const rows: Row[] = useMemo(() => {
     const all = CATEGORY_INFO.map((info) => {
       const list = services.filter((s) => s.category === info.name);
+      if (USE_BACKEND_CATALOG) {
+        const n = apiCats.data?.find((c) => c.slug === info.slug)?.servicesCount ?? 0;
+        const matched = needle ? info.subcategories.filter((s) => s.toLowerCase().includes(needle)) : [];
+        return { info, services: list, count: n, rating: 0, from: 0, providers: 0, matched };
+      }
       const rating = list.length ? list.reduce((n, s) => n + s.rating, 0) / list.length : 0;
       const matched = needle ? info.subcategories.filter((s) => s.toLowerCase().includes(needle)) : [];
       return {
@@ -88,13 +103,15 @@ export default function CategoriesExplorer() {
       name: (a, b) => a.info.name.localeCompare(b.info.name),
     };
     return [...filtered].sort(sorters[sort]);
-  }, [services, needle, sort]);
+  }, [services, needle, sort, CATEGORY_INFO, apiCats.data]);
 
-  const totalServices = services.length;
-  const avgRating = services.length ? services.reduce((n, s) => n + s.rating, 0) / services.length : 0;
-  const topId = useMemo(() => [...CATEGORY_INFO].map((c) => ({ n: c.name, c: services.filter((s) => s.category === c.name).length })).sort((a, b) => b.c - a.c)[0]?.n, [services]);
-  const popular = useMemo(() => [...services].sort((a, b) => b.reviewsCount - a.reviewsCount).slice(0, 4), [services]);
-  const trending = useMemo(() => CATEGORY_INFO.flatMap((c) => c.subcategories.slice(0, 2)).slice(0, 8), []);
+  const totalServices = USE_BACKEND_CATALOG ? (apiCats.data ?? []).reduce((n, c) => n + c.servicesCount, 0) : services.length;
+  const avgRating = USE_BACKEND_CATALOG ? 0 : services.length ? services.reduce((n, s) => n + s.rating, 0) / services.length : 0;
+  const topId = useMemo(() => [...CATEGORY_INFO].map((c) => ({ n: c.name, c: USE_BACKEND_CATALOG ? apiCats.data?.find((x) => x.slug === c.slug)?.servicesCount ?? 0 : services.filter((s) => s.category === c.name).length })).sort((a, b) => b.c - a.c)[0]?.n, [services, CATEGORY_INFO, apiCats.data]);
+  const popularDummy = useMemo(() => [...services].sort((a, b) => b.reviewsCount - a.reviewsCount).slice(0, 4), [services]);
+  const popular = USE_BACKEND_CATALOG ? livePopular.data ?? [] : popularDummy;
+  const ready = USE_BACKEND_CATALOG ? liveLoaded : loaded;
+  const trending = useMemo(() => CATEGORY_INFO.flatMap((c) => c.subcategories.slice(0, 2)).slice(0, 8), [CATEGORY_INFO]);
 
   return (
     <div className="min-h-screen bg-muted/20">
@@ -115,7 +132,7 @@ export default function CategoriesExplorer() {
               </p>
             </div>
 
-            {loaded && (
+            {ready && (
               <dl className="flex shrink-0 divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                 {[
                   { k: "Categories", v: CATEGORY_INFO.length },
@@ -196,7 +213,7 @@ export default function CategoriesExplorer() {
         </div>
 
         <div className="mt-6">
-          {!loaded ? (
+          {!ready ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[430px] animate-pulse rounded-3xl bg-muted" />)}
             </div>
@@ -230,6 +247,7 @@ export default function CategoriesExplorer() {
                         src={r.info.image}
                         alt={r.info.name}
                         fill
+                        unoptimized={!isOptimizable(r.info.image)}
                         priority={i < 3}
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-110"
@@ -337,7 +355,7 @@ export default function CategoriesExplorer() {
       </PublicContainer>
 
       {/* ------------------------------ popular services ------------------------------ */}
-      {loaded && popular.length > 0 && !needle && (
+      {ready && popular.length > 0 && !needle && (
         <section className="border-t border-border/60 bg-background py-12 sm:py-14">
           <PublicContainer>
             <SectionHeading

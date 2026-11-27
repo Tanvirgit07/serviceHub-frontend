@@ -1,0 +1,156 @@
+"use client";
+
+import React, { useState } from "react";
+import { AlertCircle, Check, CheckCircle2, Loader2, Play, UserX, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { useOrderAction } from "./hooks";
+import type { ApiOrder, ApiOrderStatus, ApiPaymentStatus } from "./api";
+
+export const money = (n: number) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const orderNo = (n: string) => `#${n.replace(/^ORD-/, "")}`;
+
+/** "YYYY-MM-DD" (platform-local day) → readable text, without any timezone shifting. */
+export function fmtDay(ymd: string | null | undefined, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) {
+  if (!ymd) return "";
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", opts);
+}
+export const fmtDateTime = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+export const STATUS_META: Record<ApiOrderStatus, { label: string; chip: string; dot: string; pill: string }> = {
+  PENDING: { label: "Pending action", chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400", dot: "bg-amber-500 animate-pulse", pill: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
+  CONFIRMED: { label: "Confirmed", chip: "bg-blue-500/10 text-blue-600 dark:text-blue-400", dot: "bg-blue-500", pill: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
+  IN_PROGRESS: { label: "In progress", chip: "bg-violet-500/10 text-violet-600 dark:text-violet-400", dot: "bg-violet-500 animate-pulse", pill: "bg-violet-500/15 text-violet-700 dark:text-violet-400" },
+  COMPLETED: { label: "Completed", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400", dot: "bg-emerald-500", pill: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
+  CANCELLED: { label: "Cancelled", chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400", dot: "bg-rose-500", pill: "bg-rose-500/10 text-rose-600 line-through dark:text-rose-400" },
+  NO_SHOW: { label: "No-show", chip: "bg-slate-500/10 text-slate-600 dark:text-slate-400", dot: "bg-slate-500", pill: "bg-slate-500/15 text-slate-700 dark:text-slate-400" },
+};
+
+export function StatusChip({ status, className }: { status: ApiOrderStatus; className?: string }) {
+  const s = STATUS_META[status];
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold", s.chip, className)}>
+      <span className={cn("h-1.5 w-1.5 rounded-full", s.dot)} />{s.label}
+    </span>
+  );
+}
+
+const PAY: Record<ApiPaymentStatus, { label: string; cls: string }> = {
+  UNPAID: { label: "Not paid yet", cls: "bg-amber-500/10 text-amber-600" },
+  PENDING: { label: "Payment processing", cls: "bg-sky-500/10 text-sky-600" },
+  PAID: { label: "Paid", cls: "bg-emerald-500/10 text-emerald-600" },
+  FAILED: { label: "Payment failed", cls: "bg-rose-500/10 text-rose-600" },
+  REFUNDED: { label: "Refunded", cls: "bg-muted text-muted-foreground" },
+};
+export const PAYMENT_LABELS = Object.fromEntries(Object.entries(PAY).map(([k, v]) => [k, v.label])) as Record<ApiPaymentStatus, string>;
+export function PaymentBadge({ status, className }: { status: ApiPaymentStatus; className?: string }) {
+  return <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", PAY[status].cls, className)}>{PAY[status].label}</span>;
+}
+
+export const addressLine = (a: ApiOrder["address"]) => (a ? [a.line1, a.area, a.city].filter(Boolean).join(", ") : "");
+
+/** True once the scheduled start time has passed (no-show is only allowed after that). */
+export const hasStarted = (o: Pick<ApiOrder, "scheduledAt">) => !o.scheduledAt || new Date(o.scheduledAt).getTime() <= Date.now();
+
+export function PageError({ message, onRetry }: { message?: string; onRetry: () => void }) {
+  return (
+    <div className="mx-auto max-w-md space-y-4 py-20 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive"><AlertCircle className="h-7 w-7" /></div>
+      <h2 className="text-lg font-bold text-foreground">We could not load this page</h2>
+      <p className="text-sm text-muted-foreground">{message || "Please check your internet connection and try again."}</p>
+      <Button onClick={onRetry} className="h-11 rounded-xl px-6">Try again</Button>
+    </div>
+  );
+}
+
+export function Skel({ className }: { className?: string }) {
+  return <div className={cn("animate-pulse rounded-2xl bg-muted/70", className)} />;
+}
+
+/* ------------------------- reason dialog (decline / cancel) ------------------------- */
+export function ReasonDialog({ open, onOpenChange, title, description, confirmLabel, busy, onConfirm }: {
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; confirmLabel: string; busy: boolean; onConfirm: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [touched, setTouched] = useState(false);
+  const trimmed = reason.trim();
+  const invalid = trimmed.length < 3;
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) { setReason(""); setTouched(false); } } }}>
+      <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogHeader>
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><X className="h-5 w-5" /></div>
+          <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
+          <DialogDescription className="text-sm">{description}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <label htmlFor="order-reason" className="text-sm font-semibold text-foreground">Reason (the customer will see this)</label>
+          <textarea id="order-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} onBlur={() => setTouched(true)} placeholder="For example: we are fully booked on that day"
+            className="w-full rounded-xl border border-border/70 bg-muted/20 p-3 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15" />
+          {touched && invalid && <p className="text-xs text-destructive">Please write at least 3 characters.</p>}
+        </div>
+        <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-0">
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-10 rounded-xl">Back</Button>
+          <Button variant="destructive" disabled={busy} onClick={() => { setTouched(true); if (!invalid) onConfirm(trimmed); }} className="h-10 rounded-xl">
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ------------------------- status action buttons ------------------------- */
+const REJECT_BTN = "gap-1.5 rounded-xl border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30";
+
+/**
+ * Buttons allowed for the order's current status. Used by the list, the details page and the calendar.
+ * `size` controls button height; one request at a time (all buttons are disabled while it runs).
+ */
+export function OrderActions({ order, size = "sm", onDone, className }: { order: ApiOrder; size?: "sm" | "lg"; onDone?: () => void; className?: string }) {
+  const act = useOrderAction();
+  const [dialog, setDialog] = useState<"decline" | "cancel" | null>(null);
+  const busy = act.isPending;
+  const h = size === "lg" ? "h-11 px-5" : "h-10 px-3.5";
+  const run = (a: Parameters<typeof act.mutate>[0]) => act.mutate(a, { onSuccess: () => { setDialog(null); onDone?.(); } });
+  const started = hasStarted(order);
+  const noShowWhy = !started ? "You can mark a no-show only after the booked time has passed." : undefined;
+  const num = orderNo(order.number);
+
+  return (
+    <>
+      <div className={cn("flex flex-wrap items-center gap-2", className)}>
+        {order.status === "PENDING" && (
+          <>
+            <Button disabled={busy} onClick={() => run({ id: order.id, kind: "accept" })} className={cn(h, "gap-1.5 rounded-xl bg-emerald-600 text-sm text-white hover:bg-emerald-700")}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Accept
+            </Button>
+            <Button variant="outline" disabled={busy} onClick={() => setDialog("decline")} className={cn(h, REJECT_BTN, "text-sm")}><X className="h-4 w-4" />Decline</Button>
+          </>
+        )}
+        {order.status === "CONFIRMED" && (
+          <>
+            <Button disabled={busy} onClick={() => run({ id: order.id, kind: "start" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><Play className="h-4 w-4" />Start job</Button>
+            <Button disabled={busy} onClick={() => run({ id: order.id, kind: "complete" })} variant="outline" className={cn(h, "gap-1.5 rounded-xl text-sm")}><CheckCircle2 className="h-4 w-4" />Complete</Button>
+            <span title={noShowWhy}>
+              <Button variant="outline" disabled={busy || !started} onClick={() => run({ id: order.id, kind: "noShow" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><UserX className="h-4 w-4" />No-show</Button>
+            </span>
+            <Button variant="outline" disabled={busy} onClick={() => setDialog("cancel")} className={cn(h, REJECT_BTN, "text-sm")}><X className="h-4 w-4" />Cancel</Button>
+          </>
+        )}
+        {order.status === "IN_PROGRESS" && (
+          <Button disabled={busy} onClick={() => run({ id: order.id, kind: "complete" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Complete
+          </Button>
+        )}
+      </div>
+      {order.status === "CONFIRMED" && !started && <p className="mt-2 text-xs text-muted-foreground">No-show unlocks after the booked time ({order.slot ?? "scheduled time"}).</p>}
+      <ReasonDialog open={dialog === "decline"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} title="Decline this booking"
+        description={`Booking ${num} will be cancelled and the customer will be told why.`} confirmLabel="Decline booking" onConfirm={(reason) => run({ id: order.id, kind: "decline", reason })} />
+      <ReasonDialog open={dialog === "cancel"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} title="Cancel this booking"
+        description={`Booking ${num} is already confirmed. Cancelling it will notify the customer immediately.`} confirmLabel="Cancel booking" onConfirm={(reason) => run({ id: order.id, kind: "cancel", reason })} />
+    </>
+  );
+}

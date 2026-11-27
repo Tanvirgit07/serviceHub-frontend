@@ -11,12 +11,13 @@ import {
   LayoutDashboard, ShoppingBag, CalendarDays, CalendarRange, Heart, MessageCircle,
   Bell, Star, MapPin, User, Settings, LifeBuoy, LogOut, Menu, Plus, Repeat, ChevronLeft,
   ChevronRight, ChevronDown, PanelLeft, Search, ExternalLink, Sparkles, X, CheckCheck,
-  Banknote, RefreshCcw, CircleDot,
+  Banknote, RefreshCcw, CircleDot, CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_PAYMENTS } from "@/lib/flags";
 import {
   CURRENT_CUSTOMER, INITIAL_NOTIFICATIONS, INITIAL_THREADS, getInitials,
   type NotificationItem, type NotificationType,
@@ -35,6 +36,7 @@ const SECTIONS: NavSection[] = [
       { title: "Dashboard", href: "/account", icon: LayoutDashboard },
       { title: "My Orders", href: "/account/my-orders", icon: ShoppingBag },
       { title: "My Bookings", href: "/account/bookings", icon: CalendarDays },
+      ...(USE_BACKEND_PAYMENTS ? [{ title: "Payments", href: "/account/payments", icon: CreditCard }] : []),
       { title: "Calendar", href: "/account/calendar", icon: CalendarRange },
     ],
   },

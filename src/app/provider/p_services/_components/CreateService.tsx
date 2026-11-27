@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -34,6 +34,8 @@ import { fileToDataUrl } from "@/lib/image";
 import { isRichTextEmpty, stripHtml } from "@/lib/richText";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, createStoredService } from "@/data/servicesData";
+import { useProviderCategories } from "@/features/categories/hooks";
+import { USE_BACKEND_CATEGORIES } from "@/lib/flags";
 
 const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=800&auto=format&fit=crop";
@@ -41,7 +43,7 @@ const DEFAULT_IMAGE =
 const labelCls = "text-sm font-semibold text-foreground";
 const inputCls = "h-12 rounded-xl text-sm";
 
-function Section({ n, icon: Icon, title, description, children }: {
+export function Section({ n, icon: Icon, title, description, children }: {
   n: number; icon: React.ElementType; title: string; description: string; children: React.ReactNode;
 }) {
   return (
@@ -62,7 +64,7 @@ function Section({ n, icon: Icon, title, description, children }: {
 }
 
 /** Add-one-at-a-time list: type, press Enter or click +, remove with ✕. */
-function ListInput({ id, label, placeholder, items, onChange, tone, icon: ItemIcon }: {
+export function ListInput({ id, label, placeholder, items, onChange, tone, icon: ItemIcon }: {
   id: string; label: string; placeholder: string; items: string[]; onChange: (items: string[]) => void;
   tone: "success" | "muted" | "primary"; icon: React.ElementType;
 }) {
@@ -125,6 +127,16 @@ export default function CreateService() {
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Appliances");
+
+  // Live mode: the dropdown lists the real categories the provider has switched on (Categories page).
+  const myCategories = useProviderCategories();
+  const categoryOptions = useMemo(
+    () => (USE_BACKEND_CATEGORIES ? (myCategories.data ?? []).filter((c) => c.enabled).map((c) => c.name) : CATEGORIES.filter((c) => c !== "All")),
+    [myCategories.data],
+  );
+  useEffect(() => {
+    if (USE_BACKEND_CATEGORIES && categoryOptions.length > 0 && !categoryOptions.includes(category)) setCategory(categoryOptions[0]!);
+  }, [categoryOptions, category]);
   const [price, setPrice] = useState("");
   const [duration, setDuration] = useState("60 mins");
 
@@ -269,9 +281,16 @@ export default function CreateService() {
                   <Select value={category} onValueChange={setCategory}>
                     <SelectTrigger aria-label="Category" className={cn(inputCls, "px-4")}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {CATEGORIES.filter((c) => c !== "All").map((cat) => (<SelectItem key={cat} value={cat}>{cat}</SelectItem>))}
+                      {categoryOptions.map((cat) => (<SelectItem key={cat} value={cat}>{cat}</SelectItem>))}
                     </SelectContent>
                   </Select>
+                  {USE_BACKEND_CATEGORIES && !myCategories.isLoading && (
+                    <p className="text-xs text-muted-foreground">
+                      {categoryOptions.length === 0
+                        ? <>You have no categories switched on. <Link href="/provider/p_categories" className="font-semibold text-primary hover:underline">Open Categories</Link> to turn one on.</>
+                        : <>Missing a category? <Link href="/provider/p_categories" className="font-semibold text-primary hover:underline">Manage or request one</Link>.</>}
+                    </p>
+                  )}
                 </div>
               </div>
             </Section>

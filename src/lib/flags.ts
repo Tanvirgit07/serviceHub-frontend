@@ -4,3 +4,48 @@
  * and the forgot / reset password flow talk to the API. Unset/false keeps the dummy (localStorage) behaviour.
  */
 export const USE_BACKEND_ACCOUNT = process.env.NEXT_PUBLIC_USE_BACKEND_ACCOUNT === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_PLATFORM=true → the site reads GET /public/platform and shows the maintenance banner
+ * (Phase 2). Unset/false never calls the API.
+ */
+export const USE_BACKEND_PLATFORM = process.env.NEXT_PUBLIC_USE_BACKEND_PLATFORM === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_CATEGORIES=true → website category pages/filters, the provider Categories page and the
+ * "Add service" category dropdown read the real categories from the API (Phase 3).
+ */
+export const USE_BACKEND_CATEGORIES = process.env.NEXT_PUBLIC_USE_BACKEND_CATEGORIES === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_BUSINESS=true → the provider Business Profile (incl. logo, cover and verification documents),
+ * Business Settings and Staff pages talk to the API (Phase 4). Unset/false keeps the dummy (localStorage) behaviour.
+ */
+export const USE_BACKEND_BUSINESS = process.env.NEXT_PUBLIC_USE_BACKEND_BUSINESS === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_CATALOG=true → the public service catalogue (/services, /search, service details,
+ * home page service sections) and customer favorites read the real API (Phase 5). Unset/false keeps the dummy data.
+ */
+export const USE_BACKEND_CATALOG = process.env.NEXT_PUBLIC_USE_BACKEND_CATALOG === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_SERVICES=true → the provider service pages (All Services, Add, Edit, Details) talk to the
+ * real /provider/services API (Phase 5). Unset/false keeps the dummy (localStorage) behaviour.
+ */
+export const USE_BACKEND_SERVICES = process.env.NEXT_PUBLIC_USE_BACKEND_SERVICES === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_ORDERS=true → booking flow, customer orders/bookings/calendar and the provider
+ * orders + booking calendar talk to the real API (Phase 6). Unset/false keeps the dummy (localStorage) behaviour.
+ */
+export const USE_BACKEND_ORDERS = process.env.NEXT_PUBLIC_USE_BACKEND_ORDERS === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_PAYMENTS=true → checkout, payment history, receipts, refund requests and the provider
+ * Earnings / Transactions / Payouts pages talk to the real API (Phase 7).
+ */
+export const USE_BACKEND_PAYMENTS = process.env.NEXT_PUBLIC_USE_BACKEND_PAYMENTS === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_REVIEWS=true → customer reviews, service/provider review lists and the provider Reviews
+ * page talk to the real API (Phase 8).
+ */
+export const USE_BACKEND_REVIEWS = process.env.NEXT_PUBLIC_USE_BACKEND_REVIEWS === "true";
+/**
+ * NEXT_PUBLIC_USE_BACKEND_NOTIFICATIONS=true → the bell dropdowns, Notifications pages and Messages (chat) of the
+ * website and provider portal talk to the real API (Phase 9).
+ */
+export const USE_BACKEND_NOTIFICATIONS = process.env.NEXT_PUBLIC_USE_BACKEND_NOTIFICATIONS === "true";

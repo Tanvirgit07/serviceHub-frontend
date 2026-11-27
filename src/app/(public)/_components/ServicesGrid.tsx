@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Droplets, Fan, PaintRoller, ShowerHead, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CATEGORY_INFO, getCategoryCount } from "@/data/customerData";
+import { getCategoryCount, type CategoryInfo } from "@/data/customerData";
+import { useCategoryInfo } from "@/features/categories/hooks";
+import { isOptimizable } from "@/lib/image";
+import { USE_BACKEND_CATALOG } from "@/lib/flags";
+import { useCatalogCategories } from "@/features/catalog/hooks";
 
 const ICONS = {
   appliances: Fan,
@@ -23,20 +27,20 @@ interface Card {
   meta: string;
 }
 
-const CARDS: Card[] = [
-  ...CATEGORY_INFO.map<Card>((c) => {
-    const n = getCategoryCount(c.name);
+const buildCards = (categories: CategoryInfo[], liveCounts: Record<string, number>): Card[] => [
+  ...categories.map<Card>((c) => {
+    const n = USE_BACKEND_CATALOG ? liveCounts[c.slug] ?? 0 : getCategoryCount(c.name);
     return {
       key: c.slug,
       title: c.name === "Appliances" ? "AC & Appliance Repair" : `${c.name} Services`,
       text: c.description,
       image: c.image,
       href: `/services?category=${encodeURIComponent(c.name)}`,
-      icon: ICONS[c.icon],
+      icon: ICONS[c.icon] ?? Sparkles,
       meta: `${n} service${n === 1 ? "" : "s"}`,
     };
   }),
-  {
+  ...(USE_BACKEND_CATALOG ? [] : [{
     key: "bathroom",
     title: "Bathroom Deep Scrub",
     text: "Tiles, taps and fittings descaled and sanitized — a bathroom that looks and feels brand new.",
@@ -44,10 +48,13 @@ const CARDS: Card[] = [
     href: "/services/bathroom-deep-sanitization",
     icon: ShowerHead,
     meta: "Popular",
-  },
+  }]),
 ];
 
 export default function ServicesGrid() {
+  const categories = useCategoryInfo();
+  const apiCats = useCatalogCategories();
+  const CARDS = useMemo(() => buildCards(categories, Object.fromEntries((apiCats.data ?? []).map((c) => [c.slug, c.servicesCount]))), [categories, apiCats.data]);
   return (
     <section className="bg-muted/60 py-16 sm:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -76,6 +83,7 @@ export default function ServicesGrid() {
                     src={c.image}
                     alt={c.title}
                     fill
+                    unoptimized={!isOptimizable(c.image)}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
