@@ -349,14 +349,14 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
                     )}
                   </div>
                   <div className="space-y-2">
-                    <label className={labelCls}>Sub-category *</label>
+                    <label className={labelCls}>Service Type *</label>
                     <Select value={form.subCategoryId === NONE ? undefined : form.subCategoryId} onValueChange={(v) => set("subCategoryId", v)} disabled={!form.categoryId || subOptions.length === 0}>
-                      <SelectTrigger aria-label="Sub-category" className={cn(inputCls, "px-4")}><SelectValue placeholder={form.categoryId ? "Choose a sub-category" : "Choose a category first"} /></SelectTrigger>
+                      <SelectTrigger aria-label="Service Type" className={cn(inputCls, "px-4")}><SelectValue placeholder={form.categoryId ? "Choose a service type" : "Choose a category first"} /></SelectTrigger>
                       <SelectContent>
                         {subOptions.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    {form.categoryId && subOptions.length === 0 && <p className="text-xs text-amber-600">This category has no sub-categories yet, so services cannot be added to it. Please ask the admin to add one.</p>}
+                    {form.categoryId && subOptions.length === 0 && <p className="text-xs text-amber-600">This category has no service types yet, so services cannot be added to it. Please ask the admin to add one.</p>}
                   </div>
                 </div>
               </Section>

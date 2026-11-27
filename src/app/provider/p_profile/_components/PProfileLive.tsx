@@ -20,19 +20,23 @@ import { cn } from "@/lib/utils";
 import { USE_BACKEND_ACCOUNT, USE_BACKEND_CATEGORIES } from "@/lib/flags";
 import { useProviderCategories } from "@/features/categories/hooks";
 import { useChangePassword } from "@/features/account/hooks";
-import type { Business, BusinessDocument, BusinessInput, DocumentStatus, DocumentType, HistoryTone } from "@/features/business/api";
+import type { Business, BusinessDocument, BusinessInput, BusinessType, DocumentStatus, DocumentType, HistoryTone } from "@/features/business/api";
 import { DOCUMENT_TYPES, checkUpload, documentLabel, formatBytes, missingDocuments } from "@/features/business/adapter";
 import { useBusiness, useDeleteDocument, useSaveBusiness, useUploadDocument, useUploadImage } from "@/features/business/hooks";
+import BusinessOnboardingWizard from "./BusinessOnboardingWizard";
 
 const fmtDate = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }); };
 
 const NO_CATEGORY = "none";
 interface Form {
-  businessName: string; description: string; phone: string; address: string; city: string; categoryId: string;
+  businessType: BusinessType; businessName: string; description: string; phone: string; address: string; city: string; categoryId: string;
+  nidNumber: string; tradeLicenseNumber: string;
   employees: string; experienceYears: string; serviceAreas: string[];
 }
 const toForm = (b: Business | null | undefined): Form => ({
+  businessType: b?.businessType ?? "INDIVIDUAL",
   businessName: b?.businessName ?? "", description: b?.description ?? "", phone: b?.phone ?? "", address: b?.address ?? "", city: b?.city ?? "",
+  nidNumber: b?.nidNumber ?? "", tradeLicenseNumber: b?.tradeLicenseNumber ?? "",
   categoryId: b?.category?.id ?? NO_CATEGORY, employees: b?.employees != null ? String(b.employees) : "", experienceYears: b?.experienceYears != null ? String(b.experienceYears) : "",
   serviceAreas: b?.serviceAreas ?? [],
 });
@@ -51,9 +55,12 @@ function validate(f: Form): string | null {
   return null;
 }
 const toInput = (f: Form): BusinessInput => ({
+  businessType: f.businessType,
   businessName: f.businessName.trim(), phone: f.phone.trim(), address: f.address.trim(),
   description: isRichTextEmpty(f.description) ? null : f.description,
   categoryId: f.categoryId === NO_CATEGORY ? null : f.categoryId,
+  ...(f.nidNumber.trim() ? { nidNumber: f.nidNumber.trim() } : { nidNumber: null }),
+  ...(f.tradeLicenseNumber.trim() ? { tradeLicenseNumber: f.tradeLicenseNumber.trim() } : { tradeLicenseNumber: null }),
   ...(f.city.trim() ? { city: f.city.trim() } : {}),
   ...(f.employees.trim() ? { employees: Number(f.employees) } : {}),
   ...(f.experienceYears.trim() ? { experienceYears: Number(f.experienceYears) } : {}),
@@ -334,28 +341,7 @@ export default function PProfileLive({ overview }: { overview?: React.ReactNode 
 
   /* ---------------- onboarding: no business registered yet ---------------- */
   if (!biz) {
-    return (
-      <div className="space-y-6 p-6">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Register your business</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Tell us about your business. After you save, our team reviews it (usually 1–2 business days) and you can upload your documents.</p>
-        </div>
-        <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-border/70 bg-card p-6 shadow-2xs">
-          <div className="grid grid-cols-1 gap-6 text-sm md:grid-cols-2">
-            <div className="space-y-2 md:col-span-2"><label htmlFor="ob-name" className={labelCls}><Building2 className="h-3.5 w-3.5 text-primary" />Business name *</label>
-              <Input id="ob-name" value={form.businessName} onChange={(e) => set("businessName", e.target.value)} placeholder="e.g. Rahman Cooling & Repair" className={inputCls} maxLength={100} /></div>
-            <div className="space-y-2"><label htmlFor="ob-phone" className={labelCls}><Phone className="h-3.5 w-3.5 text-primary" />Business phone *</label>
-              <Input id="ob-phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+880 1XXX-XXXXXX" className={inputCls} maxLength={30} /></div>
-            <div className="space-y-2"><label htmlFor="ob-city" className={labelCls}><MapPin className="h-3.5 w-3.5 text-primary" />City</label>
-              <Input id="ob-city" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="e.g. Dhaka" className={inputCls} /></div>
-            <div className="space-y-2 md:col-span-2"><label htmlFor="ob-address" className={labelCls}><MapPin className="h-3.5 w-3.5 text-primary" />Business address *</label>
-              <Input id="ob-address" value={form.address} onChange={(e) => set("address", e.target.value)} placeholder="House, road, area" className={inputCls} maxLength={250} /></div>
-            <div className="space-y-2 md:col-span-2"><label className={labelCls}><Briefcase className="h-3.5 w-3.5 text-primary" />Main service category</label>{categorySelect}</div>
-          </div>
-          <div className="flex justify-end border-t border-border/60 pt-4">{saveBtn("Register business")}</div>
-        </form>
-      </div>
-    );
+    return <BusinessOnboardingWizard />;
   }
 
   const initials = biz.businessName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "PR";

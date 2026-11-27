@@ -280,7 +280,7 @@ export default function CategoriesExplorer() {
                     {/* body */}
                     <div className="flex flex-1 flex-col p-5 sm:p-6">
                       <h2 className="text-xl font-extrabold tracking-tight">
-                        <Link href={`/services?category=${enc(r.info.name)}`} className="outline-none after:absolute after:inset-0 after:z-[1] focus-visible:after:ring-2 focus-visible:after:ring-ring">
+                        <Link href={`/categories/${r.info.slug}`} className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                           {r.info.name}
                         </Link>
                       </h2>
@@ -322,11 +322,16 @@ export default function CategoriesExplorer() {
                         {more > 0 && <span className="px-1 py-1 text-[11px] font-medium text-muted-foreground">+{more} more</span>}
                       </div>
 
-                      <div className="mt-auto flex items-center justify-between pt-5">
-                        <span className="text-sm font-bold">Explore {r.info.name}</span>
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
-                        </span>
+                      <div className="mt-auto grid grid-cols-2 gap-2.5 pt-5">
+                        <Button asChild variant="outline" size="sm" className="h-10 rounded-xl font-semibold">
+                          <Link href={`/categories/${r.info.slug}`}>View Details</Link>
+                        </Button>
+                        <Button asChild size="sm" className="h-10 gap-1.5 rounded-xl font-semibold">
+                          <Link href={`/services?category=${enc(r.info.name)}`}>
+                            Explore Services
+                            <ArrowUpRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
                       </div>
                     </div>
                   </article>

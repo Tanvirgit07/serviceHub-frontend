@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_API_URL || "http://localhost:5000/api/v1").replace(/\/+$/, "");
 
+export type BusinessType = "INDIVIDUAL" | "COMPANY";
 export type BusinessStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
 export type DocumentType = "TRADE_LICENSE" | "NID" | "TIN" | "OTHER";
 export type DocumentStatus = "PENDING" | "APPROVED" | "REJECTED";
@@ -13,13 +14,16 @@ export interface BusinessDocument {
 }
 export interface BusinessHistoryItem { id: string; title: string; by: string; note: string; tone: HistoryTone; createdAt: string }
 export interface Business {
-  id: string; businessName: string; description: string; phone: string; address: string; city: string | null;
+  id: string; businessType?: BusinessType; businessName: string; description: string; phone: string; address: string; city: string | null;
+  nidNumber?: string | null; tradeLicenseNumber?: string | null;
   category: { id: string; name: string; slug: string } | null; employees: number | null; experienceYears: number | null;
   logoUrl: string | null; coverUrl: string | null; serviceAreas: string[]; isAcceptingOrders: boolean; status: BusinessStatus;
   verifiedAt: string | null; staffCount: number; documents: BusinessDocument[]; history: BusinessHistoryItem[]; createdAt: string; updatedAt: string;
 }
 export interface BusinessInput {
-  businessName?: string; description?: string | null; phone?: string; address?: string; categoryId?: string | null; city?: string;
+  businessType?: BusinessType; businessName?: string; description?: string | null; phone?: string; address?: string;
+  nidNumber?: string | null; tradeLicenseNumber?: string | null;
+  categoryId?: string | null; city?: string;
   employees?: number; experienceYears?: number; serviceAreas?: string[]; isAcceptingOrders?: boolean;
 }
 

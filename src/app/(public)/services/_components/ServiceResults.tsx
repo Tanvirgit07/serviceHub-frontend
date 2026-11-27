@@ -127,6 +127,40 @@ function FilterPanel({ f, set, maxPrice, counts }: { f: Filters; set: (p: Partia
         </Select>
       </FilterGroup>
 
+      {(() => {
+        const selectedCat = CATEGORY_INFO.find((c) => c.name === f.category);
+        if (!selectedCat || selectedCat.subcategories.length === 0) return null;
+        return (
+          <FilterGroup title="Service Type">
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => set({ search: "" })}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  !f.search ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                )}
+              >
+                All
+              </button>
+              {selectedCat.subcategories.map((sub) => (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => set({ search: f.search === sub ? "" : sub })}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    f.search === sub ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  )}
+                >
+                  {sub}
+                </button>
+              ))}
+            </div>
+          </FilterGroup>
+        );
+      })()}
+
       <FilterGroup
         title="Price range"
         aside={<span className="text-xs font-bold tabular-nums text-foreground">${f.price[0]} – ${f.price[1]}{f.price[1] >= maxPrice ? "+" : ""}</span>}

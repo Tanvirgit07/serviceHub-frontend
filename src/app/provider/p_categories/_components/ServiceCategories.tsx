@@ -5,14 +5,26 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 import {
-  ArrowRight, CheckCircle2, Clock, FolderPlus, Inbox, LayoutGrid, Layers, PauseCircle, Search, Star, X,
+  ArrowRight, CheckCircle2, Clock, Eye, FolderPlus, ImageIcon, Inbox, LayoutGrid, Layers, PauseCircle, Plus, Search, Star, Trash2, Upload, X,
   ThumbsUp, XCircle, Loader2, RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ServiceTypeIcon } from "@/components/shared/ServiceTypeIcon";
+import { categoriesApi } from "@/features/categories/api";
+
+const CATEGORY_SUGGESTIONS: { name: string; subs: string[] }[] = [
+  { name: "Appliances", subs: ["AC Repair & Servicing", "Refrigerator Repair", "Washing Machine Repair"] },
+  { name: "Home Cleaning", subs: ["Full Home Deep Cleaning", "Sofa & Carpet Wash", "Kitchen Degreasing"] },
+  { name: "Plumbing", subs: ["Pipe Leak Repair", "Tap & Basin Installation", "Water Tank Cleaning"] },
+  { name: "Electrical", subs: ["Wiring & Short Circuit", "Fan & Light Installation", "IPS / Inverter Setup"] },
+  { name: "Pest Control", subs: ["Cockroach Control", "Termite Treatment", "Mosquito Fogging"] },
+];
+const SUB_SUGGESTIONS = ["AC Repair", "Deep Cleaning", "Pipe Leak", "Wiring Fix", "Sofa Wash", "Fridge Repair", "Water Purifier"];
 import { DashboardPage } from "@/components/customer/PageHeader";
 import { useStored } from "@/data/provider/useStored";
 import { CATEGORY_ACTIVE_KEY, CATEGORY_REQUEST_KEY, CURRENT_PROVIDER_ID, CategoryRequest, INITIAL_CATEGORY_REQUESTS } from "@/data/provider/businessData";
@@ -47,22 +59,92 @@ export default function ServiceCategories() {
   const apiReqs = useMyCategoryRequests();
   const toggleCat = useToggleCategory();
   const createReq = useCreateCategoryRequest();
-  const CATEGORY_LIST: (CategoryInfo & { id: string })[] = useMemo(
-    () => (live ? (apiCats.data ?? []).map((c) => ({ ...toCategoryInfo(c), id: c.id })) : CATEGORY_INFO.map((c) => ({ ...c, id: c.slug }))),
+  const CATEGORY_LIST: (CategoryInfo & { id: string; subItems: { name: string; description?: string; icon?: string | null; image?: string | null }[] })[] = useMemo(
+    () => (live
+      ? (apiCats.data ?? []).map((c) => ({ ...toCategoryInfo(c), id: c.id, subItems: c.subCategories }))
+      : CATEGORY_INFO.map((c) => ({ ...c, id: c.slug, subItems: c.subcategories.map((name) => ({ name, icon: null })) }))),
     [live, apiCats.data],
   );
   const disabled = useMemo(() => (live ? (apiCats.data ?? []).filter((c) => !c.enabled).map((c) => c.slug) : dummyDisabled), [live, apiCats.data, dummyDisabled]);
-  const requests: (CategoryRequest & { note?: string | null })[] = useMemo(
+  const requests: (CategoryRequest & {
+    note?: string | null;
+    image?: string | null;
+    icon?: string | null;
+    targetCategoryName?: string | null;
+    suggestedItems?: { name: string; icon?: string | null }[];
+  })[] = useMemo(
     () => (live
-      ? (apiReqs.data ?? []).map((r) => ({ id: r.id, name: r.name, reason: stripReason(r.reason), status: ({ PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" } as const)[r.status], date: r.createdAt, note: r.reviewNote }))
+      ? (apiReqs.data ?? []).map((r) => ({
+          id: r.id, name: r.name, reason: stripReason(r.reason),
+          status: ({ PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" } as const)[r.status],
+          date: r.createdAt, note: r.reviewNote,
+          image: r.image ?? null,
+          icon: r.icon ?? null,
+          targetCategoryName: r.targetCategory?.name ?? null,
+          suggestedItems: r.suggestedItems?.length
+            ? r.suggestedItems
+            : (r.suggestedSubCategories ?? []).map((name) => ({ name, icon: null })),
+        }))
       : dummyRequests),
     [live, apiReqs.data, dummyRequests],
   );
+  const EMPTY_SLOTS = () => [
+    { name: "", description: "", image: "" },
+    { name: "", description: "", image: "" },
+    { name: "", description: "", image: "" },
+  ];
+  const [detailCat, setDetailCat] = useState<(typeof CATEGORY_LIST)[number] | null>(null);
   const [open, setOpen] = useState(false);
+  const [reqMode, setReqMode] = useState<"category" | "subcategory">("category");
+  const [targetCategoryId, setTargetCategoryId] = useState("");
   const [name, setName] = useState("");
+  const [catImage, setCatImage] = useState("");
+  const [uploadingTarget, setUploadingTarget] = useState<"category" | "sub" | number | null>(null);
+  const [subImage, setSubImage] = useState("");
+  const [subSlots, setSubSlots] = useState<{ name: string; description: string; image: string }[]>(EMPTY_SLOTS);
   const [reason, setReason] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+
+  const openCategoryReq = () => {
+    setReqMode("category"); setTargetCategoryId(""); setName(""); setCatImage(""); setSubSlots(EMPTY_SLOTS()); setReason(""); setOpen(true);
+  };
+  const openSubReq = (catId?: string) => {
+    setReqMode("subcategory"); setTargetCategoryId(catId ?? CATEGORY_LIST[0]?.id ?? ""); setName(""); setSubImage(""); setReason(""); setOpen(true);
+  };
+
+  const uploadPhoto = async (file: File | undefined, target: "category" | "sub" | number) => {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast.error("Please choose a JPG, PNG or WebP image");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB");
+    setUploadingTarget(target);
+    try {
+      const { url } = await categoriesApi.uploadImage(file);
+      if (target === "category") setCatImage(url);
+      else if (target === "sub") setSubImage(url);
+      else setSubSlots((prev) => prev.map((x, i) => (i === target ? { ...x, image: url } : x)));
+      toast.success("Image uploaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Image upload failed");
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
+
+  const applyCategorySuggestion = (s: { name: string; subs: string[] }) => {
+    setName(s.name);
+    setSubSlots(s.subs.map((subName) => ({ name: subName, description: "", image: "" })));
+  };
+
+  const addSubSuggestion = (subName: string) => {
+    setSubSlots((prev) => {
+      if (prev.some((x) => x.name.trim().toLowerCase() === subName.toLowerCase())) return prev;
+      const emptyIdx = prev.findIndex((x) => !x.name.trim());
+      if (emptyIdx >= 0) return prev.map((x, i) => (i === emptyIdx ? { ...x, name: subName } : x));
+      if (prev.length >= 10) return prev;
+      return [...prev, { name: subName, description: "", image: "" }];
+    });
+  };
 
   useEffect(() => setServices(getStoredServices().filter((s) => s.provider.id === CURRENT_PROVIDER_ID)), []);
 
@@ -90,13 +172,32 @@ export default function ServiceCategories() {
   }, [query, filter, disabled, CATEGORY_LIST]);
 
   const send = () => {
-    if (name.trim().length < 3) return toast.error("Enter a category name");
+    if (name.trim().length < 2) return toast.error(reqMode === "subcategory" ? "Enter a service type name" : "Enter a category name");
+    if (reqMode === "subcategory" && !targetCategoryId) return toast.error("Choose a parent category");
+    const imgTrimmed = (reqMode === "subcategory" ? subImage : catImage).trim();
+    if (imgTrimmed && !/^https:\/\/\S+$/i.test(imgTrimmed)) {
+      return toast.error("Image link must start with https://");
+    }
+    const suggestedItems = reqMode === "category"
+      ? subSlots
+          .map((s) => ({ name: s.name.trim(), description: s.description.trim(), image: s.image.trim() || null }))
+          .filter((s) => s.name.length >= 2)
+      : undefined;
     if (live) {
-      createReq.mutate({ name: name.trim(), reason: reason.trim() ? `<p>${escapeHtml(reason.trim())}</p>` : "" }, { onSuccess: () => { setOpen(false); setName(""); setReason(""); } });
+      createReq.mutate(
+        {
+          name: name.trim(),
+          reason: reason.trim() ? `<p>${escapeHtml(reason.trim())}</p>` : "",
+          ...(reqMode === "subcategory"
+            ? { targetCategoryId, image: imgTrimmed || null }
+            : { image: imgTrimmed || null, suggestedItems }),
+        },
+        { onSuccess: () => { setOpen(false); setName(""); setCatImage(""); setSubImage(""); setSubSlots(EMPTY_SLOTS()); setReason(""); } },
+      );
       return;
     }
     setRequests((p) => [{ id: `cr-${Date.now()}`, name: name.trim(), reason: reason.trim() || "—", status: "Pending", date: "2026-11-26" }, ...p]);
-    setOpen(false); setName(""); setReason("");
+    setOpen(false); setName(""); setCatImage(""); setSubImage(""); setSubSlots(EMPTY_SLOTS()); setReason("");
     toast.success("Request sent to ServiceHub admin");
   };
 
@@ -130,9 +231,16 @@ export default function ServiceCategories() {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Service Categories</h1>
           <p className="mt-1 text-sm text-muted-foreground">Choose the categories you work in, and request new ones.{live && " Turning a category off only stops you adding new services to it — your existing services stay as they are."}</p>
         </div>
-        <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm" onClick={() => setOpen(true)}>
-          <FolderPlus className="h-4 w-4" />Request category
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {live && CATEGORY_LIST.length > 0 && (
+            <Button variant="outline" className="h-11 gap-2 rounded-xl px-4 text-sm font-semibold" onClick={() => openSubReq()}>
+              <Plus className="h-4 w-4" />Request service type
+            </Button>
+          )}
+          <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm" onClick={openCategoryReq}>
+            <FolderPlus className="h-4 w-4" />Request category
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -201,7 +309,21 @@ export default function ServiceCategories() {
                 <div className="flex flex-1 flex-col p-5">
                   <p className="text-sm leading-relaxed text-muted-foreground">{c.description}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {c.subcategories.map((s) => <span key={s} className="rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground/80">{s}</span>)}
+                    {c.subItems.map((s) => (
+                      <span key={s.name} className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground/80">
+                        <ServiceTypeIcon name={s.icon} className="h-3.5 w-3.5 text-primary" />
+                        {s.name}
+                      </span>
+                    ))}
+                    {live && (
+                      <button
+                        type="button"
+                        onClick={() => openSubReq(c.id)}
+                        className="inline-flex items-center gap-1 rounded-full border border-dashed border-primary/40 px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                      >
+                        <Plus className="h-3 w-3" />Request service type
+                      </button>
+                    )}
                   </div>
 
                   <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
@@ -217,9 +339,21 @@ export default function ServiceCategories() {
                     </div>
                   </div>
 
-                  <Link href="/provider/p_services" className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary">
-                    Manage services <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11 gap-1.5 rounded-xl font-semibold"
+                      onClick={() => setDetailCat(c)}
+                    >
+                      <Eye className="h-4 w-4" />View Details
+                    </Button>
+                    <Button asChild className="h-11 gap-1.5 rounded-xl font-semibold">
+                      <Link href={live ? `/provider/p_services?categoryId=${encodeURIComponent(c.id)}` : "/provider/p_services"}>
+                        My Services <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </article>
             );
@@ -256,10 +390,33 @@ export default function ServiceCategories() {
                     <div className="flex items-start gap-4">
                       <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", st.chip)}><Icon className="h-5 w-5" /></span>
                       <div>
-                        <p className="text-base font-semibold text-foreground">{r.name}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {r.icon && <ServiceTypeIcon name={r.icon} className="h-4 w-4 text-primary" />}
+                          <p className="text-base font-semibold text-foreground">{r.name}</p>
+                          <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                            {r.targetCategoryName ? `Service Type · ${r.targetCategoryName}` : "New Category"}
+                          </span>
+                        </div>
                         <p className="mt-0.5 text-sm text-muted-foreground">{r.reason}</p>
+                        {r.suggestedItems && r.suggestedItems.length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-medium text-muted-foreground">Suggested service types:</span>
+                            {r.suggestedItems.map((sub) => (
+                              <span key={sub.name} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
+                                <ServiceTypeIcon name={sub.icon} className="h-3 w-3 text-primary" />
+                                {sub.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         {r.status === "Rejected" && r.note && <p className="mt-1 text-sm font-medium text-rose-600">Reason from ServiceHub: {r.note}</p>}
-                        {r.status === "Approved" && live && <p className="mt-1 text-sm font-medium text-emerald-600">Approved — the category is live. You can add services to it now.</p>}
+                        {r.status === "Approved" && live && (
+                          <p className="mt-1 text-sm font-medium text-emerald-600">
+                            {r.targetCategoryName
+                              ? `Approved — service type is now live under ${r.targetCategoryName}.`
+                              : "Approved — the category is live. You can add services to it now."}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
@@ -274,26 +431,361 @@ export default function ServiceCategories() {
         </div>
       </section>
 
+      <Dialog open={!!detailCat} onOpenChange={(v) => !v && setDetailCat(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-3xl">
+          {detailCat && (() => {
+            const on = !disabled.includes(detailCat.slug);
+            const { count, avg } = stats(detailCat.name);
+            return (
+              <>
+                <div className="relative h-52 w-full overflow-hidden bg-muted">
+                  <Image
+                    src={detailCat.image}
+                    alt={detailCat.name}
+                    fill
+                    unoptimized={!isOptimizable(detailCat.image)}
+                    sizes="(max-width:768px) 100vw, 768px"
+                    className={cn("object-cover", !on && "grayscale")}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+                  <span className={cn("absolute left-6 top-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur", on ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
+                    {on ? <CheckCircle2 className="h-3.5 w-3.5" /> : <PauseCircle className="h-3.5 w-3.5" />}
+                    {on ? "Enabled" : "Disabled"}
+                  </span>
+                  <div className="absolute inset-x-6 bottom-5 text-white">
+                    <DialogHeader className="text-left">
+                      <DialogTitle className="text-2xl font-extrabold tracking-tight text-white">{detailCat.name}</DialogTitle>
+                      <DialogDescription className="text-xs text-white/80">
+                        {detailCat.subItems.length} Service Type{detailCat.subItems.length === 1 ? "" : "s"} · {count} Service{count === 1 ? "" : "s"}{avg ? ` · ${avg.toFixed(1)} ★` : ""}
+                      </DialogDescription>
+                    </DialogHeader>
+                  </div>
+                </div>
+
+                <div className="space-y-5 p-6">
+                  <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Category Description</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">{detailCat.description}</p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Service Types ({detailCat.subItems.length})
+                      </p>
+                      {live && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const id = detailCat.id;
+                            setDetailCat(null);
+                            openSubReq(id);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                        >
+                          <Plus className="h-3.5 w-3.5" />Request service type
+                        </button>
+                      )}
+                    </div>
+
+                    {detailCat.subItems.length === 0 ? (
+                      <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+                        No service types available under this category yet.
+                      </p>
+                    ) : (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {detailCat.subItems.map((sub) => (
+                          <div key={sub.name} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-2xs">
+                            <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
+                              {sub.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" />
+                              ) : (
+                                <ServiceTypeIcon name={sub.icon} className="h-5 w-5 text-primary" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-bold text-foreground">{sub.name}</p>
+                              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                                {sub.description || "Services available under this service type."}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-2">
+                    <Button variant="outline" className="h-11 rounded-xl" onClick={() => setDetailCat(null)}>Close</Button>
+                    <Button asChild className="h-11 gap-1.5 rounded-xl px-6">
+                      <Link href={live ? `/provider/p_services?categoryId=${encodeURIComponent(detailCat.id)}` : "/provider/p_services"}>
+                        View My Services <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </DialogFooter>
+                </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="rounded-2xl sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-3xl">
           <DialogHeader>
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><FolderPlus className="h-5 w-5" /></div>
-            <DialogTitle className="text-lg font-bold">Request a new category</DialogTitle>
-            <DialogDescription>Tell us what service you want to offer. We usually reply within 2 business days.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <label htmlFor="cat-name" className="text-sm font-semibold text-foreground">Category name</label>
-              <Input id="cat-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Solar Panel Cleaning" className="h-12 rounded-xl text-sm" />
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FolderPlus className="h-5 w-5" /></div>
+              <div>
+                <DialogTitle className="text-lg font-bold">
+                  {reqMode === "subcategory" ? "Request a new service type" : "Request a new category"}
+                </DialogTitle>
+                <DialogDescription>
+                  {reqMode === "subcategory"
+                    ? "Need a specific service type inside an existing category? Add a name and photo."
+                    : "Add a category name, cover photo, and up to 3+ service types. Pick a suggestion or type manually."}
+                </DialogDescription>
+              </div>
             </div>
+          </DialogHeader>
+
+          {live && CATEGORY_LIST.length > 0 && (
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => setReqMode("category")}
+                className={cn("rounded-lg py-2 text-xs font-semibold transition-colors", reqMode === "category" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              >
+                New Category
+              </button>
+              <button
+                type="button"
+                onClick={() => { setReqMode("subcategory"); if (!targetCategoryId) setTargetCategoryId(CATEGORY_LIST[0]?.id ?? ""); }}
+                className={cn("rounded-lg py-2 text-xs font-semibold transition-colors", reqMode === "subcategory" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              >
+                New Service Type
+              </button>
+            </div>
+          )}
+
+          <div className="space-y-5">
+            {reqMode === "category" ? (
+              <>
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">1. Category Details</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-muted-foreground">Quick fill:</span>
+                      {CATEGORY_SUGGESTIONS.map((s) => (
+                        <button
+                          key={s.name}
+                          type="button"
+                          onClick={() => applyCategorySuggestion(s)}
+                          className={cn(
+                            "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                            name === s.name ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                          )}
+                        >
+                          {s.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-[1fr_280px]">
+                    <div className="space-y-2">
+                      <label htmlFor="cat-name" className="text-sm font-semibold text-foreground">Category name *</label>
+                      <Input
+                        id="cat-name"
+                        maxLength={60}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Type manually, e.g. Solar Panel Cleaning"
+                        className="h-11 rounded-xl bg-background text-sm"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">
+                        Category image <span className="font-normal text-muted-foreground">(optional)</span>
+                      </label>
+                      <div className="flex items-center gap-2.5">
+                        <div className="relative flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-background">
+                          {catImage && /^https:\/\/\S+$/i.test(catImage.trim()) ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={catImage.trim()} alt="Category preview" className="h-full w-full object-cover" />
+                          ) : (
+                            <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </div>
+                        <label className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold hover:bg-muted">
+                          {uploadingTarget === "category" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                          {catImage ? "Change photo" : "Upload photo"}
+                          <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploadingTarget !== null} onChange={(e) => void uploadPhoto(e.target.files?.[0], "category")} />
+                        </label>
+                        {catImage && (
+                          <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setCatImage("")} aria-label="Remove category image">
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {live && (
+                  <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">2. Service Types (Sub-categories)</span>
+                      {subSlots.length < 10 && (
+                        <button
+                          type="button"
+                          onClick={() => setSubSlots((s) => [...s, { name: "", description: "", image: "" }])}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                        >
+                          <Plus className="h-3.5 w-3.5" />Add another
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-muted-foreground">Suggestions:</span>
+                      {SUB_SUGGESTIONS.map((sub) => (
+                        <button
+                          key={sub}
+                          type="button"
+                          onClick={() => addSubSuggestion(sub)}
+                          className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                        >
+                          + {sub}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {subSlots.map((slot, idx) => (
+                        <div key={idx} className="space-y-2 rounded-xl border border-border/70 bg-background p-3">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <Input
+                              maxLength={60}
+                              value={slot.name}
+                              onChange={(e) => setSubSlots((prev) => prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))}
+                              placeholder={`Service type ${idx + 1} (type manually)`}
+                              className="h-10 flex-1 rounded-lg text-sm"
+                            />
+                            <div className="flex items-center gap-2">
+                              <div className="relative flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/30">
+                                {slot.image ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={slot.image} alt={slot.name || "Preview"} className="h-full w-full object-cover" />
+                                ) : (
+                                  <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                                )}
+                              </div>
+                              <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-3 text-xs font-semibold hover:bg-muted">
+                                {uploadingTarget === idx ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                                {slot.image ? "Replace" : "Upload image"}
+                                <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploadingTarget !== null} onChange={(e) => void uploadPhoto(e.target.files?.[0], idx)} />
+                              </label>
+                              {slot.image && (
+                                <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setSubSlots((prev) => prev.map((x, i) => (i === idx ? { ...x, image: "" } : x)))} aria-label="Remove image">
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              )}
+                              {subSlots.length > 1 && (
+                                <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setSubSlots((prev) => prev.filter((_, i) => i !== idx))} aria-label="Remove row">
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                          <Input
+                            maxLength={500}
+                            value={slot.description}
+                            onChange={(e) => setSubSlots((prev) => prev.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
+                            placeholder={`Short description for service type ${idx + 1} (optional)`}
+                            className="h-9 rounded-lg bg-muted/20 text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">Parent category *</label>
+                    <Select value={targetCategoryId} onValueChange={setTargetCategoryId}>
+                      <SelectTrigger className="h-11 rounded-xl bg-background text-sm"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+                      <SelectContent>
+                        {CATEGORY_LIST.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="cat-name" className="text-sm font-semibold text-foreground">Service type name *</label>
+                    <Input
+                      id="cat-name"
+                      maxLength={60}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Microwave Oven Repair"
+                      className="h-11 rounded-xl bg-background text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-muted-foreground">Suggestions:</span>
+                  {SUB_SUGGESTIONS.map((sub) => (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => setName(sub)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                        name === sub ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                      )}
+                    >
+                      {sub}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">
+                    Service type image <span className="font-normal text-muted-foreground">(optional)</span>
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-background">
+                      {subImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={subImage} alt="Preview" className="h-full w-full object-cover" />
+                      ) : (
+                        <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                      )}
+                    </div>
+                    <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-4 text-xs font-semibold hover:bg-muted">
+                      {uploadingTarget === "sub" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                      {subImage ? "Replace photo" : "Upload photo"}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploadingTarget !== null} onChange={(e) => void uploadPhoto(e.target.files?.[0], "sub")} />
+                    </label>
+                    {subImage && (
+                      <Button type="button" variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-500/10" onClick={() => setSubImage("")}>Remove</Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               <label htmlFor="cat-reason" className="text-sm font-semibold text-foreground">Why do you need it?</label>
-              <Textarea id="cat-reason" maxLength={1500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Briefly describe the demand or your experience." className="min-h-[110px] rounded-xl text-sm" />
+              <Textarea id="cat-reason" maxLength={1500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Briefly describe the demand or your experience." className="min-h-[85px] rounded-xl text-sm" />
             </div>
           </div>
+
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" className="h-11 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button className="h-11 gap-2 rounded-xl px-6" disabled={createReq.isPending} onClick={send}>{createReq.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Send request</Button>
+            <Button className="h-11 gap-2 rounded-xl px-6" disabled={createReq.isPending || uploadingTarget !== null} onClick={send}>{createReq.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Send request</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

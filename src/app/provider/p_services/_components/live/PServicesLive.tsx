@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Briefcase, ChevronLeft, ChevronRight, Clock, Eye, LayoutGrid, List as ListIcon, Loader2, Pencil, PlusCircle, Search,
   Send, ShoppingBag, Star, Trash2, X,
@@ -35,14 +36,24 @@ const SORTS: Record<Sort, Pick<ProviderServicesQuery, "sortBy" | "sortOrder">> =
 const LIMIT = 12;
 
 export default function PServicesLive() {
+  const searchParams = useSearchParams();
+  const initialCategoryId = searchParams.get("categoryId") || "ALL";
   const [tab, setTab] = useState<Tab>("ALL");
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [categoryId, setCategoryId] = useState("ALL");
+  const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [sort, setSort] = useState<Sort>("newest");
   const [view, setView] = useState<"list" | "grid">("list");
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<OwnerService | null>(null);
+
+  useEffect(() => {
+    const paramCat = searchParams.get("categoryId");
+    if (paramCat) {
+      setCategoryId(paramCat);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   useEffect(() => { const t = setTimeout(() => { setDebounced(search.trim()); setPage(1); }, 350); return () => clearTimeout(t); }, [search]);
 

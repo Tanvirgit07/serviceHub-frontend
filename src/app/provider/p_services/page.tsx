@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import PServicesList from "./_components/PServicesList";
 import PServicesLive from "./_components/live/PServicesLive";
 import { USE_BACKEND_SERVICES } from "@/lib/flags";
@@ -9,5 +9,11 @@ export const metadata = {
 };
 
 export default function ProviderServicesPage() {
-  return USE_BACKEND_SERVICES ? <PServicesLive /> : <PServicesList />;
+  return USE_BACKEND_SERVICES ? (
+    <Suspense fallback={null}>
+      <PServicesLive />
+    </Suspense>
+  ) : (
+    <PServicesList />
+  );
 }
