@@ -89,7 +89,7 @@ export default function MyBookingsLive() {
                   <div className="flex gap-2">
                     {editable && !o.pendingReschedule && rs.allowed && <Button size="sm" variant="outline" onClick={() => setResched(o)}>Reschedule</Button>}
                     {editable && <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => setCancel(o)}>Cancel</Button>}
-                    {!editable && <Button asChild size="sm" variant="outline"><Link href="/account/messages"><MessageCircle />Message</Link></Button>}
+                    {!editable && <Button asChild size="sm" variant="outline"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message</Link></Button>}
                   </div>
                 </div>
               </div>

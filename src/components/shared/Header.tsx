@@ -1,5 +1,7 @@
 "use client";
 
+import { USE_BACKEND_NOTIFICATIONS } from "@/lib/flags";
+import NotificationBellLive from "@/components/notifications/NotificationBellLive";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -196,6 +198,9 @@ export default function Header({
         </Button>
 
         {/* Notifications Dropdown */}
+        {USE_BACKEND_NOTIFICATIONS ? (
+          <NotificationBellLive allHref="/provider/p_notifications" />
+        ) : (
         <div className="relative" ref={notifRef}>
           <Button
             variant="ghost"
@@ -278,6 +283,7 @@ export default function Header({
             </div>
           )}
         </div>
+        )}
 
         {/* User Profile Dropdown */}
         <div className="relative" ref={profileRef}>

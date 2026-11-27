@@ -19,6 +19,8 @@ import { INITIAL_PTICKETS, PROVIDER_FAQS, PTICKET_KEY, ProviderTicket, ProviderT
 import { getStoredOrders, OrderItem } from "@/data/ordersData";
 import { formatDate } from "@/data/customerData";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_SUPPORT } from "@/lib/flags";
+import { ProviderTicketsLive } from "./ProviderSupportLive";
 
 export const TICKET_VARIANT: Record<ProviderTicketStatus, "warning" | "info" | "success"> = { OPEN: "warning", IN_REVIEW: "info", RESOLVED: "success" };
 export const TICKET_LABEL: Record<ProviderTicketStatus, string> = { OPEN: "Open", IN_REVIEW: "In review", RESOLVED: "Resolved" };
@@ -147,6 +149,8 @@ export default function ProviderSupport() {
           </div>
         </section>
 
+        {USE_BACKEND_SUPPORT ? <ProviderTicketsLive open={open} onOpenChange={setOpen} /> : (
+        <>
         {/* Tickets */}
         <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
           <div className="flex items-start gap-4 border-b border-border/60 bg-muted/30 px-6 py-5 sm:px-8">
@@ -198,9 +202,11 @@ export default function ProviderSupport() {
             )}
           </div>
         </section>
+        </>
+        )}
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      {!USE_BACKEND_SUPPORT && <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="rounded-2xl sm:max-w-lg">
           <DialogHeader>
             <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><LifeBuoy className="h-5 w-5" /></div>
@@ -235,7 +241,7 @@ export default function ProviderSupport() {
           </div>
           <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button><Button className="h-11 rounded-xl px-6" onClick={create}>Submit ticket</Button></DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </DashboardPage>
   );
 }

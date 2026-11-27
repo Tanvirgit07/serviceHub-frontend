@@ -1,5 +1,7 @@
 import React from "react";
 import ProviderCustomers from "./_components/ProviderCustomers";
+import ProviderCustomersLive from "./_components/ProviderCustomersLive";
+import { USE_BACKEND_ANALYTICS } from "@/lib/flags";
 
 export const metadata = {
   title: "Customers - Provider Portal",
@@ -7,5 +9,5 @@ export const metadata = {
 };
 
 export default function ProviderCustomerPage() {
-  return <ProviderCustomers />;
+  return USE_BACKEND_ANALYTICS ? <ProviderCustomersLive /> : <ProviderCustomers />;
 }

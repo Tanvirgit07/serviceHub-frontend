@@ -18,6 +18,8 @@ import { formatCurrency, getInitials } from "@/data/customerData";
 import { useCatalogDetail } from "@/features/catalog/hooks";
 import { NotFoundError } from "@/features/catalog/api";
 import { isOptimizable } from "@/lib/image";
+import PublicReviews from "@/components/customer/PublicReviews";
+import { USE_BACKEND_REVIEWS } from "@/lib/flags";
 
 const memberSince = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en", { month: "short", year: "numeric" }); };
 
@@ -86,7 +88,7 @@ export default function ServiceDetailsLive() {
       </Button>
       <div className="mt-2.5 grid grid-cols-[1fr_auto] gap-2">
         <Button asChild variant="outline" className="gap-2 rounded-xl">
-          <Link href="/account/messages"><MessageCircle className="h-4 w-4" />Message provider</Link>
+          <Link href={`/account/messages?provider=${provider.id}`}><MessageCircle className="h-4 w-4" />Message provider</Link>
         </Button>
         <FavoriteButton serviceId={service.id} className="h-9 w-9 border border-border" />
       </div>
@@ -197,6 +199,8 @@ export default function ServiceDetailsLive() {
                 </ul>
               </div>
             </section>
+
+            {USE_BACKEND_REVIEWS && <PublicReviews kind="service" id={service.id} />}
 
             {related.length > 0 && (
               <section>

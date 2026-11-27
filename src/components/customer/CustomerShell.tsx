@@ -17,7 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { USE_BACKEND_PAYMENTS } from "@/lib/flags";
+import { USE_BACKEND_NOTIFICATIONS, USE_BACKEND_PAYMENTS } from "@/lib/flags";
+import { useUnreadCounts } from "@/features/notifications/hooks";
+import RealtimeProvider from "@/features/notifications/RealtimeProvider";
+import NotificationBellLive from "@/components/notifications/NotificationBellLive";
 import {
   CURRENT_CUSTOMER, INITIAL_NOTIFICATIONS, INITIAL_THREADS, getInitials,
   type NotificationItem, type NotificationType,
@@ -26,10 +29,10 @@ import {
 interface NavItem { title: string; href: string; icon: React.ElementType; badge?: number }
 interface NavSection { title: string; items: NavItem[] }
 
-const unreadMessages = INITIAL_THREADS.reduce((n, t) => n + t.unread, 0);
-const unreadNotifications = INITIAL_NOTIFICATIONS.filter((n) => !n.read).length;
+const dummyMessages = INITIAL_THREADS.reduce((n, t) => n + t.unread, 0);
+const dummyNotifications = INITIAL_NOTIFICATIONS.filter((n) => !n.read).length;
 
-const SECTIONS: NavSection[] = [
+const buildSections = (unreadMessages: number, unreadNotifications: number): NavSection[] => [
   {
     title: "Overview",
     items: [
@@ -76,7 +79,7 @@ function isActive(pathname: string | null, href: string) {
 }
 
 function pageTitle(pathname: string | null): string {
-  const all = SECTIONS.flatMap((s) => s.items);
+  const all = buildSections(0, 0).flatMap((s) => s.items);
   const match = [...all].reverse().find((i) => isActive(pathname, i.href));
   return match?.title ?? "Dashboard";
 }
@@ -100,6 +103,8 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
   const pathname = usePathname();
   const { logout } = useLogout();
   const me = useCustomer();
+  const counts = useUnreadCounts();
+  const sections = buildSections(USE_BACKEND_NOTIFICATIONS ? counts.data?.messages ?? 0 : dummyMessages, USE_BACKEND_NOTIFICATIONS ? counts.data?.notifications ?? 0 : dummyNotifications);
 
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden">
@@ -143,7 +148,7 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
 
         {/* Navigation */}
         <nav className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-5">
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <div key={section.title} className="space-y-1">
               <div className="px-2">
                 {collapsed ? (
@@ -320,6 +325,9 @@ function Header() {
         </Button>
 
         {/* Notifications */}
+        {USE_BACKEND_NOTIFICATIONS ? (
+          <NotificationBellLive allHref="/account/notifications" />
+        ) : (
         <div className="relative" ref={notifRef}>
           <Button variant="ghost" size="icon" onClick={() => setNotifOpen((v) => !v)} title="Notifications" className="relative h-9 w-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
             <Bell className="h-[18px] w-[18px]" />
@@ -373,6 +381,7 @@ function Header() {
             </div>
           )}
         </div>
+        )}
 
         {/* Profile */}
         <div className="relative" ref={profileRef}>
@@ -421,6 +430,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const sidebar = useSidebar();
 
   return (
+    <RealtimeProvider>
     <div className="flex min-h-screen bg-muted/20 text-foreground">
       {/* Desktop sidebar */}
       <aside
@@ -450,6 +460,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         <main className="flex-1">{children}</main>
       </div>
     </div>
+    </RealtimeProvider>
   );
 }
 

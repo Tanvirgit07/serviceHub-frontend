@@ -4,6 +4,8 @@ import { getSession, signOut } from "next-auth/react";
 const BASE_URL =
   process.env.NEXT_PUBLIC_BACKEND_API_URL || "http://localhost:5000/api/v1";
 
+export const API_BASE_URL = BASE_URL;
+
 interface RequestOptions extends RequestInit {
   data?: unknown;
 }
@@ -39,6 +41,19 @@ async function refreshAuthToken(): Promise<string | null> {
   } finally {
     refreshPromise = null;
   }
+}
+
+/** For streaming (SSE) calls that cannot go through `request`: the current access token (refreshed once when `fresh` is set). */
+export async function getAccessToken(fresh = false): Promise<string | null> {
+  if (fresh) {
+    refreshPromise ??= refreshAuthToken();
+    return (await refreshPromise) ?? null;
+  }
+  if (!inMemoryAccessToken) {
+    const session = await getSession();
+    inMemoryAccessToken = (session?.user as any)?.accessToken || null;
+  }
+  return inMemoryAccessToken;
 }
 
 /** Returns the whole `{ success, message, data, meta }` envelope (for paginated lists that need `meta`). */

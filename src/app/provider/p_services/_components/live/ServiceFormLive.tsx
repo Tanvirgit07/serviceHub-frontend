@@ -52,6 +52,7 @@ function validate(f: FormState): string | null {
   const title = f.title.trim();
   if (title.length < 3 || title.length > 120) return "Please enter a service title (3 to 120 characters).";
   if (!f.categoryId) return "Please choose a category for your service.";
+  if (f.subCategoryId === NONE) return "Please choose a sub-category for your service.";
   const price = Number(f.price);
   if (!f.price.trim() || !(price > 0) || price > 10_000_000) return "Please enter a price greater than 0.";
   if (f.duration.trim()) {
@@ -103,6 +104,7 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
   const checklist = [
     { label: "Service title", ok: form.title.trim().length >= 3 },
     { label: "Category", ok: Boolean(form.categoryId) },
+    { label: "Sub-category", ok: form.subCategoryId !== NONE },
     { label: "Price", ok: Number(form.price) > 0 },
     { label: "Description", ok: !isRichTextEmpty(form.description) },
     { label: "Duration (recommended)", ok: Number(form.duration) >= 5 },
@@ -122,7 +124,6 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
     const sub = form.subCategoryId === NONE ? null : form.subCategoryId;
     if (form.categoryId !== base.categoryId || sub !== base.subCategoryId) {
       if (sub) d.subCategoryId = sub;
-      else if (base.subCategoryId && form.categoryId === base.categoryId) d.subCategoryId = null;
     }
     if (form.duration.trim() && Number(form.duration) !== base.duration) d.duration = Number(form.duration);
     if (form.availability !== base.availability) d.availability = form.availability;
@@ -257,6 +258,30 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
     );
   };
 
+  // Nothing to publish into yet: say so clearly instead of showing a form that cannot be completed.
+  if (!editing && !categories.isLoading && !categories.isError && options.length === 0) {
+    const platformHasCategories = (categories.data ?? []).some((c) => c.status === "ACTIVE");
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-6">
+        <div className="w-full max-w-xl rounded-3xl border border-border/70 bg-card p-8 text-center shadow-2xs sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ListChecks className="h-7 w-7" /></div>
+          <h1 className="mt-5 text-xl font-extrabold tracking-tight text-foreground">
+            {platformHasCategories ? "Turn on a category to add services" : "No service categories are available yet"}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {platformHasCategories
+              ? "Every service belongs to a category. Switch on the categories that match your business, and you can start listing right away."
+              : "Services are listed under categories, and the ServiceHub team hasn't published any yet. You can ask for the category your business needs, and we'll add it as soon as we've reviewed your request."}
+          </p>
+          <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+            <Button asChild className="h-11 rounded-xl px-6"><Link href="/provider/p_categories">{platformHasCategories ? "Open Categories" : "Request a category"}</Link></Button>
+            <Button asChild variant="outline" className="h-11 rounded-xl px-6"><Link href="/provider/p_services">Back to Services</Link></Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const cover = form.photos[0]?.url;
   const catName = options.find((c) => c.id === form.categoryId)?.name;
 
@@ -324,15 +349,14 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
                     )}
                   </div>
                   <div className="space-y-2">
-                    <label className={labelCls}>Sub-category <span className="font-normal text-muted-foreground">(optional)</span></label>
-                    <Select value={form.subCategoryId} onValueChange={(v) => set("subCategoryId", v)} disabled={!form.categoryId || subOptions.length === 0}>
-                      <SelectTrigger aria-label="Sub-category" className={cn(inputCls, "px-4")}><SelectValue /></SelectTrigger>
+                    <label className={labelCls}>Sub-category *</label>
+                    <Select value={form.subCategoryId === NONE ? undefined : form.subCategoryId} onValueChange={(v) => set("subCategoryId", v)} disabled={!form.categoryId || subOptions.length === 0}>
+                      <SelectTrigger aria-label="Sub-category" className={cn(inputCls, "px-4")}><SelectValue placeholder={form.categoryId ? "Choose a sub-category" : "Choose a category first"} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={NONE}>No sub-category</SelectItem>
                         {subOptions.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    {form.categoryId && subOptions.length === 0 && <p className="text-xs text-muted-foreground">This category has no sub-categories.</p>}
+                    {form.categoryId && subOptions.length === 0 && <p className="text-xs text-amber-600">This category has no sub-categories yet, so services cannot be added to it. Please ask the admin to add one.</p>}
                   </div>
                 </div>
               </Section>

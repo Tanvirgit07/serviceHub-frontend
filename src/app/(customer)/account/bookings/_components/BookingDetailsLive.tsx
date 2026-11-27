@@ -72,7 +72,7 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
             </div>
             {o.provider.phone && <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><Phone className="h-3.5 w-3.5" /><a href={`tel:${o.provider.phone}`} className="hover:underline">{o.provider.phone}</a></p>}
             {o.assignedStaff && <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><UserRound className="h-3.5 w-3.5 text-primary" />{o.assignedStaff.name} is assigned</p>}
-            <Button asChild variant="outline" className="mt-4 w-full"><Link href="/account/messages"><MessageCircle />Message provider</Link></Button>
+            <Button asChild variant="outline" className="mt-4 w-full"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message provider</Link></Button>
           </section>
 
           <section className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-sm">

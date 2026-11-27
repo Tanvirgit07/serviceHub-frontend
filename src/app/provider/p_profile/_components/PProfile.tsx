@@ -1217,12 +1217,6 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                     enabled: profile.whatsappAlerts,
                   },
                   {
-                    key: "smsNotifications" as const,
-                    title: "SMS Notifications",
-                    desc: "Get an instant SMS on your primary phone whenever a new job is confirmed or cancelled.",
-                    enabled: profile.smsNotifications,
-                  },
-                  {
                     key: "emailNotifications" as const,
                     title: "Email Summaries & Invoices",
                     desc: "Receive comprehensive order receipts, customer ratings, and weekly payout statements.",

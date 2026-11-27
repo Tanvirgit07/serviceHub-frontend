@@ -414,7 +414,6 @@ export default function BusinessSettingsView() {
               <p className="mb-3 mt-8 text-xs font-bold uppercase tracking-wider text-muted-foreground">Deliver via</p>
               <div className="grid gap-4 md:grid-cols-2">
                 <SwitchCard icon={Mail} title="Email alerts" checked={draft.notifications.email} onChange={(v) => patch("notifications", { ...draft.notifications, email: v })} />
-                <SwitchCard icon={Smartphone} title="SMS alerts" checked={draft.notifications.sms} onChange={(v) => patch("notifications", { ...draft.notifications, sms: v })} />
               </div>
             </Panel>
           )}

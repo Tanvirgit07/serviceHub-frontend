@@ -1,10 +1,12 @@
 "use client";
 
+import { USE_BACKEND_SUPPORT } from "@/lib/flags";
+import DisputeDialog from "@/components/support/DisputeDialog";
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Briefcase, Calendar, Clock, CreditCard, History, Loader2, Mail, MapPin, Navigation, Phone, SearchX, StickyNote, UserCheck, Users, CalendarClock, Check, X } from "lucide-react";
+import { ArrowLeft, Briefcase, Calendar, Clock, CreditCard, History, Loader2, Mail, MapPin, MessageCircle, AlertTriangle, Navigation, Phone, SearchX, StickyNote, UserCheck, Users, CalendarClock, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -104,6 +106,7 @@ const CANCEL_BY: Record<string, string> = { CUSTOMER: "the customer", PROVIDER: 
 
 export default function POrderDetailsLive({ orderId }: { orderId: string }) {
   const { data: order, isLoading, isError, error, refetch } = useProviderOrder(orderId);
+  const [disputeOpen, setDisputeOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -145,6 +148,8 @@ export default function POrderDetailsLive({ orderId }: { orderId: string }) {
           </div>
           <div className="flex flex-wrap items-start gap-2.5">
             <div><OrderActions order={order} size="lg" /></div>
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><Link href={`/provider/p_messages?customer=${order.customer.id}`}><MessageCircle className="h-4 w-4 text-primary" />Message customer</Link></Button>
+            {USE_BACKEND_SUPPORT && order.status !== "PENDING" && <><Button variant="outline" className="h-11 gap-2 rounded-xl text-sm" onClick={() => setDisputeOpen(true)}><AlertTriangle className="h-4 w-4 text-primary" />Report a problem</Button><DisputeDialog orderId={order.id} orderNumber={order.number} open={disputeOpen} onOpenChange={setDisputeOpen} disputeBase="/provider/p_support/disputes" /></>}
             {order.customer.email && <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><a href={`mailto:${order.customer.email}`}><Mail className="h-4 w-4 text-primary" />Email customer</a></Button>}
           </div>
         </div>

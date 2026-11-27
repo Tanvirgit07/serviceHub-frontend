@@ -13,6 +13,8 @@ import { NotFoundError } from "@/features/public-provider/api";
 import { usePublicProvider } from "@/features/public-provider/hooks";
 import { getInitials } from "@/data/customerData";
 import { isOptimizable } from "@/lib/image";
+import PublicReviews from "@/components/customer/PublicReviews";
+import { USE_BACKEND_REVIEWS } from "@/lib/flags";
 
 const DAYS = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const to12h = (t: string) => { const [h, m] = t.split(":").map(Number); return `${(h! % 12) || 12}:${String(m).padStart(2, "0")} ${h! >= 12 ? "PM" : "AM"}`; };
@@ -73,7 +75,7 @@ export default function ProviderProfileLive({ providerId }: { providerId: string
           </div>
           <div className="flex flex-wrap items-center gap-2 pb-1">
             <Badge variant={p.isAcceptingOrders ? "success" : "muted"}>{p.isAcceptingOrders ? "Accepting orders" : "Not accepting orders right now"}</Badge>
-            <Button asChild className="gap-2 rounded-xl"><Link href="/account/messages"><MessageCircle className="h-4 w-4" />Message</Link></Button>
+            <Button asChild className="gap-2 rounded-xl"><Link href={`/account/messages?provider=${p.id}`}><MessageCircle className="h-4 w-4" />Message</Link></Button>
           </div>
         </div>
 
@@ -113,6 +115,8 @@ export default function ProviderProfileLive({ providerId }: { providerId: string
                 </div>
               )}
             </section>
+
+            {USE_BACKEND_REVIEWS && <PublicReviews kind="provider" id={p.id} showService />}
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

@@ -1,5 +1,7 @@
 "use client";
 
+import { USE_BACKEND_SUPPORT } from "@/lib/flags";
+import DisputeDialog from "@/components/support/DisputeDialog";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Ban, Calendar, CalendarClock, CalendarPlus, Clock, FileText, LifeBuoy, MapPin, MessageCircle, Phone, Star, UserRound, AlertTriangle } from "lucide-react";
@@ -30,6 +32,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
   const rs = useRescheduleAllowed();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reschedOpen, setReschedOpen] = useState(false);
+  const [disputeOpen, setDisputeOpen] = useState(false);
 
   if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-96 w-full rounded-2xl" /></AccountPage>;
   if (q.isError) {
@@ -125,7 +128,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
             {o.assignedStaff && (
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/60 p-2.5 text-xs"><UserRound className="h-4 w-4 text-primary" /><span><span className="font-semibold">{o.assignedStaff.name}</span>{o.assignedStaff.role ? ` · ${o.assignedStaff.role}` : ""} will do the job</span></div>
             )}
-            <Button asChild variant="outline" className="mt-4 w-full"><Link href="/account/messages"><MessageCircle />Message provider</Link></Button>
+            <Button asChild variant="outline" className="mt-4 w-full"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message provider</Link></Button>
           </section>
 
           <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -148,6 +151,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
             {o.scheduledAt && modifiable && <Button variant="outline" className="w-full justify-start" onClick={() => downloadOrderIcs(o)}><CalendarPlus />Add to calendar</Button>}
             {canReschedule && <Button variant="outline" className="w-full justify-start" onClick={() => setReschedOpen(true)}><CalendarClock />Reschedule</Button>}
             <Button asChild variant="outline" className="w-full justify-start"><Link href={`/account/support/new?order=${o.number}`}><LifeBuoy />Contact support</Link></Button>
+            {USE_BACKEND_SUPPORT && o.status !== "PENDING" && <><Button variant="outline" className="w-full justify-start" onClick={() => setDisputeOpen(true)}><AlertTriangle />Report a problem</Button><DisputeDialog orderId={o.id} orderNumber={o.number} open={disputeOpen} onOpenChange={setDisputeOpen} disputeBase="/account/disputes" /></>}
             {modifiable && <Button variant="outline" className="w-full justify-start text-destructive hover:text-destructive" onClick={() => setCancelOpen(true)}><Ban />Cancel order</Button>}
             {modifiable && <p className="pt-1 text-[11px] leading-relaxed text-muted-foreground">Cancelling a confirmed booking inside the free-cancellation window is recorded as a late cancellation.</p>}
           </section>

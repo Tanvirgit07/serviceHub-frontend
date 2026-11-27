@@ -1,4 +1,6 @@
 import Reviews from "./_components/Reviews";
+import ReviewsLive from "./_components/ReviewsLive";
+import { USE_BACKEND_REVIEWS } from "@/lib/flags";
 
 export const metadata = {
   title: "Reviews - Provider Portal",
@@ -6,5 +8,5 @@ export const metadata = {
 };
 
 export default function ReviewsPage() {
-  return <Reviews />;
+  return USE_BACKEND_REVIEWS ? <ReviewsLive /> : <Reviews />;
 }
