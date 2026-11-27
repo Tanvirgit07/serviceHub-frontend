@@ -5,6 +5,7 @@ import NextTopLoader from "nextjs-toploader";
 import AppProvider from "@/provider/AppProvider";
 import AuthProvider from "@/provider/AuthProvider";
 import { Toaster } from "sonner";
+import MaintenanceBanner from "@/components/shared/MaintenanceBanner";
 
 // Body / UI text: very readable at small sizes, tabular numbers for prices
 const inter = Inter({
@@ -45,6 +46,7 @@ export default function RootLayout({
         <NextTopLoader color="#e30b17" height={3} showSpinner={false} />
         <AppProvider>
           <AuthProvider>
+            <MaintenanceBanner />
             <div className="">{children}</div>
               <Toaster richColors position="bottom-right" />
           </AuthProvider>

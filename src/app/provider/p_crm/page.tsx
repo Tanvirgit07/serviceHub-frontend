@@ -1,4 +1,6 @@
 import CrmView from "./_components/CrmView";
+import CrmLive from "./_components/CrmLive";
+import { USE_BACKEND_ANALYTICS } from "@/lib/flags";
 
 export const metadata = {
   title: "CRM - Provider Portal",
@@ -6,5 +8,5 @@ export const metadata = {
 };
 
 export default function CrmPage() {
-  return <CrmView />;
+  return USE_BACKEND_ANALYTICS ? <CrmLive /> : <CrmView />;
 }

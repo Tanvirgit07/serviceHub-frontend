@@ -1,5 +1,7 @@
 "use client";
 
+import { USE_BACKEND_NOTIFICATIONS, USE_BACKEND_SUBSCRIPTIONS } from "@/lib/flags";
+import { useUnreadCounts } from "@/features/notifications/hooks";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +16,7 @@ import {
   Users,
   Building2,
   Settings,
+  Crown,
   UserCog,
   Tags,
   CalendarDays,
@@ -134,6 +137,7 @@ const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { title: "Business Profile", href: "/provider/p_profile", icon: Building2 },
       { title: "Business Settings", href: "/provider/p_settings", icon: Settings },
+      ...(USE_BACKEND_SUBSCRIPTIONS ? [{ title: "Plan & Billing", href: "/provider/p_billing", icon: Crown }] : []),
       { title: "Staff Management", href: "/provider/p_staff", icon: UserCog },
     ],
   },
@@ -197,6 +201,13 @@ export default function Sidebar({
   const { data: session } = useSession();
   const { logout } = useLogout();
   const context = useSidebar();
+  const counts = useUnreadCounts();
+  /** live unread counters for the two communication entries (only when the notification backend is on) */
+  const liveBadge = (href: string): string | undefined => {
+    if (!USE_BACKEND_NOTIFICATIONS) return undefined;
+    const n = href === "/provider/p_messages" ? counts.data?.messages : href === "/provider/p_notifications" ? counts.data?.notifications : undefined;
+    return n ? (n > 99 ? "99+" : String(n)) : undefined;
+  };
 
   // Internal state fallback if used without Provider or controlled props
   const [internalCollapsed, setInternalCollapsed] = useState(false);
@@ -353,7 +364,7 @@ export default function Sidebar({
                       {!isCollapsed && (
                         <div className="flex flex-1 items-center justify-between overflow-hidden">
                           <span className="truncate">{item.title}</span>
-                          {item.badge && (
+                          {(liveBadge(item.href) ?? item.badge) && (
                             <span
                               className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                                 isActive
@@ -361,7 +372,7 @@ export default function Sidebar({
                                   : "bg-primary/10 text-primary"
                               }`}
                             >
-                              {item.badge}
+                              {liveBadge(item.href) ?? item.badge}
                             </span>
                           )}
                         </div>

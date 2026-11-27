@@ -1,0 +1,288 @@
+"use client";
+
+import { USE_BACKEND_SUPPORT } from "@/lib/flags";
+import DisputeDialog from "@/components/support/DisputeDialog";
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Briefcase, Calendar, Clock, CreditCard, History, Loader2, Mail, MapPin, MessageCircle, AlertTriangle, Navigation, Phone, SearchX, StickyNote, UserCheck, Users, CalendarClock, Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { businessApi } from "@/features/business/api";
+import { businessKeys } from "@/features/business/hooks";
+import { USE_BACKEND_ORDERS } from "@/lib/flags";
+import { cn } from "@/lib/utils";
+import { useAssignStaff, useDecideReschedule, useProviderOrder } from "@/features/provider-orders/hooks";
+import type { ApiOrderDetail, Reschedule } from "@/features/provider-orders/api";
+import { OrderActions, PageError, PaymentBadge, Skel, StatusChip, addressLine, fmtDateTime, fmtDay, money, orderNo } from "@/features/provider-orders/shared";
+
+function Card({ icon: Icon, title, aside, children, className }: { icon: React.ElementType; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cn("overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs", className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/30 px-5 py-4 sm:px-6">
+        <h3 className="flex items-center gap-3 text-base font-bold text-foreground">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-[18px] w-[18px]" /></span>{title}
+        </h3>
+        {aside}
+      </div>
+      <div className="p-5 sm:p-6">{children}</div>
+    </section>
+  );
+}
+
+const NONE = "none";
+
+function AssignStaff({ order }: { order: ApiOrderDetail }) {
+  const staff = useQuery({ queryKey: businessKeys.staff, queryFn: businessApi.listStaff, enabled: USE_BACKEND_ORDERS, retry: 1 });
+  const assign = useAssignStaff();
+  const finished = ["COMPLETED", "CANCELLED", "NO_SHOW"].includes(order.status);
+  const active = (staff.data ?? []).filter((s) => s.status === "ACTIVE");
+  const current = order.assignedStaff;
+  // keep the currently assigned person visible even if they are no longer active
+  const options = current && !active.some((s) => s.id === current.id) ? [{ id: current.id, name: `${current.name} (not active)` }, ...active] : active;
+
+  return (
+    <Card icon={Users} title="Assigned staff">
+      {finished ? (
+        <p className="text-sm text-muted-foreground">{current ? <>This job was handled by <b className="text-foreground">{current.name}</b>.</> : "No staff member was assigned to this job."}</p>
+      ) : staff.isLoading ? <Skel className="h-11" /> : staff.isError ? (
+        <p className="text-sm text-destructive">Could not load your staff. <button className="font-semibold underline" onClick={() => staff.refetch()}>Try again</button></p>
+      ) : (
+        <div className="space-y-3">
+          <Select value={current?.id ?? NONE} disabled={assign.isPending} onValueChange={(v) => assign.mutate({ id: order.id, staffId: v === NONE ? null : v })}>
+            <SelectTrigger aria-label="Assign staff" className="h-11 w-full rounded-xl text-sm"><SelectValue placeholder="Choose who does this job" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>Nobody assigned</SelectItem>
+              {options.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {assign.isPending && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Saving...</p>}
+          {active.length === 0 && <p className="text-xs text-muted-foreground">You have no active staff yet. <Link href="/provider/p_staff" className="font-semibold text-primary hover:underline">Add staff</Link> to assign jobs.</p>}
+          <p className="text-xs text-muted-foreground">A staff member cannot be given two jobs at the same time.</p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function RescheduleCard({ order, r }: { order: ApiOrderDetail; r: Reschedule }) {
+  const decide = useDecideReschedule();
+  const [note, setNote] = useState("");
+  const when = new Date(r.newScheduledAt).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return (
+    <section className="overflow-hidden rounded-3xl border border-sky-500/40 bg-sky-500/5 shadow-2xs">
+      <div className="space-y-4 p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600"><CalendarClock className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-foreground">The customer asked for a new time</h3>
+            <p className="text-sm text-muted-foreground">The booking stays on its current time until you approve.</p>
+          </div>
+        </div>
+        <div className="grid gap-3 text-sm sm:grid-cols-2">
+          <div className="rounded-2xl bg-background/70 p-3.5"><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Current time</p><p className="mt-1 font-semibold text-foreground">{fmtDay(order.date, { weekday: "short", day: "numeric", month: "short" })} {order.slot ?? ""}</p></div>
+          <div className="rounded-2xl bg-background/70 p-3.5 ring-1 ring-sky-500/40"><p className="text-xs font-bold uppercase tracking-wider text-sky-600">Requested time</p><p className="mt-1 font-semibold text-foreground">{when}{r.newSlot ? ` · ${r.newSlot}` : ""}</p></div>
+        </div>
+        {r.note && <p className="rounded-2xl bg-background/70 p-3.5 text-sm"><span className="font-semibold">Customer message: </span>{r.note}</p>}
+        <div className="space-y-1.5">
+          <label htmlFor="resched-note" className="text-sm font-semibold text-foreground">Message to the customer (optional)</label>
+          <textarea id="resched-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-xl border border-border/70 bg-background p-3 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15" />
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Button disabled={decide.isPending} onClick={() => decide.mutate({ id: r.id, decision: "approve", note: note.trim() || undefined })} className="h-11 gap-2 rounded-xl bg-emerald-600 px-5 text-white hover:bg-emerald-700">
+            {decide.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Approve new time
+          </Button>
+          <Button variant="outline" disabled={decide.isPending} onClick={() => decide.mutate({ id: r.id, decision: "reject", note: note.trim() || undefined })} className="h-11 gap-2 rounded-xl border-rose-200 px-5 text-rose-600 hover:bg-rose-50 hover:text-rose-700"><X className="h-4 w-4" />Keep current time</Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const ROLE: Record<string, string> = { CUSTOMER: "Customer", PROVIDER: "You", ADMIN: "ServiceHub", SYSTEM: "System" };
+const CANCEL_BY: Record<string, string> = { CUSTOMER: "the customer", PROVIDER: "you", ADMIN: "ServiceHub support", SYSTEM: "the system (no answer in time)" };
+
+export default function POrderDetailsLive({ orderId }: { orderId: string }) {
+  const { data: order, isLoading, isError, error, refetch } = useProviderOrder(orderId);
+  const [disputeOpen, setDisputeOpen] = useState(false);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6 p-6">
+        <Skel className="h-11 w-64" /><Skel className="h-52 rounded-3xl" />
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]"><div className="space-y-6"><Skel className="h-48 rounded-3xl" /><Skel className="h-64 rounded-3xl" /></div><div className="space-y-6"><Skel className="h-60 rounded-3xl" /><Skel className="h-48 rounded-3xl" /></div></div>
+      </div>
+    );
+  }
+  if (isError || !order) {
+    const notFound = /not found/i.test((error as Error)?.message ?? "");
+    if (notFound) {
+      return (
+        <div className="space-y-4 py-20 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><SearchX className="h-7 w-7" /></div>
+          <h2 className="text-xl font-bold text-foreground">Booking not found</h2>
+          <p className="mx-auto max-w-sm text-sm text-muted-foreground">This booking does not exist or belongs to another business.</p>
+          <Button asChild className="h-11 rounded-xl px-6"><Link href="/provider/p_orders">Back to bookings</Link></Button>
+        </div>
+      );
+    }
+    return <div className="p-6"><PageError message={(error as Error)?.message} onRetry={() => refetch()} /></div>;
+  }
+
+  const addr = addressLine(order.address);
+  const mapLink = addr ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}` : "";
+  const initials = order.customer.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
+  const tel = order.customer.phone?.replace(/[^+\d]/g, "");
+  const events = order.events ?? [];
+
+  return (
+    <div className="p-6">
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><Link href="/provider/p_orders"><ArrowLeft className="h-4 w-4" />All bookings</Link></Button>
+            <span className="hidden text-sm text-muted-foreground sm:inline">/</span>
+            <span className="font-mono text-sm font-bold text-foreground">{orderNo(order.number)}</span>
+          </div>
+          <div className="flex flex-wrap items-start gap-2.5">
+            <div><OrderActions order={order} size="lg" /></div>
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><Link href={`/provider/p_messages?customer=${order.customer.id}`}><MessageCircle className="h-4 w-4 text-primary" />Message customer</Link></Button>
+            {USE_BACKEND_SUPPORT && order.status !== "PENDING" && <><Button variant="outline" className="h-11 gap-2 rounded-xl text-sm" onClick={() => setDisputeOpen(true)}><AlertTriangle className="h-4 w-4 text-primary" />Report a problem</Button><DisputeDialog orderId={order.id} orderNumber={order.number} open={disputeOpen} onOpenChange={setDisputeOpen} disputeBase="/provider/p_support/disputes" /></>}
+            {order.customer.email && <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><a href={`mailto:${order.customer.email}`}><Mail className="h-4 w-4 text-primary" />Email customer</a></Button>}
+          </div>
+        </div>
+
+        {order.status === "CANCELLED" && (
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm">
+            <p className="font-bold text-foreground">This booking was cancelled by {order.cancelledBy ? CANCEL_BY[order.cancelledBy] : "someone"}.</p>
+            {order.cancelReason && <p className="mt-1 text-muted-foreground">Reason: {order.cancelReason}</p>}
+            {order.lateCancellation && <p className="mt-1 font-medium text-amber-700 dark:text-amber-400">The customer cancelled late, inside your cancellation window.</p>}
+          </div>
+        )}
+
+        <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <div className="flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-center">
+            <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-muted md:h-32 md:w-48">
+              {order.service.image ? <Image src={order.service.image} alt={order.service.title} fill sizes="(max-width:768px) 100vw, 192px" className="object-cover" />
+                : <div className="flex h-full w-full items-center justify-center text-primary"><Briefcase className="h-9 w-9" /></div>}
+            </div>
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-mono text-base font-extrabold text-foreground">{orderNo(order.number)}</span>
+                <StatusChip status={order.status} />
+                {order.service.category && <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{order.service.category.name}</span>}
+              </div>
+              <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">{order.service.title}</h1>
+              <p className="text-sm text-muted-foreground">Booked on <strong className="text-foreground">{fmtDateTime(order.createdAt)}</strong></p>
+            </div>
+            <div className="rounded-2xl bg-muted/40 p-5 md:min-w-[190px] md:text-right">
+              <p className="text-xs font-medium text-muted-foreground">Order total</p>
+              <p className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">{money(order.total)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0 space-y-6">
+            {order.pendingReschedule && <RescheduleCard order={order} r={order.pendingReschedule} />}
+
+            <Card icon={Calendar} title="Appointment & location" aside={<Button asChild variant="ghost" size="sm" className="h-9 rounded-xl text-sm"><Link href="/provider/p_calendar">Open calendar</Link></Button>}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Calendar className="h-3.5 w-3.5" />Date</p>
+                  <p className="mt-1.5 text-base font-bold text-foreground">{order.date ? fmtDay(order.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Not scheduled"}</p>
+                </div>
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Clock className="h-3.5 w-3.5" />Time</p>
+                  <p className="mt-1.5 text-base font-bold text-foreground">{order.slot ?? "Flexible"}{order.durationMinutes ? <span className="ml-2 text-xs font-medium text-muted-foreground">({order.durationMinutes} min)</span> : null}</p>
+                </div>
+                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 sm:col-span-2">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><MapPin className="h-3.5 w-3.5" />Service address</p>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      {order.address?.label && <p className="text-xs font-semibold text-primary">{order.address.label}</p>}
+                      <p className="text-base font-semibold text-foreground">{addr || "Address not provided"}</p>
+                    </div>
+                    {mapLink && <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-xl text-sm"><a href={mapLink} target="_blank" rel="noopener noreferrer"><Navigation className="h-4 w-4" />Open in Maps</a></Button>}
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card icon={StickyNote} title="Customer note">
+              {order.notes ? <p className="whitespace-pre-line rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm leading-relaxed text-foreground">{order.notes}</p>
+                : <p className="text-sm text-muted-foreground">The customer did not leave a note.</p>}
+            </Card>
+
+            <Card icon={History} title="Activity timeline">
+              {events.length === 0 ? <p className="text-sm text-muted-foreground">Nothing has happened on this booking yet.</p> : (
+                <ol className="relative space-y-5 border-l-2 border-border/70 pl-6">
+                  {events.map((e) => (
+                    <li key={e.id} className="relative">
+                      <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full bg-primary ring-4 ring-card" />
+                      <p className="text-sm font-semibold text-foreground">{e.title}</p>
+                      <p className="text-xs text-muted-foreground">{fmtDateTime(e.createdAt)}{e.actor ? ` · ${ROLE[e.actor.role] ?? e.actor.role}` : ""}</p>
+                      {e.note && <p className="mt-1 whitespace-pre-line rounded-xl bg-muted/40 px-3 py-2 text-sm text-foreground">{e.note}</p>}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
+          </div>
+
+          <div className="min-w-0 space-y-6 xl:sticky xl:top-24">
+            <Card icon={Phone} title="Customer">
+              <div className="flex items-center gap-4">
+                <Avatar className="h-14 w-14 border border-border"><AvatarFallback className="bg-primary/10 text-base font-bold text-primary">{initials}</AvatarFallback></Avatar>
+                <div className="min-w-0"><h4 className="truncate text-base font-bold text-foreground">{order.customer.name}</h4><p className="text-sm text-muted-foreground">ServiceHub customer</p></div>
+              </div>
+              <div className="mt-5 space-y-3 border-t border-border/60 pt-5 text-sm">
+                {order.customer.phone && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-muted-foreground"><Phone className="h-4 w-4" />Phone</span><a href={`tel:${tel}`} className="font-semibold text-foreground hover:text-primary">{order.customer.phone}</a></div>}
+                {order.customer.email && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" />Email</span><a href={`mailto:${order.customer.email}`} className="truncate font-semibold text-foreground hover:text-primary">{order.customer.email}</a></div>}
+              </div>
+              {(order.customer.phone || order.customer.email) && (
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  {order.customer.phone && <Button asChild className="h-11 gap-2 rounded-xl text-sm"><a href={`tel:${tel}`}><Phone className="h-4 w-4" />Call</a></Button>}
+                  {order.customer.email && <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm"><a href={`mailto:${order.customer.email}`}><Mail className="h-4 w-4" />Email</a></Button>}
+                </div>
+              )}
+            </Card>
+
+            <AssignStaff order={order} />
+
+            <Card icon={CreditCard} title="Price details">
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between text-muted-foreground"><span>Service price</span><span className="font-semibold text-foreground">{money(order.amount)}</span></div>
+                {order.travelFee > 0 && <div className="flex justify-between text-muted-foreground"><span>Travel fee</span><span className="font-semibold text-foreground">{money(order.travelFee)}</span></div>}
+                {order.platformFee > 0 && <div className="flex justify-between text-muted-foreground"><span>Platform fee</span><span className="font-semibold text-foreground">{money(order.platformFee)}</span></div>}
+                {order.tax > 0 && <div className="flex justify-between text-muted-foreground"><span>Tax</span><span className="font-semibold text-foreground">{money(order.tax)}</span></div>}
+                <div className="flex justify-between border-t border-border/60 pt-3 text-base font-extrabold text-foreground"><span>Total</span><span>{money(order.total)}</span></div>
+              </div>
+              <div className="mt-4 space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4 text-sm">
+                <div className="flex items-center justify-between"><span className="text-muted-foreground">Method</span><span className="font-semibold capitalize text-foreground">{order.paymentMethod ? order.paymentMethod.toLowerCase() : "Not chosen"}</span></div>
+                <div className="flex items-center justify-between"><span className="text-muted-foreground">Payment</span><PaymentBadge status={order.paymentStatus} /></div>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">Online payments and your earnings per job are coming soon.</p>
+            </Card>
+
+            {order.reschedules?.some((r) => r.status !== "PENDING") && (
+              <Card icon={UserCheck} title="Past time-change requests">
+                <ul className="space-y-3 text-sm">
+                  {order.reschedules.filter((r) => r.status !== "PENDING").map((r) => (
+                    <li key={r.id} className="rounded-xl bg-muted/40 p-3">
+                      <p className="font-semibold text-foreground">{fmtDateTime(r.newScheduledAt)} {r.newSlot ? `· ${r.newSlot}` : ""}</p>
+                      <p className={cn("text-xs font-bold", r.status === "APPROVED" ? "text-emerald-600" : "text-rose-600")}>{r.status === "APPROVED" ? "Approved" : "Declined"}</p>
+                      {r.decisionNote && <p className="mt-1 text-xs text-muted-foreground">{r.decisionNote}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

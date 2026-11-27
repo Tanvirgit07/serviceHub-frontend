@@ -1,4 +1,6 @@
 import Analytics from "./_components/Analytics";
+import AnalyticsLive from "./_components/AnalyticsLive";
+import { USE_BACKEND_ANALYTICS } from "@/lib/flags";
 
 export const metadata = {
   title: "Analytics - Provider Portal",
@@ -6,5 +8,5 @@ export const metadata = {
 };
 
 export default function AnalyticsPage() {
-  return <Analytics />;
+  return USE_BACKEND_ANALYTICS ? <AnalyticsLive /> : <Analytics />;
 }

@@ -260,7 +260,6 @@ export default function Settings() {
           <Card title="Channels">
             <div className="divide-y divide-border/60">
               <ToggleRow label="Email" checked={prefs.channels.email} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, email: v } })} />
-              <ToggleRow label="SMS" checked={prefs.channels.sms} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, sms: v } })} />
               <ToggleRow label="Push notifications" checked={prefs.channels.push} onChange={(v) => updatePrefs({ ...prefs, channels: { ...prefs.channels, push: v } })} />
             </div>
           </Card>

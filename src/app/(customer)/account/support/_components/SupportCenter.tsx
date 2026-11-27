@@ -11,6 +11,8 @@ import { EmptyState } from "@/components/customer/EmptyState";
 import { TicketStatusBadge } from "@/components/customer/StatusBadge";
 import { FAQS, formatDate, type SupportTicket } from "@/data/customerData";
 import { getStoredTickets } from "./ticketStore";
+import { USE_BACKEND_SUPPORT } from "@/lib/flags";
+import SupportLive from "./SupportLive";
 
 const TOPICS = [
   { label: "Booking", hint: "Schedule, reschedule, provider response", icon: CalendarCheck },
@@ -77,6 +79,7 @@ export default function SupportCenter() {
             <Link href="/faq" className="mt-3 inline-block text-xs font-semibold underline-offset-4 hover:underline">View all FAQs →</Link>
           </section>
 
+          {USE_BACKEND_SUPPORT ? <SupportLive /> : (
           <section className="space-y-3">
             <h2 className="text-base font-bold">My tickets</h2>
             {tickets.length === 0 ? (
@@ -96,6 +99,7 @@ export default function SupportCenter() {
               </div>
             )}
           </section>
+          )}
         </div>
 
         <aside className="h-fit space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm">

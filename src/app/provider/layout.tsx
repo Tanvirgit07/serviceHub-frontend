@@ -1,6 +1,7 @@
 import React from "react";
 import Sidebar, { SidebarProvider } from "@/components/shared/Sidebar";
 import Header from "@/components/shared/Header";
+import RealtimeProvider from "@/features/notifications/RealtimeProvider";
 
 export const metadata = {
   title: "Provider Dashboard - ServiceHub",
@@ -14,6 +15,7 @@ export default function ProviderLayout({
 }) {
   return (
     <SidebarProvider>
+      <RealtimeProvider>
       <div className="min-h-screen flex bg-muted/20 text-foreground">
         {/* Left Sticky Desktop & Mobile Drawer Sidebar */}
         <Sidebar />
@@ -32,6 +34,7 @@ export default function ProviderLayout({
           </main>
         </div>
       </div>
+      </RealtimeProvider>
     </SidebarProvider>
   );
 }

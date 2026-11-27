@@ -21,3 +21,10 @@ export function fileToDataUrl(file: File, maxSide = 1600, quality = 0.85): Promi
     reader.readAsDataURL(file);
   });
 }
+
+/** Hosts configured in next.config.mjs. Category photos pasted by an admin can come from anywhere → those skip the optimizer. */
+const OPTIMIZED_HOSTS = ["res.cloudinary.com", "images.unsplash.com", "i.pravatar.cc"];
+export const isOptimizable = (src: string) => {
+  if (src.startsWith("/") || src.startsWith("data:")) return true;
+  try { return OPTIMIZED_HOSTS.includes(new URL(src).hostname); } catch { return false; }
+};

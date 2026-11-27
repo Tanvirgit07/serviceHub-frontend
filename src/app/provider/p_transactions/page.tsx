@@ -1,4 +1,6 @@
 import Transactions from "./_components/Transactions";
+import TransactionsLive from "./_components/live/TransactionsLive";
+import { USE_BACKEND_PAYMENTS } from "@/lib/flags";
 
 export const metadata = {
   title: "Transactions - Provider Portal",
@@ -6,5 +8,5 @@ export const metadata = {
 };
 
 export default function TransactionsPage() {
-  return <Transactions />;
+  return USE_BACKEND_PAYMENTS ? <TransactionsLive /> : <Transactions />;
 }

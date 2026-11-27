@@ -1,4 +1,6 @@
 import Earnings from "./_components/Earnings";
+import EarningsLive from "./_components/live/EarningsLive";
+import { USE_BACKEND_PAYMENTS } from "@/lib/flags";
 
 export const metadata = {
   title: "Earnings - Provider Portal",
@@ -6,5 +8,5 @@ export const metadata = {
 };
 
 export default function EarningsPage() {
-  return <Earnings />;
+  return USE_BACKEND_PAYMENTS ? <EarningsLive /> : <Earnings />;
 }
