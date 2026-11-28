@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/customer/EmptyState";
 import { formatCurrency } from "@/data/customerData";
 import { PAYMENT_LABEL, PAYMENT_METHODS } from "@/features/orders/adapter";
 import type { PaymentSort, PaymentStatus } from "@/features/payments/api";
-import { PAYMENT_STATUS_LABEL } from "@/features/payments/adapter";
+import { PAYMENT_STATUS_LABEL, paidWithText } from "@/features/payments/adapter";
 import { useMyPayments, useMyRefunds } from "@/features/payments/hooks";
 import { cn } from "@/lib/utils";
 import { ErrorBox, ListSkeleton, Pager, useDebounced } from "../../_components/live/OrderBits";
@@ -119,7 +119,7 @@ export default function PaymentsLive() {
                       <tr key={p.id} className="transition-colors hover:bg-muted/30">
                         <td className="px-4 py-3 text-xs"><span className="font-semibold">{p.number}</span><br /><span className="text-muted-foreground">{p.receiptNo ?? p.order.number}</span></td>
                         <td className="px-4 py-3"><span className="line-clamp-1 max-w-[220px] font-medium">{p.service.title}</span><span className="text-xs text-muted-foreground">{p.provider.name}</span></td>
-                        <td className="px-4 py-3 text-xs text-muted-foreground">{PAYMENT_LABEL[p.method]}</td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">{paidWithText(p)}</td>
                         <td className="px-4 py-3 text-xs text-muted-foreground">{fmtDateTime(p.paidAt ?? p.createdAt)}</td>
                         <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(p.amount)}{p.refundedAmount > 0 && <span className="block text-[10px] font-medium text-muted-foreground">−{formatCurrency(p.refundedAmount)} refunded</span>}</td>
                         <td className="px-4 py-3"><PaymentStatusBadge status={p.status} /></td>

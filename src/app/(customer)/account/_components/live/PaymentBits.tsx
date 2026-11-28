@@ -18,8 +18,9 @@ import { PAYMENT_LABEL } from "@/features/orders/adapter";
 import { paymentsApi, type ApiPayment, type ApiPaymentDetail, type ApiRefund, type PaymentStatus } from "@/features/payments/api";
 import {
   ORDER_PAY_LABEL, ORDER_PAY_VARIANT, PAYMENT_STATUS_LABEL, PAYMENT_STATUS_VARIANT, REFUND_STATUS_LABEL, REFUND_STATUS_VARIANT,
-  canPayOrder, checkoutHref, htmlToText, openReceipt, textToHtml,
+  canPayOrder, checkoutHref, paidWithText, htmlToText, openReceipt, textToHtml,
 } from "@/features/payments/adapter";
+import { usePaymentMethods } from "@/features/orders/hooks";
 import { useMyPayment, useMyPayments, useRequestRefund } from "@/features/payments/hooks";
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
@@ -42,8 +43,18 @@ export const fmtDateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
 
 /** "Pay now" link for an order (renders nothing when payment is not possible). */
-export function PayNowButton({ order, size = "sm", className, label }: { order: Pick<ApiOrder, "id" | "status" | "paymentStatus" | "total">; size?: "sm" | "default"; className?: string; label?: string }) {
+export function PayNowButton({ order, size = "sm", className, label, hideHint }: { order: Pick<ApiOrder, "id" | "status" | "paymentStatus" | "total">; size?: "sm" | "default"; className?: string; label?: string; hideHint?: boolean }) {
+  const { requireProviderAccept } = usePaymentMethods();
   if (!canPayOrder(order)) return null;
+  // Not accepted yet: show the button disabled with the reason instead of a link that would only fail.
+  if (order.status === "PENDING" && requireProviderAccept) {
+    return (
+      <div className={className}>
+        <Button size={size} disabled className="w-full"><CreditCard />{label ?? "Pay now"}</Button>
+        {!hideHint && <p className="mt-1 text-[11px] leading-snug text-muted-foreground">Payment opens after the provider accepts your booking.</p>}
+      </div>
+    );
+  }
   const retry = order.paymentStatus === "FAILED";
   return (
     <Button asChild size={size} className={className}>
@@ -174,7 +185,7 @@ export function OrderPaymentPanel({ order }: { order: ApiOrder }) {
           {p ? (
             <dl className="space-y-1.5 text-xs">
               <div className="flex justify-between"><dt className="text-muted-foreground">Payment</dt><dd className="font-medium">{p.number}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Method</dt><dd className="font-medium">{PAYMENT_LABEL[p.method]}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">Method</dt><dd className="font-medium">{paidWithText(p)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted-foreground">Amount</dt><dd className="font-medium">{formatCurrency(p.amount)}</dd></div>
               {p.paidAt && <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd className="font-medium">{fmtDateTime(p.paidAt)}</dd></div>}
               {p.refundedAmount > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Refunded</dt><dd className="font-medium">{formatCurrency(p.refundedAmount)}</dd></div>}
@@ -184,11 +195,11 @@ export function OrderPaymentPanel({ order }: { order: ApiOrder }) {
           ) : list.isError ? (
             <p className="text-xs text-muted-foreground">Payment details could not be loaded. <button className="font-semibold underline" onClick={() => list.refetch()}>Retry</button></p>
           ) : (
-            <p className="text-xs text-muted-foreground">{order.status === "PENDING" ? "Payment opens once the provider accepts your request." : "No payment yet."}</p>
+            <p className="text-xs text-muted-foreground">{order.status === "PENDING" ? "Payment opens once the provider accepts your request. The Pay button will be enabled then." : "No payment yet."}</p>
           )}
           {p && <RefundList refunds={p.refunds} />}
           <div className="flex flex-col gap-2">
-            <PayNowButton order={order} size="default" className="w-full" label={`Pay ${formatCurrency(order.total)}`} />
+            <PayNowButton order={order} size="default" className="w-full" label={`Pay ${formatCurrency(order.total)}`} hideHint />
             {p && <ReceiptButton payment={p} className="w-full justify-start" />}
             {p && canRequestRefund(p) && <Button variant="outline" className="w-full justify-start" onClick={() => setRefundOpen(true)}><RotateCcw />Request a refund</Button>}
             {p && <Button asChild variant="ghost" className="w-full justify-start"><Link href={`/account/payments/${p.id}`}>Payment details</Link></Button>}

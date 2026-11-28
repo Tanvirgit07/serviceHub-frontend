@@ -143,8 +143,9 @@ async function request<T>(
     responseData?.status === false ||
     responseData?.success === false
   ) {
-    const err = new Error(responseData?.message || "Something went wrong!") as Error & { status?: number };
+    const err = new Error(responseData?.message || "Something went wrong!") as Error & { status?: number; code?: string };
     err.status = res.status;
+    err.code = responseData?.code;
     throw err;
   }
 

@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/customer/EmptyState";
 import { formatCurrency } from "@/data/customerData";
 import { PAYMENT_LABEL } from "@/features/orders/adapter";
 import { statusOf } from "@/features/payments/api";
-import { checkoutHref } from "@/features/payments/adapter";
+import { checkoutHref, paidWithText } from "@/features/payments/adapter";
 import { useMyPayment } from "@/features/payments/hooks";
 import { ErrorBox } from "../../_components/live/OrderBits";
 import { PaymentStatusBadge, ReceiptButton, RefundDialog, RefundList, canRequestRefund, fmtDateTime } from "../../_components/live/PaymentBits";
@@ -50,7 +50,7 @@ export default function PaymentDetailLive({ paymentId }: { paymentId: string }) 
           <h2 className="text-sm font-semibold">Payment details</h2>
           <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             {([
-              ["Amount", formatCurrency(p.amount)], ["Method", PAYMENT_LABEL[p.method]], ["Receipt no.", p.receiptNo ?? "Issued once paid"], ["Created", fmtDateTime(p.createdAt)],
+              ["Amount", formatCurrency(p.amount)], ["Method", paidWithText(p)], ["Receipt no.", p.receiptNo ?? "Issued once paid"], ["Created", fmtDateTime(p.createdAt)],
               ["Paid", fmtDateTime(p.paidAt)], ...(p.failedAt ? [["Failed", fmtDateTime(p.failedAt)]] : []), ["Refunded so far", formatCurrency(p.refundedAmount)], ["Still refundable", formatCurrency(p.refundable)],
             ] as [string, string][]).map(([k, v]) => <div key={k}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
           </dl>

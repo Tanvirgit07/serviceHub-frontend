@@ -11,13 +11,19 @@ import { BookingStepper } from "@/components/customer/BookingStepper";
 import { formatCurrency } from "@/data/customerData";
 import { useMyOrder, usePaymentMethods } from "@/features/orders/hooks";
 import { PAYMENT_LABEL, addressLine } from "@/features/orders/adapter";
-import { statusOf, type ApiOrderDetail, type ApiPaymentMethod } from "@/features/orders/api";
+import { codeOf, statusOf, type ApiOrderDetail, type ApiPaymentMethod } from "@/features/orders/api";
 import { canPayOrder, checkoutErrorText } from "@/features/payments/adapter";
 import { useCheckout } from "@/features/payments/hooks";
 import { Thumb } from "@/app/(customer)/account/_components/live/OrderBits";
 import { cn } from "@/lib/utils";
 import { Card, SummaryCard } from "../_components/shared";
 
+interface PayOption { key: string; method: ApiPaymentMethod; gateway?: string; label: string; hint: string }
+/** How each gateway is presented when it serves the "card" method. */
+const GATEWAY_TEXT: Record<string, { label: string; hint: string }> = {
+  stripe: { label: "International card", hint: "Visa, Mastercard, Amex (Stripe)" },
+  sslcommerz: { label: "Pay in Bangladesh", hint: "Card, bKash, Nagad, Rocket & Bangla QR" },
+};
 const ICONS: Record<ApiPaymentMethod, React.ElementType> = { CARD: CreditCard, BKASH: Smartphone, NAGAD: Smartphone, CASH: Banknote };
 const HINT: Record<ApiPaymentMethod, string> = {
   CARD: "Credit or debit card", BKASH: "Mobile wallet", NAGAD: "Mobile wallet", CASH: "Pay the provider when the service is done",
@@ -41,15 +47,21 @@ export default function CheckoutViewLive() {
   const q = useMyOrder(orderId);
   const pm = usePaymentMethods();
   const checkout = useCheckout();
-  const [chosen, setChosen] = useState<ApiPaymentMethod | null>(null);
-  const [error, setError] = useState<{ status?: number; text: string } | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null); // option key: "CASH" or "CARD:<gateway>"
+  const [error, setError] = useState<{ status?: number; code?: string; text: string } | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const submitting = useRef(false);
 
   const order = q.data as ApiOrderDetail | undefined;
   const methods = pm.methods;
-  const method = chosen ?? (order?.paymentMethod && methods.includes(order.paymentMethod) ? order.paymentMethod : methods[0] ?? null);
-  useEffect(() => { if (chosen && !methods.includes(chosen) && !pm.isLoading) setChosen(null); }, [methods, chosen, pm.isLoading]);
+  // One entry per way of paying. "Card" expands into one entry per enabled gateway (e.g. Stripe for international cards, SSLCOMMERZ for Bangladesh).
+  const options = methods.flatMap((m): PayOption[] => {
+    if (m !== "CARD" || pm.gateways.length === 0) return [{ key: m, method: m, label: PAYMENT_LABEL[m], hint: HINT[m] }];
+    return pm.gateways.map((g) => ({ key: `CARD:${g}`, method: m, gateway: g, label: GATEWAY_TEXT[g]?.label ?? PAYMENT_LABEL[m], hint: GATEWAY_TEXT[g]?.hint ?? HINT[m] }));
+  });
+  const selected = options.find((o) => o.key === chosen) ?? options.find((o) => o.method === order?.paymentMethod) ?? options[0] ?? null;
+  const method = selected?.method ?? null;
+  useEffect(() => { if (chosen && !options.some((o) => o.key === chosen) && !pm.isLoading) setChosen(null); }, [options, chosen, pm.isLoading]);
 
   if (q.isLoading || pm.isLoading) return <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-2xl" /></div>;
   if (q.isError || !order) {
@@ -69,16 +81,16 @@ export default function CheckoutViewLive() {
     return <Centered icon={Wrench} tone="amber" title="Payments are paused" text={pm.maintenance.message || "ServiceHub is in maintenance mode. Please try again later. Nothing was charged."}><Button asChild variant="outline"><Link href={`/account/my-orders/${order.id}`}>Back to order</Link></Button></Centered>;
   }
 
-  const waiting = order.status === "PENDING";
-  const payable = canPayOrder(order);
+  const waiting = order.status === "PENDING" && pm.requireProviderAccept;
+  const payable = canPayOrder(order) && !waiting;
   const busy = checkout.isPending || redirecting;
   const isCash = method === "CASH";
 
   const pay = () => {
-    if (!method || submitting.current || busy) return;
+    if (!method || submitting.current || busy || waiting) return;
     submitting.current = true;
     setError(null);
-    checkout.mutate({ orderId: order.id, method }, {
+    checkout.mutate({ orderId: order.id, method, ...(selected?.gateway && pm.gateways.length > 1 ? { gateway: selected.gateway } : {}) }, {
       onSuccess: (r) => {
         if (r.next === "redirect" && r.session?.checkoutUrl) {
           setRedirecting(true);
@@ -92,7 +104,7 @@ export default function CheckoutViewLive() {
       onError: (e) => {
         submitting.current = false;
         const text = checkoutErrorText(e);
-        setError({ status: statusOf(e), text });
+        setError({ status: statusOf(e), code: codeOf(e), text });
         toast.error(text);
         if (statusOf(e) === 409) q.refetch();
       },
@@ -113,16 +125,16 @@ export default function CheckoutViewLive() {
           {order.paymentStatus === "PENDING" && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">A payment for this order is already in progress. Continuing will reuse it — you won&apos;t be charged twice.</p>}
           {waiting && (
             <p className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0" />This order is still waiting for the provider to accept it. Payment usually opens once it is confirmed; if it isn&apos;t available yet we&apos;ll tell you.
+              <Clock className="mt-0.5 h-4 w-4 shrink-0" />Payment will open after the provider accepts your booking. We&apos;ll notify you as soon as it&apos;s confirmed — you can pay then from this page or from My bookings.
             </p>
           )}
           {error && (
             <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-400">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-semibold">{error.status === 409 ? "Payment isn't possible right now" : error.status === 502 ? "Payment gateway unavailable" : "Payment couldn't be started"}</p>
+                <p className="font-semibold">{error.code === "CASH_NOT_AVAILABLE" ? "Cash isn't available for this order" : error.status === 409 ? "Payment isn't possible right now" : error.status === 502 ? "Payment gateway unavailable" : "Payment couldn't be started"}</p>
                 <p className="mt-0.5 text-xs">{error.text}</p>
-                {error.status === 409 && <Link href={`/account/my-orders/${order.id}`} className="mt-1 inline-block text-xs font-semibold underline">Go to the order</Link>}
+                {error.status === 409 && error.code !== "CASH_NOT_AVAILABLE" && <Link href={`/account/my-orders/${order.id}`} className="mt-1 inline-block text-xs font-semibold underline">Go to the order</Link>}
               </div>
             </div>
           )}
@@ -132,13 +144,14 @@ export default function CheckoutViewLive() {
               <p className="text-sm text-muted-foreground">Online payments are currently switched off. Please check back later or contact support.</p>
             ) : (
               <div role="radiogroup" aria-label="Payment method" className="grid gap-2 sm:grid-cols-2">
-                {methods.map((m) => {
-                  const Icon = ICONS[m];
+                {options.map((o) => {
+                  const Icon = ICONS[o.method];
+                  const on = selected?.key === o.key;
                   return (
-                    <label key={m} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors", method === m ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50", busy && "pointer-events-none opacity-60")}>
-                      <input type="radio" name="method" className="accent-primary" checked={method === m} disabled={busy} onChange={() => { setChosen(m); setError(null); }} />
+                    <label key={o.key} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50", (busy || waiting) && "pointer-events-none opacity-60")}>
+                      <input type="radio" name="method" className="accent-primary" checked={on} disabled={busy || waiting} onChange={() => { setChosen(o.key); setError(null); }} />
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted"><Icon className="h-4 w-4" /></span>
-                      <span className="min-w-0"><span className="block text-sm font-semibold">{PAYMENT_LABEL[m]}</span><span className="block text-[11px] text-muted-foreground">{HINT[m]}</span></span>
+                      <span className="min-w-0"><span className="block text-sm font-semibold">{o.label}</span><span className="block text-[11px] text-muted-foreground">{o.hint}</span></span>
                     </label>
                   );
                 })}
@@ -147,8 +160,8 @@ export default function CheckoutViewLive() {
             {method && (
               <p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
                 {isCash
-                  ? <>Pay <span className="font-semibold text-foreground">{formatCurrency(order.total)}</span> in cash to the provider when the service is done. Nothing is charged online.</>
-                  : <>You&apos;ll continue to a secure page to enter your {method === "CARD" ? "card" : `${PAYMENT_LABEL[method]} number`}. Card details are never stored by ServiceHub.</>}
+                  ? <>Pay <span className="font-semibold text-foreground">{formatCurrency(order.total)}</span> in cash to the provider <span className="font-semibold text-foreground">after the service is done</span>. Nothing is charged online. You&apos;ll find a 4-digit completion code on your order page — tell it to the provider only once the work is finished and you have paid.</>
+                  : <>You&apos;ll continue to a secure page to {method === "CARD" && selected?.gateway === "sslcommerz" ? "choose how to pay (card, bKash, Nagad, Rocket or Bangla QR)" : `enter your ${method === "CARD" ? "card" : `${PAYMENT_LABEL[method]} number`}`}. Payment details are never stored by ServiceHub.</>}
               </p>
             )}
           </Card>
@@ -177,7 +190,7 @@ export default function CheckoutViewLive() {
           </dl>
           <Button className="w-full gap-2 rounded-xl" disabled={busy || !method || !payable} onClick={pay}>
             <Lock className="h-4 w-4" />
-            {redirecting ? "Redirecting…" : checkout.isPending ? "Please wait…" : isCash ? "Confirm cash payment" : `Pay ${formatCurrency(order.total)}`}
+            {waiting ? "Waiting for provider to accept" : redirecting ? "Redirecting…" : checkout.isPending ? "Please wait…" : isCash ? "Confirm cash payment" : `Pay ${formatCurrency(order.total)}`}
           </Button>
           {checkout.isError && !checkout.isPending && error?.status === 502 && <p className="text-center text-[11px] text-muted-foreground">Nothing was charged. Press the button to retry.</p>}
           <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground"><Lock className="h-3 w-3 text-emerald-600" />Totals are calculated by ServiceHub. Card details are never stored.</p>

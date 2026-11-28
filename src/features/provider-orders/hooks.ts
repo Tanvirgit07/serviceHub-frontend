@@ -15,6 +15,7 @@ export const providerOrderKeys = {
   availability: ["provider-orders", "availability"] as const,
 };
 const onError = (e: Error) => toast.error(e.message || "Something went wrong");
+const isCodeError = (e: Error) => /^COMPLETION_CODE_/.test((e as Error & { code?: string }).code ?? "");
 
 export const useProviderOrders = (q: OrdersQuery, enabled = true) =>
   useQuery({ queryKey: providerOrderKeys.list(q), queryFn: () => providerOrdersApi.list(q), enabled: USE_BACKEND_ORDERS && enabled, placeholderData: keepPreviousData, retry: 1 });
@@ -29,7 +30,8 @@ export const useAvailability = () =>
   useQuery({ queryKey: providerOrderKeys.availability, queryFn: providerOrdersApi.availability, enabled: USE_BACKEND_ORDERS, retry: 1 });
 
 export type OrderAction =
-  | { id: string; kind: "accept" | "start" | "complete" | "noShow" }
+  | { id: string; kind: "accept" | "start" | "noShow" }
+  | { id: string; kind: "complete"; code?: string }
   | { id: string; kind: "decline" | "cancel"; reason: string };
 
 /** Runs one status action, then refetches everything order-related (no optimistic UI). Server messages (409) show as toasts. */
@@ -40,6 +42,7 @@ export function useOrderAction() {
       switch (a.kind) {
         case "decline": return providerOrdersApi.decline(a.id, a.reason);
         case "cancel": return providerOrdersApi.cancel(a.id, a.reason);
+        case "complete": return providerOrdersApi.complete(a.id, a.code);
         default: return providerOrdersApi[a.kind](a.id);
       }
     },
@@ -47,7 +50,7 @@ export function useOrderAction() {
       const msg = { accept: "Booking accepted", start: "Job started", complete: "Job marked as completed", noShow: "Marked as no-show", decline: "Booking declined", cancel: "Booking cancelled" }[a.kind];
       toast.success(msg);
     },
-    onError,
+    onError: (e) => { if (!isCodeError(e)) onError(e); }, // code problems are explained inside the code dialog
     onSettled: () => qc.invalidateQueries({ queryKey: providerOrderKeys.all }),
   });
 }

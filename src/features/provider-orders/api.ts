@@ -20,6 +20,8 @@ export interface ApiOrder {
   startedAt: string | null; completedAt: string | null; cancelledAt: string | null;
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: Reschedule | null; createdAt: string; updatedAt: string;
+  /** cash job: the provider must enter the customer's 4-digit code to complete it */
+  completionCodeRequired?: boolean;
 }
 export interface OrderEvent {
   id: string; type: string; title: string; note: string | null; actor: { id: string; name: string; role: string } | null;
@@ -62,7 +64,7 @@ export const providerOrdersApi = {
   get: (id: string) => apiClient<ApiOrderDetail>(`/provider/orders/${id}`),
   accept: (id: string) => post<ApiOrderDetail>(`/orders/${id}/accept`),
   start: (id: string) => post<ApiOrderDetail>(`/orders/${id}/start`),
-  complete: (id: string) => post<ApiOrderDetail>(`/orders/${id}/complete`),
+  complete: (id: string, code?: string) => post<ApiOrderDetail>(`/orders/${id}/complete`, code ? { code } : undefined),
   noShow: (id: string) => post<ApiOrderDetail>(`/orders/${id}/no-show`),
   decline: (id: string, reason: string) => post<ApiOrderDetail>(`/orders/${id}/decline`, { reason }),
   cancel: (id: string, reason: string) => post<ApiOrderDetail>(`/orders/${id}/cancel`, { reason }),

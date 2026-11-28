@@ -31,6 +31,8 @@ export const canPayOrder = (o: Pick<ApiOrder, "status" | "paymentStatus">): bool
 
 export const checkoutHref = (orderId: string) => `/checkout?order=${encodeURIComponent(orderId)}`;
 export const methodLabel = (m: ApiPayment["method"]) => PAYMENT_LABEL[m];
+/** What to show as "Method": how the customer really paid (bKash, Visa card …) when the gateway told us, else the generic method. */
+export const paidWithText = (p: { method: ApiPayment["method"]; channel?: string | null }) => p.channel || PAYMENT_LABEL[p.method];
 
 /** Plain text → safe HTML paragraphs for the refund reason the API stores as HTML. */
 export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");

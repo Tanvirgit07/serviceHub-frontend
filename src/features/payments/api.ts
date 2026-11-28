@@ -12,8 +12,8 @@ export interface ApiRefund {
   processedAt: string | null; createdAt: string;
 }
 export interface ApiPayment {
-  id: string; number: string; receiptNo: string | null; status: PaymentStatus; method: ApiPaymentMethod;
-  amount: number; currency: string; refundedAmount: number; refundable: number; gateway: "sandbox" | "cash"; gatewayRef: string | null;
+  id: string; number: string; receiptNo: string | null; status: PaymentStatus; method: ApiPaymentMethod; /** how the customer actually paid ("bKash", "Visa card ••••1111", "Bangla QR"); null for older payments / cash */ channel?: string | null;
+  amount: number; currency: string; refundedAmount: number; refundable: number; gateway: string; gatewayRef: string | null;
   failureReason: string | null; paidAt: string | null; failedAt: string | null; createdAt: string;
   order: { id: string; number: string; status: ApiOrderStatus; scheduledAt: string | null; slot: string | null };
   service: { id: string; title: string }; provider: { id: string; name: string };
@@ -22,7 +22,7 @@ export interface ApiPaymentDetail extends ApiPayment { refunds: ApiRefund[] }
 
 export interface CheckoutResult {
   payment: ApiPayment; next: "redirect" | "cash_on_service";
-  session: { id: string; provider: "sandbox"; checkoutUrl: string; expiresAt: string } | null;
+  session: { id: string; provider: string; checkoutUrl: string; expiresAt: string } | null;
 }
 export interface SandboxResult { outcome: "success" | "failed" | "pending"; payment: ApiPaymentDetail }
 
@@ -46,7 +46,7 @@ const qs = (q: object) => {
 const id = encodeURIComponent;
 
 export const paymentsApi = {
-  checkout: (data: { orderId: string; method: ApiPaymentMethod }) => apiClient<CheckoutResult>("/payments/checkout", { method: "POST", data }),
+  checkout: (data: { orderId: string; method: ApiPaymentMethod; gateway?: string }) => apiClient<CheckoutResult>("/payments/checkout", { method: "POST", data }),
   sandboxComplete: (data: { paymentId: string; cardNumber?: string }) => apiClient<SandboxResult>("/payments/sandbox/complete", { method: "POST", data }),
   async list(q: PaymentQuery): Promise<PaymentPage> {
     const r = await apiClientEnvelope<ApiPayment[], Partial<PaymentListMeta>>(`/me/payments${qs(q)}`);

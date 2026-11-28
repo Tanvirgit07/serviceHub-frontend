@@ -1,5 +1,5 @@
 export interface PlatformInfo {
-  name: string; supportEmail: string; currency: string; language: string; paymentMethods: string[];
+  name: string; supportEmail: string; currency: string; language: string; paymentMethods: string[]; requireProviderAccept?: boolean; paymentGateway?: string; paymentGateways?: string[];
   maintenance: { enabled: boolean; message: string };
 }
 

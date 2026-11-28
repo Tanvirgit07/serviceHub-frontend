@@ -12,7 +12,7 @@ import { formatCurrency } from "@/data/customerData";
 import { useMyOrder } from "@/features/orders/hooks";
 import { PAYMENT_LABEL, addressLine } from "@/features/orders/adapter";
 import { statusOf } from "@/features/payments/api";
-import { checkoutHref } from "@/features/payments/adapter";
+import { checkoutHref, paidWithText } from "@/features/payments/adapter";
 import { useMyPayment } from "@/features/payments/hooks";
 import { ReceiptButton, fmtDateTime } from "@/app/(customer)/account/_components/live/PaymentBits";
 import { Thumb } from "@/app/(customer)/account/_components/live/OrderBits";
@@ -180,7 +180,7 @@ export default function ResultViewLive() {
                 <Row label="Order" value={p.order.number} />
                 <Row label="Payment" value={p.number} />
                 <Row label={p.paidAt ? "Paid on" : "Started"} value={fmtDateTime(p.paidAt ?? p.createdAt)} />
-                <Row label="Method" value={<span className="inline-flex items-center gap-1.5"><MethodIcon className="h-3.5 w-3.5 text-muted-foreground" />{PAYMENT_LABEL[p.method]}</span>} />
+                <Row label="Method" value={<span className="inline-flex items-center gap-1.5"><MethodIcon className="h-3.5 w-3.5 text-muted-foreground" />{paidWithText(p)}</span>} />
                 {order?.address && <Row label="Address" value={addressLine(order.address)} />}
               </dl>
             </div>

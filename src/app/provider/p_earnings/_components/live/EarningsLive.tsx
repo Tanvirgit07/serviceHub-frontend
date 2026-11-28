@@ -46,8 +46,11 @@ export default function EarningsLive() {
       </div>
 
       {b.owed > 0 && (
-        <Notice tone="warning" title={`You owe the platform ${money(b.owed)}`}>
-          This is the platform commission for jobs where the customer paid you in cash. We will deduct it from your next earnings automatically, so you do not need to pay anything now.
+        <Notice tone="warning" title={d.cash?.paused ? `New cash bookings are paused — you owe the platform ${money(b.owed)}` : `You owe the platform ${money(b.owed)}`}>
+          This is the platform commission for jobs where the customer paid you in cash. We deduct it from your next card earnings automatically, so you do not need to pay anything now.
+          {d.cash?.paused
+            ? " Customers can still book you and pay by card; cash bookings come back once this is below the limit."
+            : d.cash && d.cash.limit > 0 ? ` New cash bookings pause if it reaches ${money(d.cash.limit)}.` : ""}
         </Notice>
       )}
 

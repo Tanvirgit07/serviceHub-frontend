@@ -4,7 +4,7 @@ import { USE_BACKEND_SUPPORT } from "@/lib/flags";
 import DisputeDialog from "@/components/support/DisputeDialog";
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Ban, Calendar, CalendarClock, CalendarPlus, Clock, FileText, LifeBuoy, MapPin, MessageCircle, Phone, Star, UserRound, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Ban, Banknote, Calendar, CalendarClock, CalendarPlus, Clock, FileText, LifeBuoy, MapPin, MessageCircle, Phone, Star, UserRound, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountPage } from "@/components/customer/PageHeader";
@@ -60,6 +60,18 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
       </div>
 
       {o.pendingReschedule && <PendingRescheduleNote r={o.pendingReschedule} />}
+      {o.completionCode && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"><Banknote className="h-5 w-5" /></span>
+            <div className="text-sm">
+              <p className="font-semibold">Cash payment: your completion code</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Pay <span className="font-semibold text-foreground">{formatCurrency(o.total)}</span> in cash to the provider <span className="font-semibold text-foreground">after the work is done</span>, then tell them this code so they can close the job. Never share it before that — and never with anyone else.</p>
+            </div>
+          </div>
+          <p className="select-all text-center text-4xl font-extrabold tracking-[0.35em] tabular-nums text-emerald-700 dark:text-emerald-400" aria-label={`Completion code ${o.completionCode.split("").join(" ")}`}>{o.completionCode}</p>
+        </div>
+      )}
       {o.status === "CANCELLED" && (
         <div className="flex items-start gap-3 rounded-xl bg-rose-500/10 p-4 text-rose-700 dark:text-rose-400">
           <Ban className="mt-0.5 h-5 w-5 shrink-0" />
@@ -139,7 +151,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
               {o.tax > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Tax</dt><dd>{formatCurrency(o.tax)}</dd></div>}
               {o.travelFee > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Travel fee</dt><dd>{formatCurrency(o.travelFee)}</dd></div>}
               <div className="flex justify-between border-t border-border pt-2 font-bold"><dt>Total</dt><dd>{formatCurrency(o.total)}</dd></div>
-              {o.paymentMethod && <div className="flex justify-between text-xs"><dt className="text-muted-foreground">Preferred method</dt><dd>{PAYMENT_LABEL[o.paymentMethod]}</dd></div>}
+              {o.paymentMethod && <div className="flex justify-between text-xs"><dt className="text-muted-foreground">{o.paymentChannel || o.paymentStatus === "PAID" ? "Paid with" : "Preferred method"}</dt><dd>{o.paymentChannel || PAYMENT_LABEL[o.paymentMethod]}</dd></div>}
             </dl>
             {o.status !== "CANCELLED" && <p className="mt-3 text-[11px] text-muted-foreground">{USE_BACKEND_PAYMENTS ? (o.paymentStatus === "PAID" ? "Totals shown are what you paid." : "Totals are calculated by ServiceHub.") : "You pay after the provider confirms."}</p>}
           </section>

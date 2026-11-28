@@ -3,6 +3,8 @@ import { apiClient, apiClientEnvelope } from "@/lib/api-client";
 export interface Earnings {
   currency: string; timezone: string;
   balance: { available: number; pending: number; reserved: number; owed: number; ledger: number };
+  /** cash jobs: what the provider owes from them, and the amount at which new cash bookings pause (0 = no limit) */
+  cash?: { owed: number; limit: number; paused: boolean };
   lifetime: { earned: number; commission: number; gross: number; orders: number; paidOut: number };
   byService: { serviceId: string; title: string; orders: number; earned: number }[];
   monthly: { month: string; orders: number; earned: number }[];

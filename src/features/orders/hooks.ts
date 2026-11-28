@@ -27,7 +27,7 @@ export const useSlots = (serviceId: string, date: string) =>
 /** Payment methods the platform allows (an order can only use these). */
 export function usePaymentMethods() {
   const platform = usePlatform();
-  return { methods: allowedPaymentMethods(platform.data?.paymentMethods), isLoading: platform.isLoading, maintenance: platform.data?.maintenance };
+  return { methods: allowedPaymentMethods(platform.data?.paymentMethods), isLoading: platform.isLoading, maintenance: platform.data?.maintenance, requireProviderAccept: platform.data?.requireProviderAccept ?? true, gateway: platform.data?.paymentGateway, gateways: platform.data?.paymentGateways ?? (platform.data?.paymentGateway ? [platform.data.paymentGateway] : []) };
 }
 
 /** The customer's saved addresses + inline create. Independent of the account flag. */

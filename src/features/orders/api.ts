@@ -2,6 +2,8 @@ import { apiClient, apiClientEnvelope } from "@/lib/api-client";
 
 /** Error from the API carrying the HTTP status (set by `apiClient`). */
 export type ApiStatusError = Error & { status?: number };
+/** Machine-readable reason the API attaches to some errors (e.g. "DUPLICATE_BOOKING"). */
+export const codeOf = (e: unknown): string | undefined => (e as { code?: string } | undefined)?.code;
 export const statusOf = (e: unknown): number | undefined => (e as ApiStatusError | undefined)?.status;
 
 export type ApiOrderStatus = "PENDING" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
@@ -17,7 +19,7 @@ export interface ApiOrderEvent {
 }
 export interface ApiOrder {
   id: string; number: string; status: ApiOrderStatus;
-  paymentStatus: "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED"; paymentMethod: ApiPaymentMethod | null;
+  paymentStatus: "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED"; paymentMethod: ApiPaymentMethod | null; /** how the customer actually paid, as the gateway reports it (display only) */ paymentChannel?: string | null;
   scheduledAt: string | null; endsAt: string | null; date: string | null; slot: string | null; durationMinutes: number | null;
   service: { id: string; title: string; image: string | null; category: { id: string; name: string } | null };
   provider: { id: string; businessId: string; name: string; logoUrl: string | null; phone: string | null; city: string | null };
@@ -30,7 +32,7 @@ export interface ApiOrder {
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: ApiReschedule | null; createdAt: string; updatedAt: string;
 }
-export interface ApiOrderDetail extends ApiOrder { events: ApiOrderEvent[]; reschedules: ApiReschedule[] }
+export interface ApiOrderDetail extends ApiOrder { events: ApiOrderEvent[]; reschedules: ApiReschedule[]; /** cash job: read this out to the provider once the work is done and the cash is handed over (only the customer ever gets it) */ completionCode?: string | null }
 
 export type SlotReason = "min_notice" | "too_far" | "blocked" | "day_full" | "booked";
 export interface ApiSlot { start: string; end: string; label: string; available: boolean; reason?: SlotReason }
@@ -41,7 +43,7 @@ export interface OrderCounts { PENDING: number; CONFIRMED: number; IN_PROGRESS: 
 export interface OrderListMeta { page: number; limit: number; total: number; totalPages: number; counts: OrderCounts }
 export interface OrderPage { items: ApiOrder[]; meta: OrderListMeta }
 
-export interface CreateOrderInput { serviceId: string; scheduledAt: string; addressId: string; notes?: string; paymentMethod?: ApiPaymentMethod }
+export interface CreateOrderInput { serviceId: string; scheduledAt: string; addressId: string; notes?: string; paymentMethod?: ApiPaymentMethod; confirmDuplicate?: boolean }
 
 const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_API_URL || "http://localhost:5000/api/v1").replace(/\/+$/, "");
 const EMPTY_COUNTS: OrderCounts = { PENDING: 0, CONFIRMED: 0, IN_PROGRESS: 0, COMPLETED: 0, CANCELLED: 0, NO_SHOW: 0 };

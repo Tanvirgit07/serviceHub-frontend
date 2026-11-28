@@ -16,7 +16,8 @@ import { formatCurrency, formatDate } from "@/data/customerData";
 import { useCatalogDetail } from "@/features/catalog/hooks";
 import { useBookingAddresses, useCreateOrder, orderKeys } from "@/features/orders/hooks";
 import { PAYMENT_LABEL } from "@/features/orders/adapter";
-import { statusOf, type ApiPaymentMethod } from "@/features/orders/api";
+import { codeOf, statusOf, type ApiPaymentMethod } from "@/features/orders/api";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, MissingService, SummaryCard } from "../../../_components/shared";
 
 /** Booking step 2 against the real API. Money is shown as the service price only — the server computes fees/tax on POST /orders. */
@@ -32,6 +33,8 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
   const create = useCreateOrder();
   const [termsError, setTermsError] = useState(false);
   const locked = useRef(false); // hard guard against double submit
+  const [cashIssue, setCashIssue] = useState<string | null>(null); // "cash is not available for this booking" — pick another method
+  const [duplicate, setDuplicate] = useState<string | null>(null); // message of the "already booked on this day" warning
 
   const editHref = `/book/${serviceId}`;
   if (!hydrated || status === "loading" || detail.isLoading || (signedIn && addrQ.isLoading)) {
@@ -71,10 +74,16 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
 
   const confirm = () => {
     if (!draft.termsAccepted) { setTermsError(true); return; }
+    submit(false);
+  };
+
+  const submit = (confirmDuplicate: boolean) => {
     if (locked.current || create.isPending || !address) return;
     locked.current = true;
+    setDuplicate(null);
+    setCashIssue(null);
     create.mutate(
-      { serviceId, scheduledAt: draft.slotStart!, addressId: address.id, notes: draft.notes.trim() || undefined, paymentMethod: method },
+      { serviceId, scheduledAt: draft.slotStart!, addressId: address.id, notes: draft.notes.trim() || undefined, paymentMethod: method, ...(confirmDuplicate ? { confirmDuplicate: true } : {}) },
       {
         onSuccess: (order) => {
           qc.setQueryData(orderKeys.detail(order.id), order);
@@ -85,6 +94,8 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
         onError: (e) => {
           locked.current = false;
           const code = statusOf(e);
+          if (code === 409 && codeOf(e) === "DUPLICATE_BOOKING") { setDuplicate(e.message); return; } // ask first, nothing was created
+          if (code === 409 && codeOf(e) === "CASH_NOT_AVAILABLE") { setCashIssue(e.message); return; } // nothing was created; the customer picks another method
           if (code === 409) { toast.error(e.message || "That time was just taken. Please pick another slot."); backToSlots("That time is no longer available — please choose another slot."); }
           else if (code === 503) toast.error(e.message || "ServiceHub is under maintenance. Please try again shortly.");
           else if (code === 404) toast.error("This service is no longer available.");
@@ -182,6 +193,13 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
               <CheckCircle2 className="h-4 w-4" />{busy ? "Submitting…" : "Confirm booking request"}
             </Button>
           )}
+          {cashIssue && (
+            <div role="alert" className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+              <p className="flex items-start gap-2 font-semibold"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Cash isn&apos;t available for this booking</p>
+              <p>{cashIssue}</p>
+              <Link href={editHref} className="inline-block font-semibold underline">Choose another payment method</Link>
+            </div>
+          )}
           {create.isError && statusOf(create.error) === 503 && (
             <p className="flex items-start gap-2 rounded-lg bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />ServiceHub is under maintenance — bookings will work again shortly. Your details are saved.</p>
           )}
@@ -191,6 +209,20 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
           </ul>
         </SummaryCard>
       </div>
+
+      <Dialog open={duplicate !== null} onOpenChange={(o) => { if (!o) setDuplicate(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>You already have this service booked</DialogTitle>
+            <DialogDescription>{duplicate}</DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">Book it again only if you really need a second visit (for example another room or a follow-up). Otherwise go to your bookings.</p>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" asChild><Link href="/account/my-orders">View my bookings</Link></Button>
+            <Button onClick={() => submit(true)}>Book again anyway</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

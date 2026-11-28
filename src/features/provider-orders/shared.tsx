@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertCircle, Check, CheckCircle2, Loader2, Play, UserX, X } from "lucide-react";
+import { AlertCircle, Banknote, Check, CheckCircle2, Loader2, Play, UserX, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -102,6 +103,34 @@ export function ReasonDialog({ open, onOpenChange, title, description, confirmLa
   );
 }
 
+/** Cash job: the customer reads out the 4-digit code on their order page once the work is done and the cash is handed over. */
+function CashCodeDialog({ open, onOpenChange, busy, order, error, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; busy: boolean; order: ApiOrder; error?: string; onConfirm: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  const valid = /^\d{4}$/.test(code);
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) setCode(""); } }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Banknote className="h-5 w-5 text-emerald-600" />Complete cash job {orderNo(order.number)}</DialogTitle>
+          <DialogDescription>Collect <span className="font-semibold text-foreground">{money(order.total)}</span> in cash from the customer, then ask for the 4-digit code shown on their order page. This proves the job is done and paid.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-2">
+          <Input inputMode="numeric" autoComplete="one-time-code" maxLength={4} placeholder="••••" value={code} autoFocus
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            onKeyDown={(e) => { if (e.key === "Enter" && valid && !busy) onConfirm(code); }}
+            className="h-14 text-center text-3xl font-bold tracking-[0.6em]" aria-label="Customer completion code" />
+          {error && <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-rose-600"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{error}</p>}
+          <p className="text-xs text-muted-foreground">Customer not available or no code? Do not complete the job — contact support.</p>
+        </div>
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-10 rounded-xl">Back</Button>
+          <Button disabled={busy || !valid} onClick={() => onConfirm(code)} className="h-10 gap-1.5 rounded-xl">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm &amp; complete</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /* ------------------------- status action buttons ------------------------- */
 const REJECT_BTN = "gap-1.5 rounded-xl border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30";
 
@@ -111,10 +140,12 @@ const REJECT_BTN = "gap-1.5 rounded-xl border-rose-200 text-rose-600 hover:bg-ro
  */
 export function OrderActions({ order, size = "sm", onDone, className }: { order: ApiOrder; size?: "sm" | "lg"; onDone?: () => void; className?: string }) {
   const act = useOrderAction();
-  const [dialog, setDialog] = useState<"decline" | "cancel" | null>(null);
+  const [dialog, setDialog] = useState<"decline" | "cancel" | "code" | null>(null);
   const busy = act.isPending;
   const h = size === "lg" ? "h-11 px-5" : "h-10 px-3.5";
   const run = (a: Parameters<typeof act.mutate>[0]) => act.mutate(a, { onSuccess: () => { setDialog(null); onDone?.(); } });
+  // A cash job asks for the customer's code first; everything else completes straight away.
+  const complete = () => { if (order.completionCodeRequired) { act.reset(); setDialog("code"); } else run({ id: order.id, kind: "complete" }); };
   const started = hasStarted(order);
   const noShowWhy = !started ? "You can mark a no-show only after the booked time has passed." : undefined;
   const num = orderNo(order.number);
@@ -133,7 +164,7 @@ export function OrderActions({ order, size = "sm", onDone, className }: { order:
         {order.status === "CONFIRMED" && (
           <>
             <Button disabled={busy} onClick={() => run({ id: order.id, kind: "start" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><Play className="h-4 w-4" />Start job</Button>
-            <Button disabled={busy} onClick={() => run({ id: order.id, kind: "complete" })} variant="outline" className={cn(h, "gap-1.5 rounded-xl text-sm")}><CheckCircle2 className="h-4 w-4" />Complete</Button>
+            <Button disabled={busy} onClick={complete} variant="outline" className={cn(h, "gap-1.5 rounded-xl text-sm")}><CheckCircle2 className="h-4 w-4" />Complete</Button>
             <span title={noShowWhy}>
               <Button variant="outline" disabled={busy || !started} onClick={() => run({ id: order.id, kind: "noShow" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><UserX className="h-4 w-4" />No-show</Button>
             </span>
@@ -141,12 +172,14 @@ export function OrderActions({ order, size = "sm", onDone, className }: { order:
           </>
         )}
         {order.status === "IN_PROGRESS" && (
-          <Button disabled={busy} onClick={() => run({ id: order.id, kind: "complete" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}>
+          <Button disabled={busy} onClick={complete} className={cn(h, "gap-1.5 rounded-xl text-sm")}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Complete
           </Button>
         )}
       </div>
       {order.status === "CONFIRMED" && !started && <p className="mt-2 text-xs text-muted-foreground">No-show unlocks after the booked time ({order.slot ?? "scheduled time"}).</p>}
+      <CashCodeDialog open={dialog === "code"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} order={order} error={act.error?.message}
+        onConfirm={(code) => run({ id: order.id, kind: "complete", code })} />
       <ReasonDialog open={dialog === "decline"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} title="Decline this booking"
         description={`Booking ${num} will be cancelled and the customer will be told why.`} confirmLabel="Decline booking" onConfirm={(reason) => run({ id: order.id, kind: "decline", reason })} />
       <ReasonDialog open={dialog === "cancel"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} title="Cancel this booking"
