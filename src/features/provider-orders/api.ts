@@ -12,11 +12,11 @@ export interface ApiOrder {
   id: string; number: string; status: ApiOrderStatus; paymentStatus: ApiPaymentStatus; paymentMethod: "CARD" | "BKASH" | "NAGAD" | "CASH" | null;
   scheduledAt: string | null; endsAt: string | null; date: string | null; slot: string | null; durationMinutes: number | null;
   service: { id: string; title: string; image: string | null; category: { id: string; name: string } | null };
-  provider: { id: string; businessId: string; name: string; logoUrl: string | null; phone: string | null; city: string | null };
+  provider: { id: string; businessId: string; businessType?: "INDIVIDUAL" | "COMPANY"; name: string; logoUrl: string | null; phone: string | null; city: string | null };
   customer: { id: string; name: string; email: string | null; phone: string | null };
   address: { label: string | null; line1: string; area: string | null; city: string | null } | null;
   notes: string | null; amount: number; platformFee: number; tax: number; travelFee: number; total: number;
-  assignedStaff: { id: string; name: string; role: string } | null;
+  assignedStaff: { id: string; name: string; role: string; phone?: string | null; avatarUrl?: string | null } | null;
   startedAt: string | null; completedAt: string | null; cancelledAt: string | null;
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: Reschedule | null; createdAt: string; updatedAt: string;
@@ -62,7 +62,7 @@ export const providerOrdersApi = {
     return { items, meta: { page: 1, limit: items.length, total: items.length, totalPages: 1, ...m, counts: { ...ZERO, ...(m?.counts ?? {}) } } };
   },
   get: (id: string) => apiClient<ApiOrderDetail>(`/provider/orders/${id}`),
-  accept: (id: string) => post<ApiOrderDetail>(`/orders/${id}/accept`),
+  accept: (id: string, staffId?: string | null) => post<ApiOrderDetail>(`/orders/${id}/accept`, staffId ? { staffId } : undefined),
   start: (id: string) => post<ApiOrderDetail>(`/orders/${id}/start`),
   complete: (id: string, code?: string) => post<ApiOrderDetail>(`/orders/${id}/complete`, code ? { code } : undefined),
   noShow: (id: string) => post<ApiOrderDetail>(`/orders/${id}/no-show`),

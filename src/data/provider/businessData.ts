@@ -33,13 +33,29 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
 export const SETTINGS_KEY = "servicehub_provider_settings_v1";
 
 /* -------------------------------- staff ---------------------------------- */
-export type StaffRole = "Manager" | "Technician" | "Cleaner" | "Support";
+export type StaffRole =
+  | "Manager"
+  | "Technician"
+  | "Cleaner"
+  | "Support"
+  | "Plumber"
+  | "Electrician"
+  | "Painter"
+  | "Carpenter"
+  | "Appliance Tech"
+  | "Helper"
+  | "Specialist";
 export type StaffStatus = "Active" | "On leave" | "Inactive";
 export interface StaffMember {
   id: string; name: string; role: StaffRole; phone: string; email: string; status: StaffStatus;
   avatar: string; services: number; rating: number; jobs: number; joined: string;
+  skills?: string[]; payType?: "FIXED_MONTHLY" | "FIXED_DAILY" | "PERCENTAGE" | "PER_JOB"; payAmount?: number;
+  accountLinked?: boolean; invitePending?: boolean; inviteUrl?: string | null;
 }
-export const STAFF_ROLES: StaffRole[] = ["Manager", "Technician", "Cleaner", "Support"];
+export const STAFF_ROLES: StaffRole[] = [
+  "Manager", "Technician", "Plumber", "Electrician", "Appliance Tech",
+  "Painter", "Carpenter", "Cleaner", "Helper", "Support", "Specialist",
+];
 export const STAFF_STATUSES: StaffStatus[] = ["Active", "On leave", "Inactive"];
 
 export const INITIAL_STAFF: StaffMember[] = [

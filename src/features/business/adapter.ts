@@ -2,19 +2,32 @@ import type { BusinessSettings, StaffMember, StaffRole, StaffStatus } from "@/da
 import type { ApiBusinessSettings, ApiStaff, BusinessDocument, DocumentType, StaffInput, StaffRoleApi, StaffStatusApi } from "./api";
 
 /* ------------------------------- staff ---------------------------------- */
-const ROLE_TO_UI: Record<StaffRoleApi, StaffRole> = { MANAGER: "Manager", TECHNICIAN: "Technician", CLEANER: "Cleaner", SUPPORT: "Support" };
-const ROLE_TO_API: Record<StaffRole, StaffRoleApi> = { Manager: "MANAGER", Technician: "TECHNICIAN", Cleaner: "CLEANER", Support: "SUPPORT" };
+const ROLE_TO_UI: Record<StaffRoleApi, StaffRole> = {
+  MANAGER: "Manager", TECHNICIAN: "Technician", CLEANER: "Cleaner", SUPPORT: "Support",
+  PLUMBER: "Plumber", ELECTRICIAN: "Electrician", PAINTER: "Painter", CARPENTER: "Carpenter",
+  APPLIANCE_TECH: "Appliance Tech", HELPER: "Helper", SPECIALIST: "Specialist",
+};
+const ROLE_TO_API: Record<StaffRole, StaffRoleApi> = {
+  Manager: "MANAGER", Technician: "TECHNICIAN", Cleaner: "CLEANER", Support: "SUPPORT",
+  Plumber: "PLUMBER", Electrician: "ELECTRICIAN", Painter: "PAINTER", Carpenter: "CARPENTER",
+  "Appliance Tech": "APPLIANCE_TECH", Helper: "HELPER", Specialist: "SPECIALIST",
+};
 const STATUS_TO_UI: Record<StaffStatusApi, StaffStatus> = { ACTIVE: "Active", ON_LEAVE: "On leave", INACTIVE: "Inactive" };
 const STATUS_TO_API: Record<StaffStatus, StaffStatusApi> = { Active: "ACTIVE", "On leave": "ON_LEAVE", Inactive: "INACTIVE" };
 
-/** API staff → the dummy `StaffMember` shape. services / rating / jobs do not exist in the API yet, so they are 0 and the live UI hides them. */
+/** API staff → the `StaffMember` shape. */
 export const toStaffMember = (s: ApiStaff): StaffMember => ({
-  id: s.id, name: s.name, role: ROLE_TO_UI[s.role], phone: s.phone ?? "", email: s.email ?? "", status: STATUS_TO_UI[s.status],
+  id: s.id, name: s.name, role: ROLE_TO_UI[s.role] ?? "Technician", phone: s.phone ?? "", email: s.email ?? "", status: STATUS_TO_UI[s.status],
   avatar: s.avatarUrl ?? "", services: 0, rating: 0, jobs: 0, joined: s.joinedAt,
+  skills: s.skills ?? [], payType: s.payType, payAmount: s.payAmount,
+  accountLinked: s.accountLinked, invitePending: s.invitePending, inviteUrl: s.inviteUrl,
 });
 
-export const toStaffInput = (f: Pick<StaffMember, "name" | "role" | "phone" | "email" | "status" | "avatar">): StaffInput => ({
+export const toStaffInput = (f: Pick<StaffMember, "name" | "role" | "phone" | "email" | "status" | "avatar" | "skills" | "payType" | "payAmount">): StaffInput => ({
   name: f.name.trim(), role: ROLE_TO_API[f.role], status: STATUS_TO_API[f.status],
+  ...(f.skills ? { skills: f.skills } : {}),
+  ...(f.payType ? { payType: f.payType } : {}),
+  ...(f.payAmount !== undefined ? { payAmount: Number(f.payAmount) || 0 } : {}),
   ...(f.phone.trim() ? { phone: f.phone.trim() } : {}), ...(f.email.trim() ? { email: f.email.trim() } : {}),
   ...(/^https:\/\//i.test(f.avatar) ? { avatarUrl: f.avatar } : {}),
 });

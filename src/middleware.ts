@@ -29,8 +29,15 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/provider") && role !== "PROVIDER") {
     const url = req.nextUrl.clone();
-    url.pathname = "/account";
+    url.pathname = role === "STAFF" ? "/staff" : "/account";
     url.search = "?notice=provider-only";
+    return NextResponse.redirect(url);
+  }
+
+  if (pathname.startsWith("/staff") && role !== "STAFF") {
+    const url = req.nextUrl.clone();
+    url.pathname = role === "PROVIDER" ? "/provider/dashboard" : "/account";
+    url.search = "?notice=staff-only";
     return NextResponse.redirect(url);
   }
 
@@ -38,5 +45,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/provider/:path*", "/account/:path*", "/checkout/:path*"],
+  matcher: ["/provider/:path*", "/staff/:path*", "/account/:path*", "/checkout/:path*"],
 };

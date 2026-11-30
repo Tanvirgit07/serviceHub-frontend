@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import { USE_BACKEND_BUSINESS } from "@/lib/flags";
 import { businessApi, type ApiBusinessSettings, type Business, type StaffInput } from "./api";
 
-export const businessKeys = { business: ["business", "profile"] as const, settings: ["business", "settings"] as const, staff: ["business", "staff"] as const };
+export const businessKeys = {
+  business: ["business", "profile"] as const,
+  settings: ["business", "settings"] as const,
+  staff: ["business", "staff"] as const,
+  payroll: ["business", "payroll"] as const,
+};
 const onError = (e: Error) => toast.error(e.message || "Something went wrong");
 
 /** `data` is `null` when the provider has not registered a business yet. */
@@ -70,10 +75,20 @@ export const useStaff = (hasBusiness: boolean) =>
 
 export function useStaffMutations() {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: [...businessKeys.staff] }).then(() => qc.invalidateQueries({ queryKey: businessKeys.business }));
+  const refresh = () =>
+    qc.invalidateQueries({ queryKey: [...businessKeys.staff] })
+      .then(() => qc.invalidateQueries({ queryKey: [...businessKeys.payroll] }))
+      .then(() => qc.invalidateQueries({ queryKey: businessKeys.business }));
   return {
     create: useMutation({ mutationFn: (d: StaffInput) => businessApi.createStaff(d), onSuccess: () => { refresh(); toast.success("Staff member added"); }, onError }),
     update: useMutation({ mutationFn: ({ id, data }: { id: string; data: Partial<StaffInput>; message?: string }) => businessApi.updateStaff(id, data), onSuccess: (_r, v) => { refresh(); toast.success(v.message ?? "Staff member updated"); }, onError }),
     remove: useMutation({ mutationFn: (id: string) => businessApi.deleteStaff(id), onSuccess: () => { refresh(); toast.success("Staff member removed"); }, onError }),
+    sendInvite: useMutation({ mutationFn: (id: string) => businessApi.sendStaffInvite(id), onSuccess: () => { refresh(); }, onError }),
+    recordPayout: useMutation({
+      mutationFn: ({ id, data }: { id: string; data: { mode: "SETTLE_EARNINGS" | "SALARY" | "BONUS"; amount?: number; note?: string } }) =>
+        businessApi.recordStaffPayout(id, data),
+      onSuccess: () => { refresh(); toast.success("Payout recorded"); },
+      onError,
+    }),
   };
 }

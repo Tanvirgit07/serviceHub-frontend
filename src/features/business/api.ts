@@ -36,13 +36,24 @@ export interface ApiBusinessSettings {
   notifications: { newOrder: boolean; orderUpdates: boolean; payouts: boolean; reviews: boolean; marketing: boolean; email: boolean; sms: boolean };
 }
 
-export type StaffRoleApi = "MANAGER" | "TECHNICIAN" | "CLEANER" | "SUPPORT";
+import type { StaffLedgerEntry, StaffPayType, StaffRoleCode } from "@/features/staff/api";
+
+export type StaffRoleApi = StaffRoleCode;
 export type StaffStatusApi = "ACTIVE" | "ON_LEAVE" | "INACTIVE";
 export interface ApiStaff {
-  id: string; name: string; role: StaffRoleApi; phone: string | null; email: string | null; status: StaffStatusApi;
+  id: string; name: string; role: StaffRoleApi; skills: string[]; phone: string | null; email: string | null; status: StaffStatusApi;
+  payType: StaffPayType; payAmount: number; accountLinked?: boolean; invitePending?: boolean; inviteUrl?: string | null;
   avatarUrl: string | null; joinedAt: string; createdAt: string; updatedAt: string;
 }
-export interface StaffInput { name: string; role: StaffRoleApi; phone?: string; email?: string; status?: StaffStatusApi; avatarUrl?: string }
+export interface ApiStaffPayroll extends ApiStaff {
+  unpaidAmount: number;
+  paidAmount: number;
+  completedJobs: number;
+}
+export interface StaffInput {
+  name: string; role: StaffRoleApi; skills?: string[]; phone?: string; email?: string;
+  status?: StaffStatusApi; payType?: StaffPayType; payAmount?: number; avatarUrl?: string;
+}
 
 /** Multipart upload — `apiClient` only sends JSON, so uploads use fetch with the session token (same as accountApi.uploadAvatar). */
 async function upload<T>(path: string, form: FormData, fallback: string): Promise<{ data: T; message: string }> {
@@ -78,4 +89,9 @@ export const businessApi = {
   createStaff: (data: StaffInput) => apiClient<ApiStaff>("/provider/staff", { method: "POST", data }),
   updateStaff: (id: string, data: Partial<StaffInput>) => apiClient<ApiStaff>(`/provider/staff/${id}`, { method: "PATCH", data }),
   deleteStaff: (id: string) => apiClient<null>(`/provider/staff/${id}`, { method: "DELETE" }),
+  sendStaffInvite: (id: string) => apiClient<{ inviteToken: string; inviteUrl: string; expiresAt: string }>(`/provider/staff/${id}/invite`, { method: "POST" }),
+  payrollSummary: () => apiClient<ApiStaffPayroll[]>("/provider/staff/payroll/summary"),
+  staffLedger: (id: string) => apiClient<StaffLedgerEntry[]>(`/provider/staff/${id}/ledger`),
+  recordStaffPayout: (id: string, data: { mode: "SETTLE_EARNINGS" | "SALARY" | "BONUS"; amount?: number; note?: string }) =>
+    apiClient<unknown>(`/provider/staff/${id}/payout`, { method: "POST", data }),
 };

@@ -137,9 +137,32 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
               <div className="min-w-0"><Link href={`/providers/${o.provider.id}`} className="block truncate text-sm font-semibold hover:underline">{o.provider.name}</Link>{o.provider.city && <p className="text-xs text-muted-foreground">{o.provider.city}</p>}</div>
             </div>
             {o.provider.phone && <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><Phone className="h-3.5 w-3.5" /><a href={`tel:${o.provider.phone}`} className="hover:underline">{o.provider.phone}</a></p>}
-            {o.assignedStaff && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/60 p-2.5 text-xs"><UserRound className="h-4 w-4 text-primary" /><span><span className="font-semibold">{o.assignedStaff.name}</span>{o.assignedStaff.role ? ` · ${o.assignedStaff.role}` : ""} will do the job</span></div>
-            )}
+            {o.assignedStaff ? (
+              <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Who&apos;s coming</p>
+                <div className="mt-1.5 flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+                    <UserRound className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold text-foreground">{o.assignedStaff.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{o.assignedStaff.role || "Assigned specialist"}</p>
+                  </div>
+                </div>
+                {o.assignedStaff.phone && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-foreground">
+                    <Phone className="h-3.5 w-3.5 text-primary" />
+                    <a href={`tel:${o.assignedStaff.phone}`} className="hover:underline">{o.assignedStaff.phone}</a>
+                  </p>
+                )}
+              </div>
+            ) : o.status === "CONFIRMED" || o.status === "IN_PROGRESS" ? (
+              <p className="mt-3 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground">
+                {o.provider.businessType === "COMPANY"
+                  ? "A technician will be assigned by the provider before the job starts."
+                  : "Service will be handled directly by the provider."}
+              </p>
+            ) : null}
             <Button asChild variant="outline" className="mt-4 w-full"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message provider</Link></Button>
           </section>
 

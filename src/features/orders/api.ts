@@ -22,12 +22,12 @@ export interface ApiOrder {
   paymentStatus: "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED"; paymentMethod: ApiPaymentMethod | null; /** how the customer actually paid, as the gateway reports it (display only) */ paymentChannel?: string | null;
   scheduledAt: string | null; endsAt: string | null; date: string | null; slot: string | null; durationMinutes: number | null;
   service: { id: string; title: string; image: string | null; category: { id: string; name: string } | null };
-  provider: { id: string; businessId: string; name: string; logoUrl: string | null; phone: string | null; city: string | null };
+  provider: { id: string; businessId: string; businessType?: "INDIVIDUAL" | "COMPANY"; name: string; logoUrl: string | null; phone: string | null; city: string | null };
   customer: { id: string; name: string; email: string; phone: string | null };
   address: { label: string; line1: string; area: string | null; city: string } | null;
   notes: string | null;
   amount: number; platformFee: number; tax: number; travelFee: number; total: number;
-  assignedStaff: { id: string; name: string; role: string | null } | null;
+  assignedStaff: { id: string; name: string; role: string | null; phone?: string | null; avatarUrl?: string | null } | null;
   startedAt: string | null; completedAt: string | null; cancelledAt: string | null;
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: ApiReschedule | null; createdAt: string; updatedAt: string;

@@ -30,7 +30,8 @@ export const useAvailability = () =>
   useQuery({ queryKey: providerOrderKeys.availability, queryFn: providerOrdersApi.availability, enabled: USE_BACKEND_ORDERS, retry: 1 });
 
 export type OrderAction =
-  | { id: string; kind: "accept" | "start" | "noShow" }
+  | { id: string; kind: "accept"; staffId?: string | null }
+  | { id: string; kind: "start" | "noShow" }
   | { id: string; kind: "complete"; code?: string }
   | { id: string; kind: "decline" | "cancel"; reason: string };
 
@@ -40,6 +41,7 @@ export function useOrderAction() {
   return useMutation({
     mutationFn: (a: OrderAction) => {
       switch (a.kind) {
+        case "accept": return providerOrdersApi.accept(a.id, a.staffId);
         case "decline": return providerOrdersApi.decline(a.id, a.reason);
         case "cancel": return providerOrdersApi.cancel(a.id, a.reason);
         case "complete": return providerOrdersApi.complete(a.id, a.code);

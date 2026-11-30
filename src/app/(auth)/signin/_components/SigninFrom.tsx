@@ -42,9 +42,11 @@ export default function SigninFrom() {
         const role = String(session?.user?.role || "").toUpperCase();
         const cb = new URLSearchParams(window.location.search).get("callbackUrl");
         const safeCb = cb && cb.startsWith("/") && !cb.startsWith("//") ? cb : null;
-        const dashboard = role === "PROVIDER" ? "/provider/dashboard" : "/account";
-        // A customer must not be sent into the provider area
-        const target = safeCb && !(safeCb.startsWith("/provider") && role !== "PROVIDER") ? safeCb : dashboard;
+        const dashboard = role === "PROVIDER" ? "/provider/dashboard" : role === "STAFF" ? "/staff" : "/account";
+        // A non-provider must not be sent into /provider; a non-staff must not be sent into /staff
+        const blockedProvider = safeCb?.startsWith("/provider") && role !== "PROVIDER";
+        const blockedStaff = safeCb?.startsWith("/staff") && role !== "STAFF";
+        const target = safeCb && !blockedProvider && !blockedStaff ? safeCb : dashboard;
 
         router.replace(target);
         router.refresh();

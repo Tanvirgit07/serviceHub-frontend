@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Briefcase, Loader2, Mail, Pencil, Phone, Plus, RefreshCw, Search, Send, Star, Trash2, UserCheck, UserMinus, Users } from "lucide-react";
+import { Briefcase, CheckCircle2, Copy, Link2, Loader2, Mail, Pencil, Phone, Plus, RefreshCw, Search, Send, Star, Trash2, UserCheck, UserMinus, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,9 +22,15 @@ import { formatDate, getInitials } from "@/data/customerData";
 import { USE_BACKEND_BUSINESS } from "@/lib/flags";
 import { statusToApi, toStaffInput, toStaffMember } from "@/features/business/adapter";
 import { useBusiness, useStaff, useStaffMutations } from "@/features/business/hooks";
+import { formatPayTerms, PAY_TYPE_OPTIONS, type StaffPayType } from "@/features/staff/api";
+import PayrollTab from "./PayrollTab";
+import JobsHiringTab from "./JobsHiringTab";
 
 const STATUS_VARIANT: Record<StaffStatus, "success" | "warning" | "muted"> = { Active: "success", "On leave": "warning", Inactive: "muted" };
-const EMPTY: Omit<StaffMember, "id"> = { name: "", role: "Technician", phone: "", email: "", status: "Active", avatar: "", services: 0, rating: 5, jobs: 0, joined: "2026-11-26" };
+const EMPTY: Omit<StaffMember, "id"> = {
+  name: "", role: "Technician", phone: "", email: "", status: "Active", avatar: "",
+  services: 0, rating: 5, jobs: 0, joined: "2026-11-26", skills: [], payType: "FIXED_MONTHLY", payAmount: 0,
+};
 
 export default function StaffManagement() {
   const [dummyStaff, setStaff, dummyHydrated] = useStored<StaffMember[]>(STAFF_KEY, INITIAL_STAFF);
@@ -39,7 +45,8 @@ export default function StaffManagement() {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [q, setQ] = useState("");
   const [role, setRole] = useState<"ALL" | StaffRole>("ALL");
-  const [form, setForm] = useState<(Omit<StaffMember, "id"> & { id?: string }) | null>(null);
+  const [tab, setTab] = useState<"team" | "payroll" | "jobs">("team");
+  const [form, setForm] = useState<(Omit<StaffMember, "id"> & { id?: string; skillsText?: string }) | null>(null);
   const [removing, setRemoving] = useState<StaffMember | null>(null);
   const [detail, setDetail] = useState<StaffMember | null>(null);
 
@@ -56,8 +63,12 @@ export default function StaffManagement() {
       if (form.name.trim().length < 2) return toast.error("Please enter the person's full name (at least 2 letters).");
       if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) return toast.error("That email address does not look right.");
       const done = { onSuccess: () => setForm(null) };
-      if (form.id) mut.update.mutate({ id: form.id, data: toStaffInput(form) }, done);
-      else mut.create.mutate(toStaffInput(form), done);
+      const parsedSkills = form.skillsText !== undefined
+        ? form.skillsText.split(",").map((s) => s.trim()).filter(Boolean)
+        : form.skills ?? [];
+      const payload = toStaffInput({ ...form, skills: parsedSkills });
+      if (form.id) mut.update.mutate({ id: form.id, data: payload }, done);
+      else mut.create.mutate(payload, done);
       return;
     }
     if (!form.name.trim() || !/^\S+@\S+\.\S+$/.test(form.email)) return toast.error("Enter a name and a valid email");
@@ -83,8 +94,32 @@ export default function StaffManagement() {
 
   return (
     <DashboardPage>
-      <PageHeader title="Staff Management" description="Your team, roles and who is working on what."
-        actions={<Button className="gap-1.5 rounded-xl" onClick={() => setForm({ ...EMPTY })}><Plus className="h-4 w-4" />Add staff</Button>} />
+      <PageHeader title="Staff Management" description="Manage your team, pay terms, Staff Portal invites, and public job circulars."
+        actions={<Button className="gap-1.5 rounded-xl" onClick={() => setForm({ ...EMPTY, skillsText: "" })}><Plus className="h-4 w-4" />Add staff</Button>} />
+
+      {live && (
+        <div className="flex flex-wrap gap-2 border-b pb-3">
+          <Button variant={tab === "team" ? "default" : "outline"} size="sm" onClick={() => setTab("team")} className="gap-1.5 rounded-xl">
+            <Users className="h-4 w-4" />
+            Team ({staff.length})
+          </Button>
+          <Button variant={tab === "payroll" ? "default" : "outline"} size="sm" onClick={() => setTab("payroll")} className="gap-1.5 rounded-xl">
+            <Wallet className="h-4 w-4" />
+            Payroll & Payouts
+          </Button>
+          <Button variant={tab === "jobs" ? "default" : "outline"} size="sm" onClick={() => setTab("jobs")} className="gap-1.5 rounded-xl">
+            <Briefcase className="h-4 w-4" />
+            Job Circulars & Hiring
+          </Button>
+        </div>
+      )}
+
+      {live && tab === "payroll" ? (
+        <PayrollTab />
+      ) : live && tab === "jobs" ? (
+        <JobsHiringTab businessType={biz.data?.businessType} businessStatus={biz.data?.status} />
+      ) : (
+      <>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Team members" value={staff.length} icon={Users} />
@@ -126,10 +161,29 @@ export default function StaffManagement() {
                 <Avatar className="h-12 w-12 border border-border"><AvatarImage src={s.avatar || undefined} alt={s.name} /><AvatarFallback className="bg-primary/10 font-bold text-primary">{getInitials(s.name)}</AvatarFallback></Avatar>
                 <div className="min-w-0 flex-1">
                   <button onClick={() => setDetail(s)} className="truncate text-left text-sm font-semibold hover:text-primary hover:underline">{s.name}</button>
-                  <p className="text-xs text-muted-foreground">{s.role}</p>
-                  <Badge variant={STATUS_VARIANT[s.status]} className="mt-1.5">{s.status}</Badge>
+                  <p className="text-xs text-muted-foreground">{s.role}{live && s.payType ? ` · ${formatPayTerms(s.payType, s.payAmount ?? 0)}` : ""}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <Badge variant={STATUS_VARIANT[s.status]}>{s.status}</Badge>
+                    {live && s.accountLinked && (
+                      <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-700 text-[10px]">
+                        <CheckCircle2 className="h-3 w-3" />Portal Linked
+                      </Badge>
+                    )}
+                    {live && !s.accountLinked && s.invitePending && (
+                      <Badge variant="outline" className="gap-1 border-amber-500/40 text-amber-700 text-[10px]">
+                        <Link2 className="h-3 w-3" />Invite Pending
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
+              {live && s.skills && s.skills.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {s.skills.slice(0, 4).map((sk) => (
+                    <Badge key={sk} variant="secondary" className="text-[10px]">{sk}</Badge>
+                  ))}
+                </div>
+              )}
               <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
                 <p className="flex items-center gap-2 truncate"><Mail className="h-3.5 w-3.5" />{s.email || "No email added"}</p>
                 <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" />{s.phone || "No phone added"}</p>
@@ -139,8 +193,32 @@ export default function StaffManagement() {
                 <div><p className="flex items-center justify-center gap-0.5 text-sm font-bold"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{s.rating.toFixed(1)}</p><p className="text-[10px] text-muted-foreground">Rating</p></div>
                 <div><p className="text-sm font-bold">{s.jobs}</p><p className="text-[10px] text-muted-foreground">Jobs</p></div>
               </div>}
-              <div className="mt-4 flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1 gap-1.5 rounded-lg" onClick={() => setForm({ ...s })}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" className="flex-1 gap-1.5 rounded-lg" onClick={() => setForm({ ...s, skillsText: (s.skills ?? []).join(", ") })}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+                {live && !s.accountLinked && s.email && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 rounded-lg"
+                    disabled={mut.sendInvite.isPending}
+                    onClick={() => {
+                      if (s.inviteUrl) {
+                        navigator.clipboard.writeText(s.inviteUrl);
+                        toast.success("Staff Portal invite link copied!");
+                      } else {
+                        mut.sendInvite.mutate(s.id, {
+                          onSuccess: (r) => {
+                            navigator.clipboard.writeText(r.inviteUrl);
+                            toast.success("Invite link generated & copied!");
+                          },
+                        });
+                      }
+                    }}
+                  >
+                    {s.inviteUrl ? <Copy className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
+                    {s.inviteUrl ? "Copy Invite" : "Invite"}
+                  </Button>
+                )}
                 <Button variant="outline" size="sm" className="rounded-lg text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemoving(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></Button>
               </div>
             </div>
@@ -150,12 +228,12 @@ export default function StaffManagement() {
 
       {/* Add / edit */}
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{form?.id ? "Edit team member" : "Add team member"}</DialogTitle><DialogDescription>Staff do not need their own account; you assign jobs to them.</DialogDescription></DialogHeader>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader><DialogTitle>{form?.id ? "Edit team member" : "Add team member"}</DialogTitle><DialogDescription>Add an email to generate a Staff Portal invite link so they can view & complete their assigned jobs.</DialogDescription></DialogHeader>
           {form && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" className="sm:col-span-2"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sajid Hasan" /></Field>
-              <Field label={live ? "Email (optional)" : "Email"}><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+              <Field label={live ? "Email (for Staff Portal login)" : "Email"}><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
               <Field label={live ? "Phone (optional)" : "Phone"}><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+880 1XXX-XXXXXX" /></Field>
               <Field label="Role">
                 <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v as StaffRole })}>
@@ -169,6 +247,24 @@ export default function StaffManagement() {
                   <SelectContent>{STAFF_STATUSES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                 </Select>
               </Field>
+              {live && (
+                <>
+                  <Field label="Pay Model">
+                    <Select value={form.payType ?? "FIXED_MONTHLY"} onValueChange={(v) => setForm({ ...form, payType: v as StaffPayType })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {PAY_TYPE_OPTIONS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field label={form.payType === "PERCENTAGE" ? "Commission (%)" : "Pay Amount ($)"}>
+                    <Input type="number" min={0} value={form.payAmount ?? 0} onChange={(e) => setForm({ ...form, payAmount: Number(e.target.value) })} />
+                  </Field>
+                  <Field label="Skills / Categories (comma separated)" className="sm:col-span-2">
+                    <Input value={form.skillsText ?? (form.skills ?? []).join(", ")} onChange={(e) => setForm({ ...form, skillsText: e.target.value })} placeholder="e.g. AC Repair, Plumbing, Deep Cleaning" />
+                  </Field>
+                </>
+              )}
               {!live && <Field label="Services assigned" className="sm:col-span-2"><Input type="number" min={0} value={form.services} onChange={(e) => setForm({ ...form, services: Number(e.target.value) })} /></Field>}
             </div>
           )}
@@ -224,6 +320,8 @@ export default function StaffManagement() {
           )}
         </SheetContent>
       </Sheet>
+      </>
+      )}
     </DashboardPage>
   );
 }
