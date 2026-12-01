@@ -70,6 +70,7 @@ export default function Navbar() {
   const isAuthenticated = status === "authenticated";
   const user = session?.user;
   const isProvider = user?.role?.toUpperCase() === "PROVIDER";
+  const isStaff = user?.role?.toUpperCase() === "STAFF";
 
   // Close popover when clicking outside
   useEffect(() => {
@@ -167,6 +168,13 @@ export default function Navbar() {
                   <Link href="/provider/dashboard">
                     <LayoutDashboard className="h-4 w-4" />
                     Dashboard
+                  </Link>
+                </Button>
+              ) : isStaff ? (
+                <Button asChild variant="outline" size="sm" className="gap-1.5">
+                  <Link href="/staff">
+                    <LayoutDashboard className="h-4 w-4" />
+                    Staff Portal
                   </Link>
                 </Button>
               ) : (
@@ -362,6 +370,16 @@ export default function Navbar() {
                           <Link href="/provider/dashboard">
                             <LayoutDashboard className="h-4 w-4" />
                             Provider Dashboard
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
+                    {isStaff && (
+                      <SheetClose asChild>
+                        <Button asChild variant="outline" className="w-full justify-start gap-2">
+                          <Link href="/staff">
+                            <LayoutDashboard className="h-4 w-4" />
+                            Staff Portal
                           </Link>
                         </Button>
                       </SheetClose>

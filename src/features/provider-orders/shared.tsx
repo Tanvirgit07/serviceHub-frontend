@@ -137,9 +137,10 @@ function CashCodeDialog({ open, onOpenChange, busy, order, error, onConfirm }: {
 }
 
 function AcceptAssignDialog({ open, onOpenChange, busy, order, onConfirm }: {
-  open: boolean; onOpenChange: (o: boolean) => void; busy: boolean; order: ApiOrder; onConfirm: (staffId: string) => void;
+  open: boolean; onOpenChange: (o: boolean) => void; busy: boolean; order: ApiOrder; onConfirm: (staffId: string, staffIds: string[]) => void;
 }) {
   const [staffId, setStaffId] = useState<string>("");
+  const [helperIds, setHelperIds] = useState<string[]>([]);
   const staff = useQuery({ queryKey: businessKeys.staff, queryFn: businessApi.listStaff, enabled: open && USE_BACKEND_ORDERS, retry: 1 });
   const serviceHint = `${order.service?.title ?? ""} ${order.service?.category?.name ?? ""}`.toLowerCase();
   const active = (staff.data ?? [])
@@ -150,29 +151,80 @@ function AcceptAssignDialog({ open, onOpenChange, busy, order, onConfirm }: {
       return bMatch - aMatch;
     });
   const selected = staffId && active.some((s) => s.id === staffId) ? staffId : "";
+  const validHelpers = helperIds.filter((id) => id !== selected && active.some((s) => s.id === id));
+  const teamIds = selected ? [selected, ...validHelpers] : [];
+  const poolPct = order.service?.staffCommissionPercent ?? 40;
+  const poolTotal = (order.total * poolPct) / 100;
+  const perStaff = teamIds.length > 0 ? poolTotal / teamIds.length : poolTotal;
+
+  const toggleHelper = (id: string) => {
+    setHelperIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) setStaffId(""); } }}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+    <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) { setStaffId(""); setHelperIds([]); } } }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-emerald-600" />Accept &amp; assign {orderNo(order.number)}</DialogTitle>
-          <DialogDescription>Select which team member will handle this booking. The customer will see their name and phone number.</DialogDescription>
+          <DialogDescription>Select a Lead Staff member (and optional co-workers). The service&apos;s staff pool is split equally among everyone assigned.</DialogDescription>
         </DialogHeader>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-foreground">Assign staff member *</label>
-          <Select value={selected} onValueChange={setStaffId} disabled={staff.isLoading || busy || active.length === 0}>
-            <SelectTrigger className="h-11 rounded-xl text-sm"><SelectValue placeholder={staff.isLoading ? "Loading staff…" : active.length === 0 ? "No active staff available" : "Choose a staff member"} /></SelectTrigger>
-            <SelectContent>
-              {active.map((s) => {
-                const matched = (s.skills ?? []).some((sk) => serviceHint.includes(sk.toLowerCase()));
-                const skillsSuffix = s.skills?.length ? ` · ${s.skills.slice(0, 2).join(", ")}` : "";
-                return (
-                  <SelectItem key={s.id} value={s.id}>
-                    {matched ? "★ " : ""}{s.name} ({s.role.replace(/_/g, " ")}{skillsSuffix})
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-foreground">Lead staff member *</label>
+            <Select value={selected} onValueChange={(v) => { setStaffId(v); setHelperIds((p) => p.filter((x) => x !== v)); }} disabled={staff.isLoading || busy || active.length === 0}>
+              <SelectTrigger className="h-11 rounded-xl text-sm"><SelectValue placeholder={staff.isLoading ? "Loading staff…" : active.length === 0 ? "No active staff available" : "Choose lead staff"} /></SelectTrigger>
+              <SelectContent>
+                {active.map((s) => {
+                  const matched = (s.skills ?? []).some((sk) => serviceHint.includes(sk.toLowerCase()));
+                  const skillsSuffix = s.skills?.length ? ` · ${s.skills.slice(0, 2).join(", ")}` : "";
+                  return (
+                    <SelectItem key={s.id} value={s.id}>
+                      {matched ? "★ " : ""}{s.name} ({s.role.replace(/_/g, " ")}{skillsSuffix})
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {selected && active.length > 1 && (
+            <div className="space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Additional team members / helpers (optional)
+              </label>
+              <div className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border p-2.5">
+                {active
+                  .filter((s) => s.id !== selected)
+                  .map((s) => {
+                    const checked = validHelpers.includes(s.id);
+                    return (
+                      <label key={s.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted/50">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleHelper(s.id)}
+                          className="h-4 w-4 rounded border-border accent-emerald-600"
+                        />
+                        <span className="font-medium">{s.name}</span>
+                        <span className="text-xs text-muted-foreground">({s.role.replace(/_/g, " ")})</span>
+                      </label>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {selected && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-900 dark:text-emerald-200">
+              <p className="font-semibold">
+                Staff Pool ({poolPct}% of ${order.total.toFixed(2)} = ${poolTotal.toFixed(2)})
+              </p>
+              <p className="mt-0.5">
+                Split equally among <strong>{teamIds.length}</strong> staff: <strong>${perStaff.toFixed(2)} each</strong> upon completion.
+              </p>
+            </div>
+          )}
+
           {!staff.isLoading && active.length === 0 && (
             <p className="text-xs text-amber-600">
               You need at least one active staff member to accept bookings. Please add staff under <span className="font-semibold">Team &amp; Staff</span> first.
@@ -181,9 +233,9 @@ function AcceptAssignDialog({ open, onOpenChange, busy, order, onConfirm }: {
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-10 rounded-xl">Back</Button>
-          <Button disabled={busy || !selected} onClick={() => selected && onConfirm(selected)} className="h-10 gap-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">
+          <Button disabled={busy || !selected} onClick={() => selected && onConfirm(selected, teamIds)} className="h-10 gap-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-            Accept &amp; assign
+            Accept &amp; assign ({teamIds.length || 1})
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -260,7 +312,7 @@ export function OrderActions({ order, size = "sm", onDone, className }: { order:
       )}
       {order.status === "CONFIRMED" && !started && <p className="mt-2 text-xs text-muted-foreground">No-show unlocks after the booked time ({order.slot ?? "scheduled time"}).</p>}
       <AcceptAssignDialog open={dialog === "accept"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} order={order}
-        onConfirm={(staffId) => run({ id: order.id, kind: "accept", staffId })} />
+        onConfirm={(staffId, staffIds) => run({ id: order.id, kind: "accept", staffId, staffIds })} />
       <CashCodeDialog open={dialog === "code"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} order={order} error={act.error?.message}
         onConfirm={(code) => run({ id: order.id, kind: "complete", code })} />
       <ReasonDialog open={dialog === "decline"} onOpenChange={(o) => !o && setDialog(null)} busy={busy} title="Decline this booking"

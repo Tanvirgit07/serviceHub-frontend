@@ -161,7 +161,7 @@ export default function StaffManagement() {
                 <Avatar className="h-12 w-12 border border-border"><AvatarImage src={s.avatar || undefined} alt={s.name} /><AvatarFallback className="bg-primary/10 font-bold text-primary">{getInitials(s.name)}</AvatarFallback></Avatar>
                 <div className="min-w-0 flex-1">
                   <button onClick={() => setDetail(s)} className="truncate text-left text-sm font-semibold hover:text-primary hover:underline">{s.name}</button>
-                  <p className="text-xs text-muted-foreground">{s.role}{live && s.payType ? ` · ${formatPayTerms(s.payType, s.payAmount ?? 0)}` : ""}</p>
+                  <p className="text-xs text-muted-foreground">{s.role}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <Badge variant={STATUS_VARIANT[s.status]}>{s.status}</Badge>
                     {live && s.accountLinked && (
@@ -249,20 +249,12 @@ export default function StaffManagement() {
               </Field>
               {live && (
                 <>
-                  <Field label="Pay Model">
-                    <Select value={form.payType ?? "FIXED_MONTHLY"} onValueChange={(v) => setForm({ ...form, payType: v as StaffPayType })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {PAY_TYPE_OPTIONS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                  <Field label={form.payType === "PERCENTAGE" ? "Commission (%)" : "Pay Amount ($)"}>
-                    <Input type="number" min={0} value={form.payAmount ?? 0} onChange={(e) => setForm({ ...form, payAmount: Number(e.target.value) })} />
-                  </Field>
                   <Field label="Skills / Categories (comma separated)" className="sm:col-span-2">
                     <Input value={form.skillsText ?? (form.skills ?? []).join(", ")} onChange={(e) => setForm({ ...form, skillsText: e.target.value })} placeholder="e.g. AC Repair, Plumbing, Deep Cleaning" />
                   </Field>
+                  <p className="sm:col-span-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
+                    Earnings are automatically calculated from each service&apos;s <strong>Staff Commission Pool (%)</strong> and split equally among everyone assigned to the job.
+                  </p>
                 </>
               )}
               {!live && <Field label="Services assigned" className="sm:col-span-2"><Input type="number" min={0} value={form.services} onChange={(e) => setForm({ ...form, services: Number(e.target.value) })} /></Field>}

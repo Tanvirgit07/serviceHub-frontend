@@ -13,7 +13,7 @@ export interface ServiceCategoryRef { id: string; name: string; slug?: string }
 
 /** Owner DTO returned by every /provider/services endpoint. */
 export interface OwnerService {
-  id: string; title: string; description: string; price: number; availability: boolean; duration: number | null;
+  id: string; title: string; description: string; price: number; staffCommissionPercent?: number; availability: boolean; duration: number | null;
   providerId: string; categoryId: string | null; subCategoryId: string | null;
   category: ServiceCategoryRef | null; subCategory: { id: string; name: string } | null;
   status: ServiceStatus; flagReason: string | null; flagType: FlagType | null; isFeatured: boolean;
@@ -32,7 +32,7 @@ export interface ProviderServicesQuery {
   sortBy?: "createAt" | "title" | "price" | "status"; sortOrder?: "asc" | "desc";
 }
 export interface ServiceInput {
-  title: string; description: string; price: number; categoryId: string; subCategoryId?: string | null;
+  title: string; description: string; price: number; staffCommissionPercent?: number; categoryId: string; subCategoryId?: string | null;
   duration?: number; availability?: boolean; highlights?: { type: HighlightType; text: string }[]; draft?: boolean;
 }
 export type ServiceUpdate = Partial<Omit<ServiceInput, "draft">>;

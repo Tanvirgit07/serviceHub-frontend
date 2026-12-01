@@ -11,12 +11,13 @@ export interface Reschedule {
 export interface ApiOrder {
   id: string; number: string; status: ApiOrderStatus; paymentStatus: ApiPaymentStatus; paymentMethod: "CARD" | "BKASH" | "NAGAD" | "CASH" | null;
   scheduledAt: string | null; endsAt: string | null; date: string | null; slot: string | null; durationMinutes: number | null;
-  service: { id: string; title: string; image: string | null; category: { id: string; name: string } | null };
+  service: { id: string; title: string; staffCommissionPercent?: number; image: string | null; category: { id: string; name: string } | null };
   provider: { id: string; businessId: string; businessType?: "INDIVIDUAL" | "COMPANY"; name: string; logoUrl: string | null; phone: string | null; city: string | null };
   customer: { id: string; name: string; email: string | null; phone: string | null };
   address: { label: string | null; line1: string; area: string | null; city: string | null } | null;
   notes: string | null; amount: number; platformFee: number; tax: number; travelFee: number; total: number;
   assignedStaff: { id: string; name: string; role: string; phone?: string | null; avatarUrl?: string | null } | null;
+  assignedTeam?: { id: string; name: string; role: string; phone?: string | null; avatarUrl?: string | null; isLead: boolean }[];
   startedAt: string | null; completedAt: string | null; cancelledAt: string | null;
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: Reschedule | null; createdAt: string; updatedAt: string;
@@ -27,7 +28,11 @@ export interface OrderEvent {
   id: string; type: string; title: string; note: string | null; actor: { id: string; name: string; role: string } | null;
   fromStatus: ApiOrderStatus | null; toStatus: ApiOrderStatus | null; internal: boolean; createdAt: string;
 }
-export interface ApiOrderDetail extends ApiOrder { events: OrderEvent[]; reschedules: Reschedule[] }
+export interface StaffPayoutLine {
+  id: string; staffId: string; staffName: string; staffRole: string;
+  amount: number; status: "UNPAID" | "PAID"; note: string; paidAt: string | null;
+}
+export interface ApiOrderDetail extends ApiOrder { events: OrderEvent[]; reschedules: Reschedule[]; staffPayouts?: StaffPayoutLine[] }
 
 export type OrderSort = "newest" | "oldest" | "scheduled_asc" | "scheduled_desc" | "total_desc" | "total_asc";
 export interface OrdersQuery {
@@ -62,7 +67,8 @@ export const providerOrdersApi = {
     return { items, meta: { page: 1, limit: items.length, total: items.length, totalPages: 1, ...m, counts: { ...ZERO, ...(m?.counts ?? {}) } } };
   },
   get: (id: string) => apiClient<ApiOrderDetail>(`/provider/orders/${id}`),
-  accept: (id: string, staffId?: string | null) => post<ApiOrderDetail>(`/orders/${id}/accept`, staffId ? { staffId } : undefined),
+  accept: (id: string, staffId?: string | null, staffIds?: string[]) =>
+    post<ApiOrderDetail>(`/orders/${id}/accept`, staffIds?.length ? { staffId, staffIds } : staffId ? { staffId } : undefined),
   start: (id: string) => post<ApiOrderDetail>(`/orders/${id}/start`),
   complete: (id: string, code?: string) => post<ApiOrderDetail>(`/orders/${id}/complete`, code ? { code } : undefined),
   noShow: (id: string) => post<ApiOrderDetail>(`/orders/${id}/no-show`),

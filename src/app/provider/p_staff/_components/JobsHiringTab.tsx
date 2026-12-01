@@ -17,11 +17,9 @@ import { businessKeys } from "@/features/business/hooks";
 import {
   formatPayTerms,
   jobsApi,
-  PAY_TYPE_OPTIONS,
   roleLabel,
   STAFF_ROLE_OPTIONS,
   type PublicJobPost,
-  type StaffPayType,
   type StaffRoleCode,
 } from "@/features/staff/api";
 
@@ -45,8 +43,7 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
   const [role, setRole] = useState<StaffRoleCode>("TECHNICIAN");
   const [skillsText, setSkillsText] = useState("");
   const [areasText, setAreasText] = useState("");
-  const [payType, setPayType] = useState<StaffPayType>("FIXED_MONTHLY");
-  const [payAmount, setPayAmount] = useState("15000");
+  const [payAmount, setPayAmount] = useState("40");
   const [openings, setOpenings] = useState("2");
   const [description, setDescription] = useState("");
   const [requirements, setRequirements] = useState("");
@@ -146,8 +143,8 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
       role,
       skills: skillsText.split(",").map((s) => s.trim()).filter(Boolean),
       workAreas: areasText.split(",").map((s) => s.trim()).filter(Boolean),
-      payType,
-      payAmount: Number(payAmount) || 0,
+      payType: "PERCENTAGE",
+      payAmount: Math.min(100, Math.max(0, Number(payAmount) || 40)),
       openings: Math.max(1, Number(openings) || 1),
       description: description.trim(),
       requirements: requirements.trim(),
@@ -270,18 +267,8 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
             <Field label="Openings (people needed)">
               <Input type="number" min={1} max={100} value={openings} onChange={(e) => setOpenings(e.target.value)} />
             </Field>
-            <Field label="Pay Model">
-              <Select value={payType} onValueChange={(v) => setPayType(v as StaffPayType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {PAY_TYPE_OPTIONS.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field label={payType === "PERCENTAGE" ? "Commission (%)" : "Amount ($)"}>
-              <Input type="number" min={0} value={payAmount} onChange={(e) => setPayAmount(e.target.value)} />
+            <Field label="Staff Commission Share (%)" className="sm:col-span-2">
+              <Input type="number" min={0} max={100} value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="40" />
             </Field>
             <Field label="Required Skills (comma separated)" className="sm:col-span-2">
               <Input value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="e.g. AC Repair, Gas Refill, Inverter Diagnostics" />

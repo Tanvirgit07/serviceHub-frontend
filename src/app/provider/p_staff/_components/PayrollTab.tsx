@@ -79,13 +79,13 @@ export default function PayrollTab() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <StatCard label="Staff on Payroll" value={rows.length} icon={Wallet} />
-        <StatCard label="Unpaid Commissions" value={`$${totalUnpaid.toFixed(2)}`} icon={Clock} tone="amber" />
+        <StatCard label="Team Wallets" value={rows.length} icon={Wallet} />
+        <StatCard label="Pending Payouts (Unpaid)" value={`$${totalUnpaid.toFixed(2)}`} icon={Clock} tone="amber" />
         <StatCard label="Total Paid Out" value={`$${totalPaid.toFixed(2)}`} icon={CheckCircle2} tone="emerald" />
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState icon={Wallet} title="No staff members yet" description="Add team members first to manage salaries, commissions, and payouts." />
+        <EmptyState icon={Wallet} title="No staff members yet" description="Add team members first to track their job earnings and flexible payouts." />
       ) : (
         <div className="divide-y rounded-2xl border bg-card shadow-sm">
           {rows.map((r) => (
@@ -94,17 +94,16 @@ export default function PayrollTab() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold text-sm">{r.name}</p>
                   <Badge variant="secondary" className="text-[11px]">{roleLabel(r.role)}</Badge>
-                  <Badge variant="outline" className="text-[11px]">{formatPayTerms(r.payType, r.payAmount)}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {r.completedJobs} completed jobs · Paid: <span className="font-medium text-foreground">${r.paidAmount.toFixed(2)}</span>
+                  {r.completedJobs} completed jobs · Total Paid: <span className="font-medium text-foreground">${r.paidAmount.toFixed(2)}</span>
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 {r.unpaidAmount > 0 && (
                   <Badge variant="default" className="bg-amber-500/15 text-amber-700 hover:bg-amber-500/20">
-                    Unpaid: ${r.unpaidAmount.toFixed(2)}
+                    Wallet Balance: ${r.unpaidAmount.toFixed(2)}
                   </Badge>
                 )}
                 <Button variant="outline" size="sm" onClick={() => setLedgerTarget(r)} className="gap-1.5 rounded-lg">
@@ -113,7 +112,7 @@ export default function PayrollTab() {
                 </Button>
                 <Button size="sm" onClick={() => openPayDialog(r)} className="gap-1.5 rounded-lg">
                   <DollarSign className="h-3.5 w-3.5" />
-                  {r.unpaidAmount > 0 ? "Settle / Pay" : "Record Pay"}
+                  {r.unpaidAmount > 0 ? "Pay Wallet" : "Give Bonus"}
                 </Button>
               </div>
             </div>

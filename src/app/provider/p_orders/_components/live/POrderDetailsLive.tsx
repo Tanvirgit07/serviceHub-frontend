@@ -40,13 +40,59 @@ function AssignStaff({ order }: { order: ApiOrderDetail }) {
   const finished = ["COMPLETED", "CANCELLED", "NO_SHOW"].includes(order.status);
   const active = (staff.data ?? []).filter((s) => s.status === "ACTIVE");
   const current = order.assignedStaff;
+  const team = order.assignedTeam?.length ? order.assignedTeam : current ? [{ ...current, isLead: true }] : [];
+  const payouts = order.staffPayouts ?? [];
+  const poolTotal = payouts.reduce((s, p) => s + p.amount, 0);
   // keep the currently assigned person visible even if they are no longer active
   const options = current && !active.some((s) => s.id === current.id) ? [{ id: current.id, name: `${current.name} (not active)` }, ...active] : active;
 
   return (
-    <Card icon={Users} title="Assigned staff">
+    <Card icon={Users} title="Assigned staff & payout">
       {finished ? (
-        <p className="text-sm text-muted-foreground">{current ? <>This job was handled by <b className="text-foreground">{current.name}</b>.</> : "No staff member was assigned to this job."}</p>
+        <div className="space-y-3">
+          {team.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No staff member was assigned to this job.</p>
+          ) : (
+            <div className="space-y-2">
+              {team.map((m) => (
+                <div key={m.id} className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2 text-sm">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-semibold text-foreground truncate">{m.name}</span>
+                    {m.isLead && team.length > 1 && (
+                      <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">Lead</span>
+                    )}
+                  </div>
+                  <span className="text-xs text-muted-foreground">{m.role.replace(/_/g, " ")}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {order.status === "COMPLETED" && payouts.length > 0 && (
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                <span>Staff Pool ({order.service.staffCommissionPercent ?? 40}%)</span>
+                <span>{money(poolTotal)}</span>
+              </div>
+              <div className="space-y-1.5">
+                {payouts.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-foreground font-medium">{p.staffName}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold tabular-nums">{money(p.amount)}</span>
+                      <span className={cn(
+                        "rounded-md px-1.5 py-0.5 text-[10px] font-semibold",
+                        p.status === "PAID" ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700",
+                      )}>
+                        {p.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       ) : staff.isLoading ? <Skel className="h-11" /> : staff.isError ? (
         <p className="text-sm text-destructive">Could not load your staff. <button className="font-semibold underline" onClick={() => staff.refetch()}>Try again</button></p>
       ) : (

@@ -46,17 +46,16 @@ export default function StaffEarningsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Earnings & Pay</h1>
+        <h1 className="text-2xl font-bold tracking-tight">My Wallet &amp; Earnings</h1>
         <p className="text-sm text-muted-foreground">
-          Your pay terms with your agency and your job commission / salary history.
+          Your equal share from completed services accumulates here. Withdraw or settle with your agency anytime (weekly, monthly, or as needed).
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Pay Terms" value={formatPayTerms(data.payType, data.payAmount)} icon={Wallet} />
-        <StatCard label="Unpaid Balance" value={`$${data.unpaidTotal.toFixed(2)}`} icon={Clock} tone="amber" />
-        <StatCard label="Total Paid" value={`$${data.paidTotal.toFixed(2)}`} icon={CheckCircle2} tone="emerald" />
-        <StatCard label="Completed Jobs" value={data.completedJobs} icon={CheckCircle2} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <StatCard label="Wallet Balance (Unpaid)" value={`$${data.unpaidTotal.toFixed(2)}`} icon={Clock} tone="amber" />
+        <StatCard label="Total Withdrawn / Paid" value={`$${data.paidTotal.toFixed(2)}`} icon={CheckCircle2} tone="emerald" />
+        <StatCard label="Completed Jobs" value={data.completedJobs} icon={Wallet} />
       </div>
 
       <div className="rounded-2xl border bg-card shadow-sm">

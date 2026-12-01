@@ -28,12 +28,13 @@ const NONE = "none";
 const DURATION_PRESETS = [30, 60, 90, 120, 180, 240];
 
 interface FormState {
-  title: string; categoryId: string; subCategoryId: string; price: string; duration: string; availability: boolean; description: string;
+  title: string; categoryId: string; subCategoryId: string; price: string; staffCommissionPercent: string; duration: string; availability: boolean; description: string;
   features: string[]; inclusions: string[]; exclusions: string[]; photos: PhotoItem[];
 }
 
 const fromService = (s?: OwnerService): FormState => ({
   title: s?.title ?? "", categoryId: s?.categoryId ?? "", subCategoryId: s?.subCategoryId ?? NONE, price: s ? String(s.price) : "",
+  staffCommissionPercent: s?.staffCommissionPercent !== undefined ? String(s.staffCommissionPercent) : "40",
   duration: s?.duration ? String(s.duration) : "", availability: s?.availability ?? true, description: s?.description ?? "",
   features: s?.highlights.filter((h) => h.type === "FEATURE").map((h) => h.text) ?? [],
   inclusions: s?.highlights.filter((h) => h.type === "INCLUDED").map((h) => h.text) ?? [],
@@ -126,6 +127,9 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
       if (sub) d.subCategoryId = sub;
     }
     if (form.duration.trim() && Number(form.duration) !== base.duration) d.duration = Number(form.duration);
+    if (form.staffCommissionPercent.trim() && Number(form.staffCommissionPercent) !== (base.staffCommissionPercent ?? 40)) {
+      d.staffCommissionPercent = Math.min(100, Math.max(0, Number(form.staffCommissionPercent) || 0));
+    }
     if (form.availability !== base.availability) d.availability = form.availability;
     if (JSON.stringify(hl) !== JSON.stringify(base.highlights.map((h) => ({ type: h.type, text: h.text })))) d.highlights = hl;
     return d;
@@ -151,6 +155,7 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
   const createFlow = async (mode: SaveMode) => {
     const input: ServiceInput = {
       title: form.title.trim(), description: form.description, price: Number(form.price), categoryId: form.categoryId,
+      staffCommissionPercent: Math.min(100, Math.max(0, Number(form.staffCommissionPercent) || 40)),
       ...(form.subCategoryId !== NONE ? { subCategoryId: form.subCategoryId } : {}),
       ...(form.duration.trim() ? { duration: Number(form.duration) } : {}),
       availability: form.availability, highlights: highlightsOf(form), draft: mode === "draft",
@@ -369,6 +374,15 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
                       <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">$</span>
                       <Input id="svc-price" type="number" min="0.01" step="0.01" placeholder="45" value={form.price} onChange={(e) => set("price", e.target.value)} className={cn(inputCls, "pl-9")} />
                     </div>
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <label htmlFor="svc-staff-pool" className={labelCls}>Staff Commission Pool (%) — split equally among assigned staff</label>
+                    <div className="relative">
+                      <Input id="svc-staff-pool" type="number" min="0" max="100" step="1" placeholder="40" value={form.staffCommissionPercent} onChange={(e) => set("staffCommissionPercent", e.target.value)} className={inputCls} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      When an order is completed, this % of the order total is divided equally among the staff assigned to the job (e.g. 40% ÷ 2 staff = 20% each).
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="svc-duration" className={labelCls}>Estimated duration (minutes)</label>
