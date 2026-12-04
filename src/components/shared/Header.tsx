@@ -20,7 +20,10 @@ import {
   DollarSign,
   PanelLeft,
   ChevronDown,
+  CreditCard,
+  Loader2,
 } from "lucide-react";
+import { useStripeConnect } from "@/features/provider-payments/useStripeConnect";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSidebar } from "./Sidebar";
@@ -74,6 +77,8 @@ export default function Header({
 }: HeaderProps) {
   const { data: session } = useSession();
   const { logout } = useLogout();
+  const isProvider = session?.user?.role?.toUpperCase() === "PROVIDER";
+  const { statusQ: stripeQ, connectMut, dashboardMut } = useStripeConnect(isProvider);
   const sidebarContext = useSidebar();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -342,6 +347,30 @@ export default function Header({
                   <Settings className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Account Settings</span>
                 </Link>
+
+                {isProvider && stripeQ.data?.configured && (
+                  stripeQ.data.onboarded ? (
+                    <button
+                      type="button"
+                      disabled={dashboardMut.isPending}
+                      onClick={() => { setProfileOpen(false); dashboardMut.mutate(); }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs text-indigo-600 hover:bg-indigo-500/10 transition-colors font-semibold"
+                    >
+                      {dashboardMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
+                      <span>Stripe Dashboard</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={connectMut.isPending}
+                      onClick={() => { setProfileOpen(false); connectMut.mutate(); }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs text-indigo-600 hover:bg-indigo-500/10 transition-colors font-semibold"
+                    >
+                      {connectMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />}
+                      <span>{stripeQ.data.connected ? "Continue Stripe Setup" : "Connect with Stripe"}</span>
+                    </button>
+                  )
+                )}
 
                 <Link
                   href="/"
