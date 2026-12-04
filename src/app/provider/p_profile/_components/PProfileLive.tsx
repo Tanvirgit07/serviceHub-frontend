@@ -23,6 +23,8 @@ import { useChangePassword } from "@/features/account/hooks";
 import type { Business, BusinessDocument, BusinessInput, BusinessType, DocumentStatus, DocumentType, HistoryTone } from "@/features/business/api";
 import { DOCUMENT_TYPES, checkUpload, documentLabel, formatBytes, missingDocuments } from "@/features/business/adapter";
 import { useBusiness, useDeleteDocument, useSaveBusiness, useUploadDocument, useUploadImage } from "@/features/business/hooks";
+import { useStripeConnect } from "@/features/provider-payments/useStripeConnect";
+import { CreditCard } from "lucide-react";
 import BusinessOnboardingWizard from "./BusinessOnboardingWizard";
 
 const fmtDate = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }); };
@@ -74,14 +76,45 @@ const inputCls = "h-12 rounded-xl text-sm";
 function StatusBanner({ b, onGoToDocuments }: { b: Business; onGoToDocuments: () => void }) {
   const latest = b.history[0];
   const noDocs = b.documents.length === 0;
+  const { statusQ: stripeQ, connectMut, dashboardMut } = useStripeConnect(b.status === "VERIFIED");
   if (b.status === "VERIFIED") {
     return (
-      <div className="flex items-start gap-4 rounded-3xl border border-emerald-500/25 bg-emerald-500/5 p-5">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600"><ShieldCheck className="h-6 w-6" /></span>
-        <div>
-          <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-foreground">Verified</h3><Badge variant="success">Verified business</Badge></div>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Customers see a verified badge on your profile and services.{b.verifiedAt ? ` Verified on ${fmtDate(b.verifiedAt)}.` : ""} If you replace a document, we will review it again.</p>
+      <div className="space-y-3">
+        <div className="flex items-start gap-4 rounded-3xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600"><ShieldCheck className="h-6 w-6" /></span>
+          <div>
+            <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-foreground">Verified</h3><Badge variant="success">Verified business</Badge></div>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Customers see a verified badge on your profile and services.{b.verifiedAt ? ` Verified on ${fmtDate(b.verifiedAt)}.` : ""} If you replace a document, we will review it again.</p>
+          </div>
         </div>
+        {stripeQ.data?.configured && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-indigo-500/25 bg-indigo-500/5 p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-600"><CreditCard className="h-5 w-5" /></span>
+              <div>
+                <h4 className="text-sm font-bold text-foreground">
+                  {stripeQ.data.onboarded ? "Stripe Payout Account Connected ✓" : "Connect your Stripe account for automated payouts"}
+                </h4>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {stripeQ.data.onboarded
+                    ? "Your Stripe Express account is ready to receive automated card payouts."
+                    : "Optional: link your Stripe account now to receive direct card payouts, or skip and set it up later anytime from your Account menu or Payouts page."}
+                </p>
+              </div>
+            </div>
+            {stripeQ.data.onboarded ? (
+              <Button variant="outline" size="sm" disabled={dashboardMut.isPending} onClick={() => dashboardMut.mutate()} className="gap-1.5 rounded-xl">
+                {dashboardMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
+                Stripe Dashboard
+              </Button>
+            ) : (
+              <Button size="sm" disabled={connectMut.isPending} onClick={() => connectMut.mutate()} className="gap-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">
+                {connectMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CreditCard className="h-3.5 w-3.5" />}
+                {stripeQ.data.connected ? "Continue Setup" : "Connect Stripe (Optional)"}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     );
   }

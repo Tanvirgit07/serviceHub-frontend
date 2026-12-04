@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
-import { Banknote, Building2, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, History, Pencil, Plus, Repeat, Smartphone, Star, Trash2, Wallet } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Banknote, Building2, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, CreditCard, ExternalLink, History, Loader2, Pencil, Plus, Repeat, Smartphone, Star, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DashboardPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { FilterPills, FinPanel, StatTile, StatusChip } from "@/components/provider-fin/ui";
 import { useMethodMutations, usePayoutMethods, useProviderEarnings, useProviderPayouts } from "@/features/provider-payments/hooks";
-import type { Payout, PayoutMethod, PayoutStatus } from "@/features/provider-payments/api";
+import { providerPaymentsApi, type Payout, PayoutMethod, PayoutStatus } from "@/features/provider-payments/api";
 import { DeleteMethodDialog, METHOD_NAME, MethodFormDialog, RequestPayoutDialog } from "@/features/provider-payments/PayoutDialogs";
 import { Notice, PAYOUT_STATUS, PageError, Skel, fmtDate, fmtDateTime, money } from "@/features/provider-payments/shared";
 import { cn } from "@/lib/utils";
@@ -26,6 +29,25 @@ export default function PayoutsLive() {
   const earnings = useProviderEarnings();
   const methodsQ = usePayoutMethods();
   const { update } = useMethodMutations();
+  const stripeQ = useQuery({ queryKey: ["provider", "stripe-connect"], queryFn: providerPaymentsApi.stripeStatus, retry: 1 });
+  const connectMut = useMutation({
+    mutationFn: providerPaymentsApi.stripeConnect,
+    onSuccess: (r) => { window.location.href = r.url; },
+    onError: (e: Error) => toast.error(e.message || "Could not start Stripe onboarding"),
+  });
+  const dashMut = useMutation({
+    mutationFn: providerPaymentsApi.stripeDashboard,
+    onSuccess: (r) => { window.open(r.url, "_blank", "noopener,noreferrer"); },
+    onError: (e: Error) => toast.error(e.message || "Could not open Stripe dashboard"),
+  });
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("stripe") === "return") {
+      stripeQ.refetch();
+      toast.success("Stripe Connect status refreshed!");
+    }
+  }, []);
 
   const [requestOpen, setRequestOpen] = useState(false);
   const [detail, setDetail] = useState<Payout | null>(null);
@@ -75,6 +97,42 @@ export default function PayoutsLive() {
       <Notice title="How payouts work">
         You can have one payout request per payout period (set by the platform). Your request is reviewed first, then the money is sent to the method you choose and you will see a payment reference here. If a request is rejected, the money returns to your available balance.
       </Notice>
+
+      {stripeQ.data?.configured && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-indigo-600" />
+              <h2 className="text-base font-bold text-foreground">Stripe Connect (Auto Card Payouts)</h2>
+              {stripeQ.data.onboarded ? (
+                <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700">Connected ✓</Badge>
+              ) : stripeQ.data.connected ? (
+                <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-700">Onboarding Incomplete</Badge>
+              ) : (
+                <Badge variant="secondary">Not Connected</Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {stripeQ.data.onboarded
+                ? "Your Stripe Express account is active. Approved payouts can be transferred directly to your Stripe balance."
+                : "Connect your Stripe Express account to receive automated international payouts directly in your own Stripe dashboard."}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {stripeQ.data.onboarded ? (
+              <Button variant="outline" disabled={dashMut.isPending} onClick={() => dashMut.mutate()} className="gap-1.5 rounded-xl">
+                {dashMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
+                Open Stripe Dashboard
+              </Button>
+            ) : (
+              <Button disabled={connectMut.isPending} onClick={() => connectMut.mutate()} className="gap-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">
+                {connectMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                {stripeQ.data.connected ? "Continue Stripe Setup" : "Connect with Stripe"}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <FinPanel className="xl:col-span-2" icon={History} title="Payout history" description="Select a row to see its details" bodyClassName="p-0"

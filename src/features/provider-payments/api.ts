@@ -44,6 +44,15 @@ const qs = (q: object) => {
 };
 const pageMeta = (m: Partial<PageMeta> | undefined, n: number): PageMeta => ({ page: 1, limit: n, total: n, totalPages: 1, ...m });
 
+export interface StripeConnectStatus {
+  configured: boolean;
+  connected: boolean;
+  onboarded: boolean;
+  stripeAccountId: string | null;
+  payoutsEnabled: boolean;
+  chargesEnabled: boolean;
+}
+
 export const providerPaymentsApi = {
   earnings: () => apiClient<Earnings>("/provider/earnings"),
   async transactions(q: TxnQuery): Promise<TxnPage> {
@@ -62,4 +71,7 @@ export const providerPaymentsApi = {
   createMethod: (data: MethodInput) => apiClient<PayoutMethod>("/provider/payout-methods", { method: "POST", data }),
   updateMethod: (id: string, data: MethodInput) => apiClient<PayoutMethod>(`/provider/payout-methods/${id}`, { method: "PATCH", data }),
   deleteMethod: (id: string) => apiClient<null>(`/provider/payout-methods/${id}`, { method: "DELETE" }),
+  stripeStatus: () => apiClient<StripeConnectStatus>("/provider/payout-methods/stripe/status"),
+  stripeConnect: () => apiClient<{ url: string; stripeAccountId: string }>("/provider/payout-methods/stripe/connect", { method: "POST" }),
+  stripeDashboard: () => apiClient<{ url: string }>("/provider/payout-methods/stripe/dashboard", { method: "POST" }),
 };
