@@ -13,13 +13,14 @@ import { getInitials } from "@/data/customerData";
 import { cn } from "@/lib/utils";
 import { useCrmActions, useCustomer } from "@/features/provider-crm/hooks";
 import { SEGMENT_LABEL, type Segment } from "@/features/provider-crm/api";
+import { formatMoney } from "@/lib/currency";
 
 export const SEG_CHIP: Record<Segment, string> = {
   VIP: "bg-violet-500/10 text-violet-600", REGULAR: "bg-emerald-500/10 text-emerald-600", NEW: "bg-blue-500/10 text-blue-600", AT_RISK: "bg-rose-500/10 text-rose-600", LAPSED: "bg-muted text-muted-foreground",
 };
 export const SegChip = ({ s }: { s: Segment }) => <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold", SEG_CHIP[s])}>{SEGMENT_LABEL[s]}</span>;
 const SUGGESTED = ["prefers morning", "ac service", "pays cash", "needs reminder", "referral"];
-export const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const money = (n: number) => formatMoney(n, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 export const day = (iso: string) => new Date(iso).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" });
 const STATUS_CHIP: Record<string, string> = { COMPLETED: "bg-emerald-500/10 text-emerald-600", PENDING: "bg-amber-500/10 text-amber-600", CONFIRMED: "bg-blue-500/10 text-blue-600", IN_PROGRESS: "bg-blue-500/10 text-blue-600", CANCELLED: "bg-rose-500/10 text-rose-600", NO_SHOW: "bg-rose-500/10 text-rose-600" };
 

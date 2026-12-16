@@ -11,8 +11,9 @@ import { USE_BACKEND_BUSINESS } from "@/lib/flags";
 import { useBusiness } from "@/features/business/hooks";
 import type { FlagType, OwnerService, ServiceStatus } from "@/features/services/api/provider.api";
 import { useDeleteProviderService } from "@/features/services/hook/useProviderServices";
+import { formatMoney } from "@/lib/currency";
 
-export const money = (n: number) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+export const money = (n: number) => formatMoney(n, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 export const fmtDuration = (m?: number | null) => {
   if (!m) return "";

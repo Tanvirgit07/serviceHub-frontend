@@ -45,3 +45,31 @@ export function useMethodMutations() {
     remove: useMutation({ mutationFn: (id: string) => providerPaymentsApi.deleteMethod(id), onSuccess: () => { refresh(); toast.success("Payout method removed"); }, onError }),
   };
 }
+
+export function usePayDue() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data?: { amount?: number; gateway?: "stripe" | "sandbox" }) => providerPaymentsApi.payDue(data),
+    onSuccess: (res) => {
+      if (res.mode === "redirect" && res.url) {
+        window.location.href = res.url;
+        return;
+      }
+      toast.success("Cash commission due settled successfully");
+      qc.invalidateQueries({ queryKey: providerPaymentKeys.all });
+    },
+    onError,
+  });
+}
+
+export function useConfirmPayDue() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) => providerPaymentsApi.confirmPayDue(sessionId),
+    onSuccess: (res) => {
+      if (!res.alreadySettled) toast.success("Cash commission due settled successfully");
+      qc.invalidateQueries({ queryKey: providerPaymentKeys.all });
+    },
+    onError,
+  });
+}

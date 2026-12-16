@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Check, KeyRound, Lock, ShieldCheck, BadgeCheck, Bell, Eye, EyeOff, LogOut, Monitor, Shield, Smartphone, Trash2, UserX, Laptop } from "lucide-react";
+import { AlertTriangle, Check, Globe, KeyRound, Lock, ShieldCheck, BadgeCheck, Bell, Eye, EyeOff, LogOut, Monitor, Shield, Smartphone, Trash2, UserX, Laptop } from "lucide-react";
 import { useLogout } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +15,12 @@ import { cn } from "@/lib/utils";
 import { readStorage, writeStorage } from "@/data/customerData";
 import { USE_BACKEND_ACCOUNT } from "@/lib/flags";
 import { useChangePassword, usePreferences, useUpdatePreferences } from "@/features/account/hooks";
+import { CURRENCY_LIST, useCurrency, type CurrencyCode } from "@/lib/currency";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const TABS = [
   { id: "security", label: "Security", icon: Shield },
+  { id: "currency", label: "Currency", icon: Globe },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "privacy", label: "Privacy", icon: Eye },
   { id: "sessions", label: "Sessions", icon: Monitor },
@@ -71,6 +74,7 @@ const SESSIONS = [
 
 export default function Settings() {
   const { logout } = useLogout();
+  const { currency, manual, country, setCurrency, resetAuto } = useCurrency();
   const [tab, setTab] = useState<TabId>("security");
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
@@ -245,6 +249,65 @@ export default function Settings() {
             </div>
           </Card>
         </>
+      )}
+
+      {tab === "currency" && (
+        <Card
+          title="Currency & region"
+          description="Prices automatically adapt to your country. You can choose a different display currency anytime."
+        >
+          <div className="space-y-4">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-medium">
+                  {manual ? "Custom currency selected" : "Auto-detected by country"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {country
+                    ? `Detected location: ${country.name} (${country.code})`
+                    : "Detected from your browser timezone"}
+                </p>
+              </div>
+              {manual && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    resetAuto();
+                    toast.success("Currency reset to auto-detected country");
+                  }}
+                >
+                  Auto-detect by country
+                </Button>
+              )}
+            </div>
+
+            <div className="max-w-xs space-y-2">
+              <Label htmlFor="customer-currency">Display currency</Label>
+              <Select
+                value={currency}
+                onValueChange={(v) => {
+                  setCurrency(v as CurrencyCode);
+                  toast.success(`Display currency changed to ${v}`);
+                }}
+              >
+                <SelectTrigger id="customer-currency" aria-label="Display currency">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CURRENCY_LIST.map((c) => (
+                    <SelectItem key={c.code} value={c.code}>
+                      {c.symbol.trim()} · {c.code} — {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Note: Actual online gateway charges are processed in the platform checkout currency.
+              </p>
+            </div>
+          </div>
+        </Card>
       )}
 
       {tab === "notifications" && (

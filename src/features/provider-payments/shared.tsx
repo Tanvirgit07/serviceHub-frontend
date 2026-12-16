@@ -4,9 +4,10 @@ import React from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency";
 import type { PayoutStatus, TxnType } from "./api";
 
-export const money = (n: number) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const money = (n: number) => formatMoney(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 export const fmtDateTime = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 /** "2026-11" -> "Nov" (short) / "Nov 2026" (long), no timezone shifting. */

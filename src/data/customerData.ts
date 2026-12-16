@@ -4,6 +4,7 @@
  * Services and orders themselves live in servicesData.ts / ordersData.ts.
  */
 import { INITIAL_SERVICES, getStoredServices, type Service } from "./servicesData";
+import { formatMoney } from "@/lib/currency";
 
 /* -------------------------------------------------------------------------- */
 /* Customer                                                                    */
@@ -27,7 +28,7 @@ export const CURRENT_CUSTOMER = {
 export const PLATFORM_FEE = 5;
 
 export function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return formatMoney(amount, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function formatDate(iso: string, opts?: Intl.DateTimeFormatOptions): string {

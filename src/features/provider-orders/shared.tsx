@@ -11,10 +11,11 @@ import { businessApi } from "@/features/business/api";
 import { businessKeys } from "@/features/business/hooks";
 import { USE_BACKEND_ORDERS } from "@/lib/flags";
 import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency";
 import { useOrderAction } from "./hooks";
 import type { ApiOrder, ApiOrderStatus, ApiPaymentStatus } from "./api";
 
-export const money = (n: number) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const money = (n: number) => formatMoney(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const orderNo = (n: string) => `#${n.replace(/^ORD-/, "")}`;
 
 /** "YYYY-MM-DD" (platform-local day) → readable text, without any timezone shifting. */

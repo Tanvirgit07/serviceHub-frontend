@@ -1,10 +1,20 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
+import { detectCountryCurrency, initCurrencySync, useCurrency } from "@/lib/currency";
 
 interface Props {
   children: ReactNode;
+}
+
+function CurrencyBootstrap({ children }: { children: ReactNode }) {
+  useCurrency();
+  useEffect(() => {
+    initCurrencySync();
+    void detectCountryCurrency();
+  }, []);
+  return <>{children}</>;
 }
 
 const AppProvider = ({ children }: Props) => {
@@ -21,11 +31,8 @@ const AppProvider = ({ children }: Props) => {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      
-      {children}
-    
-    {/* <Toaster position="top-right" /> */}
-    
+      <CurrencyBootstrap>{children}</CurrencyBootstrap>
+      {/* <Toaster position="top-right" /> */}
     </QueryClientProvider>
   );
 };

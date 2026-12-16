@@ -1,21 +1,38 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Banknote, BarChart3, CheckCircle2, Clock, Info, LineChart, Lock, PiggyBank, Percent, Wallet } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowUpRight, Banknote, BarChart3, CheckCircle2, Clock, CreditCard, Info, LineChart, Lock, PiggyBank, Percent, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { FinPanel, StatTile } from "@/components/provider-fin/ui";
 import { AreaTrend } from "@/components/provider-p2/charts";
-import { usePayoutMethods, useProviderEarnings } from "@/features/provider-payments/hooks";
+import { useConfirmPayDue, usePayDue, usePayoutMethods, useProviderEarnings } from "@/features/provider-payments/hooks";
 import { RequestPayoutDialog } from "@/features/provider-payments/PayoutDialogs";
 import { Notice, PageError, Skel, money, monthLabel } from "@/features/provider-payments/shared";
 
 export default function EarningsLive() {
   const q = useProviderEarnings();
   const methods = usePayoutMethods();
+  const payDue = usePayDue();
+  const confirmPayDue = useConfirmPayDue();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const confirmedRef = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const sid = searchParams.get("due_session");
+    if (sid && confirmedRef.current !== sid) {
+      confirmedRef.current = sid;
+      confirmPayDue.mutate(sid, {
+        onSettled: () => router.replace("/provider/p_earnings"),
+      });
+    }
+  }, [searchParams, confirmPayDue, router]);
+
   const d = q.data;
   const series = useMemo(() => (d?.monthly ?? []).map((m) => ({ label: monthLabel(m.month), earned: m.earned })), [d]);
 
@@ -47,10 +64,23 @@ export default function EarningsLive() {
 
       {b.owed > 0 && (
         <Notice tone="warning" title={d.cash?.paused ? `New cash bookings are paused — you owe the platform ${money(b.owed)}` : `You owe the platform ${money(b.owed)}`}>
-          This is the platform commission for jobs where the customer paid you in cash. We deduct it from your next card earnings automatically, so you do not need to pay anything now.
-          {d.cash?.paused
-            ? " Customers can still book you and pay by card; cash bookings come back once this is below the limit."
-            : d.cash && d.cash.limit > 0 ? ` New cash bookings pause if it reaches ${money(d.cash.limit)}.` : ""}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              This is the platform commission for jobs where the customer paid you in cash. We deduct it from your next card earnings automatically, or you can pay it off now.
+              {d.cash?.paused
+                ? " Customers can still book you and pay by card; cash bookings come back once this is below the limit."
+                : d.cash && d.cash.limit > 0 ? ` New cash bookings pause if it reaches ${money(d.cash.limit)}.` : ""}
+            </p>
+            <Button
+              size="sm"
+              className="shrink-0 gap-1.5 rounded-xl bg-amber-600 text-white hover:bg-amber-700"
+              disabled={payDue.isPending}
+              onClick={() => payDue.mutate({})}
+            >
+              <CreditCard className="h-4 w-4" />
+              {payDue.isPending ? "Processing…" : `Pay due (${money(b.owed)})`}
+            </Button>
+          </div>
         </Notice>
       )}
 

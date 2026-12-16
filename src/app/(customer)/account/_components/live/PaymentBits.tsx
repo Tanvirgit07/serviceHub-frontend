@@ -158,9 +158,9 @@ export function RefundDialog({ payment, open, onOpenChange }: { payment: Pick<Ap
   );
 }
 
-/** Whether a refund request can be filed now. */
-export const canRequestRefund = (p: Pick<ApiPaymentDetail, "refundable" | "refunds">) =>
-  p.refundable > 0 && !p.refunds.some((r) => r.status === "REQUESTED" || r.status === "APPROVED");
+/** Whether a refund request can be filed now (online payments only, and at most one open/processed refund per order). */
+export const canRequestRefund = (p: Pick<ApiPaymentDetail, "method" | "refundable" | "refunds">) =>
+  p.method !== "CASH" && p.refundable > 0 && !p.refunds.some((r) => r.status === "REQUESTED" || r.status === "APPROVED" || r.status === "PROCESSED");
 
 /**
  * "Payment" card for an order page: payment status, pay button, receipt, refund requests.

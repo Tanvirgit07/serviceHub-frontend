@@ -92,7 +92,7 @@ export default function StaffJobsPage() {
   const completedCount = allOrders.filter((o) => o.status === "COMPLETED").length;
 
   const handleCompleteClick = (o: ApiOrder) => {
-    if (o.paymentMethod === "CASH") {
+    if (o.completionCodeRequired || o.paymentMethod === "CASH") {
       setCashTarget(o);
       setCode("");
     } else {
@@ -259,7 +259,7 @@ export default function StaffJobsPage() {
           <DialogHeader>
             <DialogTitle>Enter Customer Completion Code</DialogTitle>
             <DialogDescription>
-              This is a cash booking ({cashTarget?.number}). Ask the customer for their 4-digit completion code after collecting payment.
+              Ask the customer for their 4-digit completion code ({cashTarget?.number}) to confirm the work is finished.
             </DialogDescription>
           </DialogHeader>
           <Input

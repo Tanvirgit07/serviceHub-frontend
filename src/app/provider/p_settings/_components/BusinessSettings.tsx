@@ -18,6 +18,7 @@ import { useStored } from "@/data/provider/useStored";
 import { BusinessSettings, DEFAULT_SETTINGS, SETTINGS_KEY, WEEK_DAYS } from "@/data/provider/businessData";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { USE_BACKEND_BUSINESS } from "@/lib/flags";
+import { CURRENCY_LIST, useCurrency, type CurrencyCode } from "@/lib/currency";
 import { toApiSettings, toBusinessSettings, validateSettings } from "@/features/business/adapter";
 import { useBusiness, useBusinessSettings, useSaveBusiness, useSaveSettings } from "@/features/business/hooks";
 import { cn } from "@/lib/utils";
@@ -119,6 +120,7 @@ export default function BusinessSettingsView() {
   const saved = live ? liveSaved ?? DEFAULT_SETTINGS : dummySaved;
   const hydrated = live ? !!liveSaved : dummyHydrated;
   const [draft, setDraft] = useState<BusinessSettings>(DEFAULT_SETTINGS);
+  const { currency: displayCurrency, manual: manualCurrency, country: detectedCountry, setCurrency: setDisplayCurrencyPref, resetAuto: resetDisplayCurrency } = useCurrency();
   const [tab, setTab] = useState<TabId>("hours");
   const [areaInput, setAreaInput] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -363,6 +365,30 @@ export default function BusinessSettingsView() {
                     <SelectTrigger className={triggerCls} aria-label="Display currency"><SelectValue /></SelectTrigger>
                     <SelectContent><SelectItem value="USD">USD ($)</SelectItem><SelectItem value="BDT">BDT (৳)</SelectItem></SelectContent>
                   </Select>
+                </div>
+                <div>
+                  <Label hint={detectedCountry ? `Detected: ${detectedCountry.name}` : "Auto-detected by country"}>Your view currency</Label>
+                  <div className="flex items-center gap-2">
+                    <Select
+                      value={displayCurrency}
+                      onValueChange={(v) => {
+                        setDisplayCurrencyPref(v as CurrencyCode);
+                        toast.success(`Display currency switched to ${v}`);
+                      }}
+                    >
+                      <SelectTrigger className={triggerCls} aria-label="Your view currency"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {CURRENCY_LIST.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>{c.symbol.trim()} · {c.code} — {c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {manualCurrency && (
+                      <Button type="button" size="sm" variant="outline" onClick={() => { resetDisplayCurrency(); toast.success("Reset to auto-detected currency"); }}>
+                        Auto
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <Label>Tax / VAT</Label>
