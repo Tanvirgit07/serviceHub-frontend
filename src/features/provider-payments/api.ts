@@ -74,8 +74,11 @@ export const providerPaymentsApi = {
   stripeStatus: () => apiClient<StripeConnectStatus>("/provider/payout-methods/stripe/status"),
   stripeConnect: () => apiClient<{ url: string; stripeAccountId: string }>("/provider/payout-methods/stripe/connect", { method: "POST" }),
   stripeDashboard: () => apiClient<{ url: string }>("/provider/payout-methods/stripe/dashboard", { method: "POST" }),
+<<<<<<< HEAD
   payDue: (data?: { amount?: number; gateway?: "stripe" | "sandbox" }) =>
     apiClient<{ mode: "redirect" | "settled"; amount: number; currency: string; url: string | null }>("/provider/earnings/pay-due", { method: "POST", data: data ?? {} }),
   confirmPayDue: (sessionId: string) =>
     apiClient<{ alreadySettled: boolean; amount: number; currency: string }>("/provider/earnings/pay-due/confirm", { method: "POST", data: { sessionId } }),
+=======
+>>>>>>> 0a89c6d572274d841583bb5ae991eb5db7834737
 };
