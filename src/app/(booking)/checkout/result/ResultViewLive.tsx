@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookingStepper } from "@/components/customer/BookingStepper";
 import { formatCurrency } from "@/data/customerData";
 import { useMyOrder } from "@/features/orders/hooks";
-import { PAYMENT_LABEL, addressLine } from "@/features/orders/adapter";
+import { addressLine } from "@/features/orders/adapter";
 import { statusOf } from "@/features/payments/api";
 import { checkoutHref, paidWithText } from "@/features/payments/adapter";
 import { useMyPayment } from "@/features/payments/hooks";

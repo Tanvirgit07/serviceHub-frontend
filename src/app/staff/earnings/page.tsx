@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatCard } from "@/components/customer/StatCard";
 import { EmptyState } from "@/components/customer/EmptyState";
-import { formatPayTerms, staffPortalApi } from "@/features/staff/api";
+import { staffPortalApi } from "@/features/staff/api";
 
 export default function StaffEarningsPage() {
   const earningsQ = useQuery({

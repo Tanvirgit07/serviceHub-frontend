@@ -14,7 +14,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { USE_BACKEND_PAYMENTS } from "@/lib/flags";
 import { formatCurrency } from "@/data/customerData";
 import type { ApiOrder } from "@/features/orders/api";
-import { PAYMENT_LABEL } from "@/features/orders/adapter";
 import { paymentsApi, type ApiPayment, type ApiPaymentDetail, type ApiRefund, type PaymentStatus } from "@/features/payments/api";
 import {
   ORDER_PAY_LABEL, ORDER_PAY_VARIANT, PAYMENT_STATUS_LABEL, PAYMENT_STATUS_VARIANT, REFUND_STATUS_LABEL, REFUND_STATUS_VARIANT,

@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AccountPage } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { formatCurrency } from "@/data/customerData";
-import { PAYMENT_LABEL } from "@/features/orders/adapter";
 import { statusOf } from "@/features/payments/api";
 import { checkoutHref, paidWithText } from "@/features/payments/adapter";
 import { useMyPayment } from "@/features/payments/hooks";

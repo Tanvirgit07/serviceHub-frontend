@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, Banknote, BarChart3, CheckCircle2, Clock, CreditCard, Info, LineChart, Lock, PiggyBank, Percent, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardPage } from "@/components/customer/PageHeader";
@@ -18,20 +18,19 @@ export default function EarningsLive() {
   const methods = usePayoutMethods();
   const payDue = usePayDue();
   const confirmPayDue = useConfirmPayDue();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const confirmedRef = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const sid = searchParams.get("due_session");
+    const sid = new URLSearchParams(window.location.search).get("due_session");
     if (sid && confirmedRef.current !== sid) {
       confirmedRef.current = sid;
       confirmPayDue.mutate(sid, {
         onSettled: () => router.replace("/provider/p_earnings"),
       });
     }
-  }, [searchParams, confirmPayDue, router]);
+  }, [confirmPayDue, router]);
 
   const d = q.data;
   const series = useMemo(() => (d?.monthly ?? []).map((m) => ({ label: monthLabel(m.month), earned: m.earned })), [d]);

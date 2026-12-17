@@ -22,7 +22,6 @@ import { formatDate, getInitials } from "@/data/customerData";
 import { USE_BACKEND_BUSINESS } from "@/lib/flags";
 import { statusToApi, toStaffInput, toStaffMember } from "@/features/business/adapter";
 import { useBusiness, useStaff, useStaffMutations } from "@/features/business/hooks";
-import { formatPayTerms, PAY_TYPE_OPTIONS, type StaffPayType } from "@/features/staff/api";
 import PayrollTab from "./PayrollTab";
 import JobsHiringTab from "./JobsHiringTab";
 
