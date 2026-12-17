@@ -153,6 +153,7 @@ const SIDEBAR_SECTIONS: NavSection[] = [
     title: "Orders & Bookings",
     items: [
       { title: "Orders", href: "/provider/p_orders", icon: CalendarCheck },
+      { title: "Service Requests", href: "/provider/p_requests", icon: Sparkles },
       { title: "Booking Calendar", href: "/provider/p_calendar", icon: CalendarDays },
     ],
   },

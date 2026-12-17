@@ -39,6 +39,7 @@ const buildSections = (unreadMessages: number, unreadNotifications: number): Nav
       { title: "Dashboard", href: "/account", icon: LayoutDashboard },
       { title: "My Orders", href: "/account/my-orders", icon: ShoppingBag },
       { title: "My Bookings", href: "/account/bookings", icon: CalendarDays },
+      { title: "Service Requests", href: "/account/requests", icon: Sparkles },
       ...(USE_BACKEND_PAYMENTS ? [{ title: "Payments", href: "/account/payments", icon: CreditCard }] : []),
       { title: "Calendar", href: "/account/calendar", icon: CalendarRange },
     ],

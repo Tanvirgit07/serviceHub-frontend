@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getInitials } from "@/data/customerData";
+import { emitTyping, getSocket } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import { useChatMutations, useConversations, useThread } from "@/features/notifications/hooks";
 import type { ChatMessage, Conversation } from "@/features/notifications/api";
@@ -27,6 +28,9 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
   const [activeId, setActiveId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [text, setText] = useState("");
+  const [onlineIds, setOnlineIds] = useState<Record<string, boolean>>({});
+  const [typingByConv, setTypingByConv] = useState<Record<string, boolean>>({});
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const startedFor = useRef<string | null>(null);
 
@@ -56,11 +60,55 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
   useEffect(() => { if (activeId && unreadHere > 0 && !markRead.isPending) markRead.mutate(activeId); }, [activeId, unreadHere]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, activeId]);
 
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const ids = items.map((c) => c.with.id);
+    if (ids.length > 0) {
+      socket.emit("presence:check", ids, (online: string[]) => {
+        const next: Record<string, boolean> = {};
+        for (const id of online) next[id] = true;
+        setOnlineIds(next);
+      });
+    }
+
+    const onPresence = (p: { userId: string; online: boolean }) => {
+      setOnlineIds((prev) => ({ ...prev, [p.userId]: p.online }));
+    };
+    const onTyping = (p: { conversationId: string; userId: string }) => {
+      if (p.userId === me.id) return;
+      setTypingByConv((prev) => ({ ...prev, [p.conversationId]: true }));
+    };
+    const onStopTyping = (p: { conversationId: string; userId: string }) => {
+      if (p.userId === me.id) return;
+      setTypingByConv((prev) => ({ ...prev, [p.conversationId]: false }));
+    };
+
+    socket.on("presence:update", onPresence);
+    socket.on("chat:typing", onTyping);
+    socket.on("chat:stop_typing", onStopTyping);
+    return () => {
+      socket.off("presence:update", onPresence);
+      socket.off("chat:typing", onTyping);
+      socket.off("chat:stop_typing", onStopTyping);
+    };
+  }, [items, me.id]);
+
   const filtered = items.filter((c) => !query.trim() || c.with.name.toLowerCase().includes(query.trim().toLowerCase()));
   const submit = () => {
     const body = text.trim();
     if (!activeId || !body || send.isPending) return;
+    if (active) emitTyping(activeId, active.with.id, false);
     send.mutate({ id: activeId, body }, { onSuccess: () => setText("") });
+  };
+
+  const handleTextChange = (val: string) => {
+    setText(val);
+    if (!active) return;
+    emitTyping(active.id, active.with.id, val.trim().length > 0);
+    if (typingTimer.current) clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(() => emitTyping(active.id, active.with.id, false), 2000);
   };
 
   const row = (c: Conversation) => (
@@ -127,8 +175,16 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
           <>
             <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
               <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setActiveId(null)} aria-label="Back"><ArrowLeft className="h-4 w-4" /></Button>
-              <Avatar className="h-9 w-9"><AvatarImage src={active.with.avatarUrl ?? undefined} alt={active.with.name} /><AvatarFallback>{getInitials(active.with.name)}</AvatarFallback></Avatar>
-              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{active.with.name}</p>
+              <div className="relative">
+                <Avatar className="h-9 w-9"><AvatarImage src={active.with.avatarUrl ?? undefined} alt={active.with.name} /><AvatarFallback>{getInitials(active.with.name)}</AvatarFallback></Avatar>
+                {onlineIds[active.with.id] && <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{active.with.name}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {typingByConv[active.id] ? <span className="font-medium text-emerald-600">typing…</span> : onlineIds[active.with.id] ? "Online" : "Offline"}
+                </p>
+              </div>
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto bg-muted/20 p-4">
@@ -142,7 +198,7 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 border-t border-border/60 p-3">
-              <Textarea value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Type a message…" aria-label="Message"
+              <Textarea value={text} maxLength={2000} onChange={(e) => handleTextChange(e.target.value)} rows={1} placeholder="Type a message…" aria-label="Message"
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
                 className="max-h-32 min-h-[40px] resize-none" />
               <Button type="submit" size="icon" disabled={!text.trim() || send.isPending} aria-label="Send">{send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</Button>

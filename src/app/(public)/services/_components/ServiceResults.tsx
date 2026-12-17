@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ServiceCard } from "@/components/customer/ServiceCard";
 import { LocationField } from "@/components/customer/LocationPicker";
 import { EmptyState } from "@/components/customer/EmptyState";
+import { RequestServiceDialog } from "@/components/customer/RequestServiceDialog";
 import { PublicContainer } from "@/components/customer/PageHeader";
 import { Service, getStoredServices } from "@/data/servicesData";
 import { getProviderById } from "@/data/customerData";
@@ -253,6 +254,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
     sort: (sp.get("sort") as Sort) || "popular",
   });
   const [f, setF] = useState<Filters>(fromUrl);
+  const [reqOpen, setReqOpen] = useState(false);
 
   // clamp price to the real maximum once services are known
   const price: [number, number] = [Math.min(f.price[0], maxPrice), Math.min(f.price[1], maxPrice)];
@@ -539,9 +541,15 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
                   <EmptyState
                     icon={SearchX}
                     title="No services match these filters"
-                    description="Try a different area, widen the price range, or clear a few filters."
-                    action={<Button onClick={reset}>Clear all filters</Button>}
+                    description="Try a different area, clear a few filters, or post a custom request so verified providers can send you offers."
+                    action={
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button variant="outline" onClick={reset}>Clear all filters</Button>
+                        <Button onClick={() => setReqOpen(true)}>Request this service</Button>
+                      </div>
+                    }
                   />
+                  <RequestServiceDialog open={reqOpen} onOpenChange={setReqOpen} defaultTitle={f.search} defaultCategory={f.category !== "All" ? f.category : ""} />
                   <div>
                     <p className="text-sm font-semibold">Popular searches</p>
                     <div className="mt-3 flex flex-wrap gap-2">

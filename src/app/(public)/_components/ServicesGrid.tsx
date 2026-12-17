@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Droplets, Fan, Layers, PaintRoller, ShowerHead, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/customer/EmptyState";
+import { RequestServiceDialog } from "@/components/customer/RequestServiceDialog";
 import { CATEGORY_INFO, getCategoryCount, type CategoryInfo } from "@/data/customerData";
 import { toCategoryInfo } from "@/features/categories/adapter";
 import { isOptimizable } from "@/lib/image";
@@ -62,20 +63,22 @@ const buildCards = (categories: CategoryInfo[], liveCounts: Record<string, numbe
 
 function ServiceCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="aspect-[16/10] animate-pulse bg-muted" />
-      <div className="relative px-5 pb-5 pt-9">
-        <div className="absolute -top-6 right-5 h-12 w-12 animate-pulse rounded-xl bg-muted ring-4 ring-card" />
-        <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-        <div className="mt-3 h-3.5 w-full animate-pulse rounded bg-muted" />
-        <div className="mt-2 h-3.5 w-4/5 animate-pulse rounded bg-muted" />
-        <div className="mt-5 h-4 w-24 animate-pulse rounded bg-muted" />
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm">
+      <div className="h-40 animate-pulse bg-muted" />
+      <div className="p-4">
+        <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+        <div className="mt-2.5 h-3.5 w-full animate-pulse rounded bg-muted" />
+        <div className="mt-4 flex justify-between border-t border-border/50 pt-3">
+          <div className="h-4 w-16 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-14 animate-pulse rounded bg-muted" />
+        </div>
       </div>
     </div>
   );
 }
 
 export default function ServicesGrid() {
+  const [reqOpen, setReqOpen] = useState(false);
   const apiCats = useCatalogCategories();
   const isLoading = USE_BACKEND_CATEGORIES && apiCats.isPending;
   const categories = useMemo(
@@ -88,26 +91,27 @@ export default function ServicesGrid() {
   );
 
   return (
-    <section className="bg-muted/60 py-16 sm:py-20">
+    <section className="relative overflow-hidden bg-gradient-to-b from-muted/50 via-background to-muted/30 py-14 sm:py-18">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-            <span className="h-0.5 w-6 rounded-full bg-primary" /> Categories <span className="h-0.5 w-6 rounded-full bg-primary" />
+          <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+            <Sparkles className="h-3 w-3" /> Categories
           </p>
           <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
-            Browse by Service Category.
+            Browse by Service Category
           </h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            Pick a category to explore service types or jump straight into available services.
+          <p className="mt-2.5 text-sm text-muted-foreground sm:text-base">
+            Pick a category to explore service types or jump straight into bookable services.
           </p>
         </div>
 
         {isLoading ? (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => <ServiceCardSkeleton key={i} />)}
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => <ServiceCardSkeleton key={i} />)}
           </div>
         ) : CARDS.length === 0 ? (
-          <div className="mt-12">
+          <div className="mt-10">
             <EmptyState
               icon={Layers}
               title="No categories available yet"
@@ -120,77 +124,75 @@ export default function ServicesGrid() {
             />
           </div>
         ) : (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {CARDS.map((c) => {
-              const Icon = c.icon;
-              return (
-                <article
-                  key={c.key}
-                  className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image
-                      src={c.image}
-                      alt={c.title}
-                      fill
-                      unoptimized={!isOptimizable(c.image)}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                    <span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-foreground backdrop-blur">
-                      {c.meta}
-                    </span>
-                  </div>
-                  <div className="relative px-5 pb-5 pt-9">
-                    <div className="absolute -top-6 right-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg ring-4 ring-card transition-transform duration-300 group-hover:-translate-y-1">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground">
-                      <Link href={c.detailsHref} className="transition-colors hover:text-primary">{c.title}</Link>
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CARDS.map((c) => (
+              <article
+                key={c.key}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-primary/60 hover:shadow-[0_18px_36px_-12px_rgba(227,11,23,0.22)]"
+              >
+                <Link href={c.detailsHref} className="relative block h-40 overflow-hidden bg-muted">
+                  <Image
+                    src={c.image}
+                    alt={c.title}
+                    fill
+                    unoptimized={!isOptimizable(c.image)}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-90" />
+                </Link>
+
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h3 className="text-[17px] font-extrabold tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary">
+                      <Link href={c.detailsHref} className="line-clamp-1">{c.title}</Link>
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{c.text}</p>
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-foreground/75">{c.text}</p>
                     {c.subcategories.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        {c.subcategories.slice(0, 3).map((sub) => (
+                        {c.subcategories.slice(0, 2).map((sub) => (
                           <Link
                             key={sub}
                             href={`/services?category=${encodeURIComponent(c.title)}&search=${encodeURIComponent(sub)}`}
-                            className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                            className="max-w-full truncate rounded-md border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                           >
                             {sub}
                           </Link>
                         ))}
-                        {c.subcategories.length > 3 && (
-                          <span className="px-1 py-0.5 text-[11px] font-medium text-muted-foreground">+{c.subcategories.length - 3} more</span>
-                        )}
                       </div>
                     )}
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <Button asChild variant="outline" size="sm" className="rounded-xl font-semibold">
-                        <Link href={c.detailsHref}>View Details</Link>
-                      </Button>
-                      <Button asChild size="sm" className="gap-1 rounded-xl font-semibold">
-                        <Link href={c.href}>
-                          Explore Services <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </Button>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/75">{c.meta}</span>
+                    <div className="flex items-center gap-3">
+                      <Link href={c.detailsHref} className="text-foreground/70 transition-colors hover:text-foreground">
+                        Details
+                      </Link>
+                      <Link href={c.href} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                        Explore <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
                     </div>
                   </div>
-                </article>
-              );
-            })}
+                </div>
+                <div className="h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-primary via-primary/70 to-transparent transition-transform duration-300 group-hover:scale-x-100" />
+              </article>
+            ))}
           </div>
         )}
 
-        <div className="mt-10 text-center">
-          <Button asChild size="lg" className="rounded-full px-8 font-semibold shadow-md">
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Button asChild size="lg" className="rounded-full px-7 font-semibold shadow-md">
             <Link href="/categories">
               View All Categories <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
+          <Button variant="outline" size="lg" className="rounded-full px-6 text-sm font-medium" onClick={() => setReqOpen(true)}>
+            Can&apos;t find a service? Request one
+          </Button>
         </div>
       </div>
+      <RequestServiceDialog open={reqOpen} onOpenChange={setReqOpen} />
     </section>
   );
 }
