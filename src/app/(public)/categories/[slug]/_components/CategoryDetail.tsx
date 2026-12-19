@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ChevronRight, Layers, Search, Sparkles, Tag } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Layers, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PublicContainer, SectionHeading } from "@/components/customer/PageHeader";
 import { ServiceCard } from "@/components/customer/ServiceCard";
