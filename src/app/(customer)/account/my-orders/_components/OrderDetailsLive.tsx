@@ -34,7 +34,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
   const [reschedOpen, setReschedOpen] = useState(false);
   const [disputeOpen, setDisputeOpen] = useState(false);
 
-  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-96 w-full rounded-2xl" /></AccountPage>;
+  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-96 w-full rounded-xl" /></AccountPage>;
   if (q.isError) {
     if (statusOf(q.error) === 404) return <AccountPage><EmptyState icon={FileText} title="Order not found" description="This order doesn't exist or isn't yours." action={<Button asChild><Link href="/account/my-orders">Back to orders</Link></Button>} /></AccountPage>;
     return <AccountPage><ErrorBox message={q.error.message} onRetry={() => q.refetch()} retrying={q.isFetching} /></AccountPage>;
@@ -61,7 +61,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
 
       {o.pendingReschedule && <PendingRescheduleNote r={o.pendingReschedule} />}
       {o.completionCode && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"><Banknote className="h-5 w-5" /></span>
             <div className="text-sm">
@@ -85,7 +85,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="flex gap-4 rounded-xl border border-border bg-card p-5">
             <Thumb src={o.service.image} size={96} />
             <div className="min-w-0">
               {o.service.category && <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{o.service.category.name}</p>}
@@ -95,7 +95,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
           </section>
 
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Schedule & location</h2>
               <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
                 <li className="flex gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0" /><span className="text-foreground">{shortDate(o.date)}</span></li>
@@ -103,13 +103,13 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
                 {o.address && <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-medium text-foreground">{o.address.label}</span><br />{addressLine(o.address)}</span></li>}
               </ul>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Your notes</h2>
               <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{o.notes || "No special instructions."}</p>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Timeline</h2>
             {events.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No activity yet.</p> : (
               <ol className="mt-4">
@@ -130,7 +130,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Provider</h2>
             <div className="mt-3 flex items-center gap-3">
               <Thumb src={o.provider.logoUrl} size={48} />
@@ -166,7 +166,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
             <Button asChild variant="outline" className="mt-4 w-full"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message provider</Link></Button>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Price summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-muted-foreground">Service price</dt><dd>{formatCurrency(o.amount)}</dd></div>
@@ -181,7 +181,7 @@ export default function OrderDetailsLive({ orderId }: { orderId: string }) {
 
           {USE_BACKEND_PAYMENTS && <OrderPaymentPanel order={o} />}
 
-          <section className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="space-y-2 rounded-xl border border-border bg-card p-5">
             <h2 className="mb-1 text-sm font-semibold">Actions</h2>
             {o.scheduledAt && modifiable && <Button variant="outline" className="w-full justify-start" onClick={() => downloadOrderIcs(o)}><CalendarPlus />Add to calendar</Button>}
             {canReschedule && <Button variant="outline" className="w-full justify-start" onClick={() => setReschedOpen(true)}><CalendarClock />Reschedule</Button>}

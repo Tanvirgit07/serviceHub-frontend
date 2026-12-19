@@ -87,7 +87,7 @@ export function LocationModal({ value, onChange, open, onOpenChange }: PickerPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[88vh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:rounded-2xl">
+      <DialogContent className="flex max-h-[88vh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:rounded-md">
         <DialogHeader className="space-y-1 border-b border-border px-5 pb-4 pt-5 text-left sm:px-6">
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -256,7 +256,7 @@ export function LocationField({
           "group flex items-center gap-2 text-left transition-colors",
           variant === "field"
             ? "h-12 w-full rounded-lg px-3 text-sm hover:bg-muted/60"
-            : "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm shadow-sm hover:border-primary/50",
+            : "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm hover:border-primary/50",
           className
         )}
       >

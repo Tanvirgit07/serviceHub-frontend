@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import {
-  Banknote, CalendarDays, CheckCircle2, ClipboardList, DollarSign, MessageCircle, Percent, PlusCircle, ShieldCheck, Sparkles, Star as StarIcon, Timer, ArrowRight,
+  Banknote, CalendarDays, CheckCircle2, ClipboardList, DollarSign, MessageCircle, Percent, PlusCircle, Sparkles, Star as StarIcon, Timer, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +13,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatCard } from "@/components/customer/StatCard";
 import { Stars } from "@/components/customer/Stars";
 import { Panel } from "@/components/provider-p2/Panel";
-import { AreaTrend, Donut } from "@/components/provider-p2/charts";
+import { BarCompare, Donut } from "@/components/provider-p2/charts";
 import { getStoredServices, type Service } from "@/data/servicesData";
 import { getStoredOrders, type OrderItem } from "@/data/ordersData";
 import { monthlyEarnings, useFinance } from "@/data/provider/financeData";
-import { PROVIDER_REVIEWS } from "@/data/provider/reviewsData";
 import { formatCurrency, formatDate, getInitials } from "@/data/customerData";
+import { useProviderReviewList } from "@/features/reviews/hooks";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardOrders } from "./live/useDashboardOrders";
 import UpcomingJobsLive from "./live/UpcomingJobsLive";
 import { useDashboardMoney } from "./live/useDashboardMoney";
@@ -46,10 +47,13 @@ export default function DashboardOverview() {
 
   const live = useDashboardOrders();
   const money = useDashboardMoney();
+  const reviewsQ = useProviderReviewList({ page: 1, limit: 3 });
   const name = session?.user?.name || "Service Partner";
   const pending = live.on ? { length: live.counts?.PENDING ?? 0 } : orders.filter((o) => o.status === "PENDING");
   const upcoming = orders.filter((o) => o.status === "PENDING" || o.status === "CONFIRMED").sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
-  const avgRating = PROVIDER_REVIEWS.reduce((s, r) => s + r.rating, 0) / PROVIDER_REVIEWS.length;
+  const ratingAvg = reviewsQ.data?.meta.summary.ratingAvg ?? 0;
+  const ratingCount = reviewsQ.data?.meta.summary.ratingCount ?? 0;
+  const recentReviews = reviewsQ.data?.items ?? [];
   const completedPct = PROFILE_STEPS.filter((s) => s.done).length / PROFILE_STEPS.length;
 
   const revenue = useMemo(() => monthlyEarnings(finance.txns, 6), [finance.txns]);
@@ -63,27 +67,26 @@ export default function DashboardOverview() {
   return (
     <div className="w-full space-y-6 p-6">
       {/* welcome */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-red-700 to-red-950 p-6 text-primary-foreground shadow-sm sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold"><ShieldCheck className="h-3.5 w-3.5" />Verified provider</span>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Welcome back, {name.split(" ")[0]}! 👋</h1>
-            <p className="text-sm text-primary-foreground/80">
-              {pending.length > 0 ? `You have ${pending.length} booking request${pending.length > 1 ? "s" : ""} waiting for your response.` : "No pending requests — a great time to add a new service."}
+      <div className="rounded-xl bg-slate-900 p-6 text-white sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">Welcome back, {name.split(" ")[0]}</h1>
+            <p className="mt-1 max-w-md text-sm text-slate-300">
+              {pending.length > 0
+                ? `You have ${pending.length} booking request${pending.length > 1 ? "s" : ""} waiting for your response.`
+                : "No pending requests — a great time to add a new service."}
             </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button asChild size="sm" variant="secondary" className="gap-1.5 rounded-xl"><Link href="/provider/p_orders"><ClipboardList className="h-4 w-4" />Review requests</Link></Button>
-              <Button asChild size="sm" variant="outline" className="gap-1.5 rounded-xl border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link href="/provider/p_services/create"><PlusCircle className="h-4 w-4" />Add service</Link></Button>
-            </div>
           </div>
-          <div className="w-full rounded-2xl bg-white/10 p-4 backdrop-blur lg:w-72">
-            <div className="flex items-center justify-between text-xs font-semibold"><span>Profile strength</span><span>{Math.round(completedPct * 100)}%</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-white" style={{ width: `${completedPct * 100}%` }} /></div>
-            <ul className="mt-3 space-y-1.5 text-[11px]">
-              {PROFILE_STEPS.map((s) => <li key={s.label} className={`flex items-center gap-1.5 ${s.done ? "text-primary-foreground/80" : "font-semibold"}`}><CheckCircle2 className={`h-3.5 w-3.5 ${s.done ? "" : "opacity-40"}`} />{s.label}</li>)}
-            </ul>
-            <Link href="/provider/p_profile" className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold underline-offset-2 hover:underline">Complete profile <ArrowRight className="h-3 w-3" /></Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="lg" className="h-10 rounded-lg bg-white px-5 text-sm font-semibold text-slate-900 shadow-none hover:bg-slate-100">
+              <Link href="/provider/p_orders">
+                Review requests
+                <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-10 rounded-lg border-white/25 bg-transparent px-4 text-sm font-semibold text-white hover:bg-white/10 hover:text-white">
+              <Link href="/provider/p_services/create">Add service</Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -96,7 +99,13 @@ export default function DashboardOverview() {
             ? <StatCard label="Earned this month" value={money.loading || money.error ? "--" : formatCurrency(money.thisMonth)} hint={money.error ? "Could not load" : money.deltaPct === null ? "After platform commission" : `${money.deltaPct >= 0 ? "▲" : "▼"} ${Math.abs(money.deltaPct)}% vs last month`} icon={DollarSign} tone="emerald" />
             : <StatCard label="Revenue this month" value={formatCurrency(finance.balances.thisMonth)} hint={`${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last month`} icon={DollarSign} tone="emerald" />}
         <StatCard label="Total orders" value={live.on ? live.total : orders.length} hint={`${pending.length} pending`} icon={ClipboardList} tone="blue" />
-        <StatCard label="Average rating" value={avgRating.toFixed(1)} hint={`${PROVIDER_REVIEWS.length} reviews`} icon={StarIcon} tone="amber" />
+        <StatCard
+          label="Average rating"
+          value={reviewsQ.isLoading ? "--" : ratingCount > 0 ? ratingAvg.toFixed(1) : "–"}
+          hint={`${ratingCount} review${ratingCount === 1 ? "" : "s"}`}
+          icon={StarIcon}
+          tone="amber"
+        />
         {money.on
           ? <StatCard label="Available balance" value={money.loading || money.error ? "--" : formatCurrency(money.available)} hint={money.error ? "Could not load" : "Ready to withdraw"} icon={Banknote} tone="neutral" />
           : <StatCard label="Response rate" value="96%" hint="Avg. reply in 18 min" icon={Percent} tone="neutral" />}
@@ -107,10 +116,10 @@ export default function DashboardOverview() {
         {(!live.on || money.on) && <Panel className="lg:col-span-2" title="Revenue" description="Net earnings, last 6 months"
           action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_earnings">Details <ArrowRight className="h-3 w-3" /></Link></Button>}>
           {money.on
-            ? money.loading ? <div className="h-60 animate-pulse rounded-2xl bg-muted/70" />
+            ? money.loading ? <div className="h-60 animate-pulse rounded-xl bg-muted/70" />
               : money.error ? <div className="py-10 text-center text-sm text-muted-foreground">Could not load your earnings. <button type="button" className="font-semibold text-primary hover:underline" onClick={money.retry}>Try again</button></div>
-              : <AreaTrend data={money.chart} money series={[{ key: "earned", label: "Earned" }]} height={240} />
-            : <AreaTrend data={revenue} money series={[{ key: "net", label: "Net earnings" }]} height={240} />}
+              : <BarCompare data={money.chart} money series={[{ key: "earned", label: "Earned", color: "#10b981" }]} height={240} />
+            : <BarCompare data={revenue} money series={[{ key: "net", label: "Net earnings", color: "#10b981" }]} height={240} />}
         </Panel>}
         <Panel className={live.on && !money.on ? "lg:col-span-3" : undefined} title="Orders by status">
           <Donut data={statusData} colors={["#10b981", "#3b82f6", "#f59e0b", "#f43f5e"]} />
@@ -126,7 +135,7 @@ export default function DashboardOverview() {
               {upcoming.slice(0, 5).map((o) => (
                 <li key={o.id}>
                   <Link href={`/provider/p_orders/${o.id}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-muted/40">
-                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
                       <span className="text-[10px] font-bold uppercase">{new Date(`${o.scheduledDate}T00:00:00`).toLocaleDateString("en-US", { month: "short" })}</span>
                       <span className="text-lg font-bold leading-none">{new Date(`${o.scheduledDate}T00:00:00`).getDate()}</span>
                     </div>
@@ -143,42 +152,102 @@ export default function DashboardOverview() {
           )}
         </Panel>
 
-        {/* quick actions */}
-        <Panel title="Quick actions">
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { href: "/provider/p_services/create", label: "Add service", icon: PlusCircle },
-              { href: "/provider/p_calendar", label: "View calendar", icon: CalendarDays },
-              { href: "/provider/p_earnings", label: "Withdraw", icon: Banknote },
-              { href: "/provider/p_messages", label: "Messages", icon: MessageCircle },
-            ].map((a) => (
-              <Link key={a.label} href={a.href} className="group flex flex-col items-center gap-2 rounded-2xl border border-border p-4 text-center text-xs font-semibold transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><a.icon className="h-5 w-5" /></span>
-                {a.label}
-              </Link>
-            ))}
-          </div>
-          <div className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
-            <p className="flex items-center gap-1.5 font-semibold text-foreground"><Sparkles className="h-3.5 w-3.5 text-primary" />{services.filter((s) => s.availability).length} active services</p>
-            <p className="mt-1">Available balance: <b className="text-foreground">{money.on ? (money.loading || money.error ? "--" : formatCurrency(money.available)) : formatCurrency(finance.balances.available)}</b></p>
-          </div>
-        </Panel>
+        {/* profile strength + quick actions */}
+        <div className="space-y-6">
+          <Panel
+            title="Profile strength"
+            description="Complete your profile to build customer trust"
+            action={
+              <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                {Math.round(completedPct * 100)}%
+              </span>
+            }
+          >
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${completedPct * 100}%` }} />
+            </div>
+            <ul className="mt-4 space-y-2 text-xs">
+              {PROFILE_STEPS.map((s) => (
+                <li key={s.label} className={`flex items-center gap-2 ${s.done ? "text-muted-foreground" : "font-semibold text-foreground"}`}>
+                  <CheckCircle2 className={`h-4 w-4 shrink-0 ${s.done ? "text-emerald-600" : "text-muted-foreground/40"}`} />
+                  <span>{s.label}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/provider/p_profile" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline">
+              Complete profile <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Panel>
+
+          <Panel title="Quick actions">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { href: "/provider/p_services/create", label: "Add service", icon: PlusCircle },
+                { href: "/provider/p_calendar", label: "View calendar", icon: CalendarDays },
+                { href: "/provider/p_earnings", label: "Withdraw", icon: Banknote },
+                { href: "/provider/p_messages", label: "Messages", icon: MessageCircle },
+              ].map((a) => (
+                <Link key={a.label} href={a.href} className="group flex flex-col items-center gap-2 rounded-lg border border-border/80 p-4 text-center text-xs font-semibold transition-colors hover:border-slate-400 dark:hover:border-slate-600">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-foreground transition-colors group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-slate-100 dark:group-hover:text-slate-900"><a.icon className="h-4 w-4" /></span>
+                  {a.label}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-4 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
+              <p className="flex items-center gap-1.5 font-semibold text-foreground"><Sparkles className="h-3.5 w-3.5 text-emerald-600" />{services.filter((s) => s.availability).length} active services</p>
+              <p className="mt-1">Available balance: <b className="text-foreground">{money.on ? (money.loading || money.error ? "--" : formatCurrency(money.available)) : formatCurrency(finance.balances.available)}</b></p>
+            </div>
+          </Panel>
+        </div>
       </div>
 
       {/* recent reviews */}
-      <Panel title="Recent reviews" action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_reviews">All reviews <ArrowRight className="h-3 w-3" /></Link></Button>}>
-        <div className="grid gap-4 md:grid-cols-3">
-          {PROVIDER_REVIEWS.slice(0, 3).map((r) => (
-            <div key={r.id} className="rounded-2xl border border-border p-4">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9"><AvatarImage src={r.avatar} alt={r.customer} /><AvatarFallback className="bg-primary/10 text-[11px] font-bold text-primary">{getInitials(r.customer)}</AvatarFallback></Avatar>
-                <div className="min-w-0"><p className="truncate text-sm font-semibold">{r.customer}</p><Stars value={r.rating} /></div>
-              </div>
-              <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted-foreground">“{r.comment}”</p>
-              <p className="mt-2 truncate text-[11px] font-medium">{r.service} · {formatDate(r.date, { day: "numeric", month: "short" })}</p>
+      <Panel title="Recent reviews" className="border-0" action={<Button asChild variant="ghost" size="sm" className="gap-1 text-xs"><Link href="/provider/p_reviews">All reviews <ArrowRight className="h-3 w-3" /></Link></Button>}>
+        {reviewsQ.isLoading ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 rounded-lg" />
+            ))}
+          </div>
+        ) : reviewsQ.isError ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            Could not load recent reviews.{" "}
+            <button type="button" className="font-semibold text-primary hover:underline" onClick={() => reviewsQ.refetch()}>
+              Try again
+            </button>
+          </p>
+        ) : recentReviews.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <StarIcon className="h-5 w-5" />
             </div>
-          ))}
-        </div>
+            <p className="mt-3 text-sm font-semibold text-foreground">No reviews yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Customer reviews from completed orders will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-3">
+            {recentReviews.map((r) => (
+              <div key={r.id} className="rounded-lg bg-muted/35 p-4">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-9 w-9">
+                    {r.customer.avatarUrl && <AvatarImage src={r.customer.avatarUrl} alt={r.customer.name} />}
+                    <AvatarFallback className="bg-muted text-[11px] font-bold text-foreground">{getInitials(r.customer.name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{r.customer.name}</p>
+                    <Stars value={r.rating} />
+                  </div>
+                </div>
+                {r.text && <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted-foreground">“{r.text}”</p>}
+                <p className="mt-2 truncate text-[11px] font-medium text-muted-foreground">
+                  {r.service.title} · {formatDate(r.createdAt, { day: "numeric", month: "short" })}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </Panel>
     </div>
   );

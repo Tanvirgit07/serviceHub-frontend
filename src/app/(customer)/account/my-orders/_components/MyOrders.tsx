@@ -37,7 +37,7 @@ export default function MyOrders() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
           {TABS.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors", tab === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors", tab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
               {t === "ALL" ? "All" : t.toLowerCase()}
               <span className={cn("rounded-full px-1.5 text-[10px]", tab === t ? "bg-primary-foreground/20" : "bg-muted")}>{counts(t)}</span>
             </button>
@@ -53,7 +53,7 @@ export default function MyOrders() {
         <EmptyState icon={ShoppingBag} title="No orders found" description="Try another filter or book your first service." action={<Button asChild><Link href="/services">Explore services</Link></Button>} />
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>{["Order", "Service", "Provider", "Date", "Amount", "Status", ""].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Amount" ? "pr-8 lg:pr-12" : h === "Status" ? "pl-8 lg:pl-12" : ""}`}>{h}</th>)}</tr>
@@ -79,7 +79,7 @@ export default function MyOrders() {
 
           <div className="space-y-3 md:hidden">
             {list.map((o) => (
-              <div key={o.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <div key={o.id} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex gap-3">
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted"><Image src={o.serviceImage} alt="" fill sizes="56px" className="object-cover" /></div>
                   <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm font-semibold">{o.serviceTitle}</p><p className="text-[11px] text-muted-foreground">{o.orderNumber} · {o.provider.name}</p></div>

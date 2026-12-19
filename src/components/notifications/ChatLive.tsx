@@ -135,7 +135,7 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
     return (
       <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
         <div className="max-w-[80%]">
-          <div className={cn("whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed", mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card")}>{m.body}</div>
+          <div className={cn("whitespace-pre-wrap break-words rounded-xl px-3.5 py-2 text-sm leading-relaxed", mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card")}>{m.body}</div>
           <p className={cn("mt-1 text-[10px] text-muted-foreground", mine && "text-right")}>
             {clock(m.createdAt)}{mine && idx === messages.map((x) => x.senderId === me.id).lastIndexOf(true) ? (m.read ? " · Seen" : " · Sent") : ""}
           </p>
@@ -145,7 +145,7 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
   };
 
   return (
-    <div className={cn("grid min-h-[520px] overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[320px_1fr]", height)}>
+    <div className={cn("grid min-h-[520px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[320px_1fr]", height)}>
       <div className={cn("flex min-h-0 flex-col border-r border-border/60", active && "hidden md:flex")}>
         <div className="border-b border-border/60 p-3">
           <div className="relative">
@@ -167,7 +167,7 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
       <div className={cn("flex min-h-0 flex-col", !active && "hidden md:flex")}>
         {!active ? (
           <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><MessageCircle className="h-6 w-6" /></div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground"><MessageCircle className="h-6 w-6" /></div>
             <h3 className="mt-4 text-base font-semibold">Select a conversation</h3>
             <p className="mt-1 text-sm text-muted-foreground">Pick someone on the left to view your messages.</p>
           </div>

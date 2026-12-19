@@ -37,7 +37,7 @@ const DEFAULT_PREFS = {
 
 function Card({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+    <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <h2 className="text-base font-bold">{title}</h2>
       {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
       <div className="mt-5">{children}</div>
@@ -143,14 +143,16 @@ export default function Settings() {
     <AccountPage>
       <PageHeader title="Account Settings" description="Control your security, notifications and privacy." />
 
-      <div className="flex gap-1.5 overflow-x-auto rounded-xl bg-muted p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/80 bg-muted/50 p-1">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-all",
-              tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
+              tab === t.id
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             <t.icon className="h-3.5 w-3.5" />{t.label}
@@ -161,20 +163,20 @@ export default function Settings() {
       {tab === "security" && (
         <>
           <Card title="Change password" description="Use a strong password you don't use elsewhere.">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
-              <form onSubmit={changePassword} className="grid content-start gap-5">
-                <div className="space-y-2">
-                  <Label htmlFor="pw-cur" className="text-sm font-semibold">Current password</Label>
-                  <Input id="pw-cur" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="Enter your current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
+              <form onSubmit={changePassword} className="grid content-start gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="pw-cur" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current password</Label>
+                  <Input id="pw-cur" type={showPw ? "text" : "password"} className="h-10 rounded-lg border-border/80 bg-muted/35 text-sm focus-visible:bg-background" placeholder="Enter your current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="pw-new" className="text-sm font-semibold">New password</Label>
+                    <Label htmlFor="pw-new" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">New password</Label>
                     <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
                       {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{showPw ? "Hide" : "Show"}
                     </button>
                   </div>
-                  <Input id="pw-new" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="At least 8 characters" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
+                  <Input id="pw-new" type={showPw ? "text" : "password"} className="h-10 rounded-lg border-border/80 bg-muted/35 text-sm focus-visible:bg-background" placeholder="At least 8 characters" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
                   {pw.next && (
                     <div className="space-y-1.5 pt-1">
                       <div className="flex gap-1.5">
@@ -186,25 +188,29 @@ export default function Settings() {
                     </div>
                   )}
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pw-conf" className="text-sm font-semibold">Confirm new password</Label>
-                  <Input id="pw-conf" type={showPw ? "text" : "password"} className="h-12 rounded-xl text-base" placeholder="Re-enter the new password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+                <div className="space-y-1.5">
+                  <Label htmlFor="pw-conf" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Confirm new password</Label>
+                  <Input id="pw-conf" type={showPw ? "text" : "password"} className="h-10 rounded-lg border-border/80 bg-muted/35 text-sm focus-visible:bg-background" placeholder="Re-enter the new password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
                 </div>
-                <Button type="submit" size="lg" disabled={USE_BACKEND_ACCOUNT && changePasswordMutation.isPending} className="h-12 w-full gap-2 rounded-xl text-sm font-semibold sm:w-fit sm:px-8">
+                <Button
+                  type="submit"
+                  disabled={USE_BACKEND_ACCOUNT && changePasswordMutation.isPending}
+                  className="mt-1 h-10 w-full gap-2 rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 sm:w-fit"
+                >
                   <KeyRound className="h-4 w-4" />Update password
                 </Button>
               </form>
 
               {/* Password guide */}
-              <aside className="self-start rounded-2xl border border-border/70 bg-muted/40 p-6">
+              <aside className="self-start rounded-xl border border-border/70 bg-muted/35 p-5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-5 w-5" /></span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"><ShieldCheck className="h-4 w-4" /></span>
                   <div>
                     <p className="text-sm font-bold">Keep your account safe</p>
                     <p className="text-xs text-muted-foreground">Your password should meet these rules</p>
                   </div>
                 </div>
-                <ul className="mt-5 space-y-3">
+                <ul className="mt-4 space-y-2.5">
                   {[
                     { ok: pw.next.length >= 8, label: "At least 8 characters" },
                     { ok: /[A-Z]/.test(pw.next) && /[a-z]/.test(pw.next), label: "Upper and lower case letters" },
@@ -212,16 +218,16 @@ export default function Settings() {
                     { ok: /[^A-Za-z0-9]/.test(pw.next), label: "At least one symbol (e.g. ! @ #)" },
                     { ok: !!pw.confirm && pw.next === pw.confirm, label: "Both passwords match" },
                   ].map((r) => (
-                    <li key={r.label} className={cn("flex items-center gap-3 text-sm transition-colors", r.ok ? "font-medium text-foreground" : "text-muted-foreground")}>
-                      <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors", r.ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-border bg-background")}>
-                        {r.ok && <Check className="h-3 w-3" />}
+                    <li key={r.label} className={cn("flex items-center gap-2.5 text-xs transition-colors", r.ok ? "font-medium text-foreground" : "text-muted-foreground")}>
+                      <span className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors", r.ok ? "border-emerald-500 bg-emerald-500 text-white" : "border-border bg-background")}>
+                        {r.ok && <Check className="h-2.5 w-2.5" />}
                       </span>
                       {r.label}
                     </li>
                   ))}
                 </ul>
-                <div className="mt-6 flex items-start gap-3 rounded-xl border border-border/70 bg-background p-4 text-xs leading-relaxed text-muted-foreground">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
+                <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-border/70 bg-background p-3.5 text-xs leading-relaxed text-muted-foreground">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" />
                   Never share your password with anyone, including ServiceHub support. We will never ask for it.
                 </div>
               </aside>
@@ -363,7 +369,7 @@ export default function Settings() {
       )}
 
       {tab === "danger" && (
-        <section className="space-y-4 rounded-2xl border border-rose-500/30 bg-rose-500/[0.03] p-5 sm:p-6">
+        <section className="space-y-4 rounded-xl border border-rose-500/30 bg-rose-500/[0.03] p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-base font-bold text-rose-600"><AlertTriangle className="h-4 w-4" />Danger zone</h2>
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
             <div><p className="text-sm font-semibold">Log out</p><p className="text-xs text-muted-foreground">Sign out of ServiceHub on this device.</p></div>

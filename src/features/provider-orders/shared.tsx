@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Banknote, Check, CheckCircle2, Loader2, Play, Users, UserX, X } from "lucide-react";
+import { AlertCircle, Banknote, Check, CheckCircle2, Eye, Loader2, MoreVertical, Play, Users, UserX, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -86,21 +87,21 @@ export function ReasonDialog({ open, onOpenChange, title, description, confirmLa
   const invalid = trimmed.length < 3;
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) { setReason(""); setTouched(false); } } }}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><X className="h-5 w-5" /></div>
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-destructive/10 text-destructive"><X className="h-5 w-5" /></div>
           <DialogTitle className="text-lg font-bold">{title}</DialogTitle>
           <DialogDescription className="text-sm">{description}</DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
           <label htmlFor="order-reason" className="text-sm font-semibold text-foreground">Reason (the customer will see this)</label>
           <textarea id="order-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} onBlur={() => setTouched(true)} placeholder="For example: we are fully booked on that day"
-            className="w-full rounded-xl border border-border/70 bg-muted/20 p-3 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15" />
+            className="w-full rounded-md border border-border/80 bg-muted/20 p-3 text-sm outline-hidden focus:border-primary focus:ring-1 focus:ring-primary" />
           {touched && invalid && <p className="text-xs text-destructive">Please write at least 3 characters.</p>}
         </div>
-        <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-0">
-          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-10 rounded-xl">Back</Button>
-          <Button variant="destructive" disabled={busy} onClick={() => { setTouched(true); if (!invalid) onConfirm(trimmed); }} className="h-10 rounded-xl">
+        <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-2">
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-9 rounded-md">Back</Button>
+          <Button variant="destructive" disabled={busy} onClick={() => { setTouched(true); if (!invalid) onConfirm(trimmed); }} className="h-9 rounded-md">
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{confirmLabel}
           </Button>
         </DialogFooter>
@@ -115,7 +116,7 @@ function CashCodeDialog({ open, onOpenChange, busy, order, error, onConfirm }: {
   const valid = /^\d{4}$/.test(code);
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) setCode(""); } }}>
-      <DialogContent>
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Banknote className="h-5 w-5 text-emerald-600" />Complete cash job {orderNo(order.number)}</DialogTitle>
           <DialogDescription>Collect <span className="font-semibold text-foreground">{money(order.total)}</span> in cash from the customer, then ask for the 4-digit code shown on their order page. This proves the job is done and paid.</DialogDescription>
@@ -129,8 +130,8 @@ function CashCodeDialog({ open, onOpenChange, busy, order, error, onConfirm }: {
           <p className="text-xs text-muted-foreground">Customer not available or no code? Do not complete the job — contact support.</p>
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-10 rounded-xl">Back</Button>
-          <Button disabled={busy || !valid} onClick={() => onConfirm(code)} className="h-10 gap-1.5 rounded-xl">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm &amp; complete</Button>
+          <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="h-9 rounded-md">Back</Button>
+          <Button disabled={busy || !valid} onClick={() => onConfirm(code)} className="h-9 gap-1.5 rounded-md">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Confirm &amp; complete</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -164,7 +165,7 @@ function AcceptAssignDialog({ open, onOpenChange, busy, order, onConfirm }: {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!busy) { onOpenChange(o); if (!o) { setStaffId(""); setHelperIds([]); } } }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-emerald-600" />Accept &amp; assign {orderNo(order.number)}</DialogTitle>
           <DialogDescription>Select a Lead Staff member (and optional co-workers). The service&apos;s staff pool is split equally among everyone assigned.</DialogDescription>
@@ -251,11 +252,23 @@ const REJECT_BTN = "gap-1.5 rounded-xl border-rose-200 text-rose-600 hover:bg-ro
  * Buttons allowed for the order's current status. Used by the list, the details page and the calendar.
  * `size` controls button height; one request at a time (all buttons are disabled while it runs).
  */
-export function OrderActions({ order, size = "sm", onDone, className }: { order: ApiOrder; size?: "sm" | "lg"; onDone?: () => void; className?: string }) {
+export function OrderActions({ order, size = "sm", onDone, className, compact = false, detailsHref }: {
+  order: ApiOrder; size?: "sm" | "lg"; onDone?: () => void; className?: string; compact?: boolean; detailsHref?: string;
+}) {
   const act = useOrderAction();
   const [dialog, setDialog] = useState<"accept" | "decline" | "cancel" | "code" | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [menuOpen]);
   const busy = act.isPending;
-  const h = size === "lg" ? "h-11 px-5" : "h-10 px-3.5";
+  const h = size === "lg" ? "h-11 px-5" : "h-9 px-3.5";
   const run = (a: Parameters<typeof act.mutate>[0]) => act.mutate(a, { onSuccess: () => { setDialog(null); onDone?.(); } });
   // A cash job asks for the customer's code first; everything else completes straight away.
   const complete = () => { if (order.completionCodeRequired) { act.reset(); setDialog("code"); } else run({ id: order.id, kind: "complete" }); };
@@ -270,12 +283,81 @@ export function OrderActions({ order, size = "sm", onDone, className }: { order:
   const noShowWhy = !started ? "You can mark a no-show only after the booked time has passed." : undefined;
   const num = orderNo(order.number);
 
+  const hasMenuItems = order.status === "PENDING" || order.status === "CONFIRMED";
+
   return (
     <>
       <div className={cn("flex flex-wrap items-center gap-2", className)}>
+        {compact ? (
+          <div className="flex w-full items-center gap-2">
+            {order.status === "PENDING" && (
+              <Button disabled={busy} onClick={handleAccept} className="h-9 flex-1 gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700">
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}Accept
+              </Button>
+            )}
+            {order.status === "CONFIRMED" && (
+              <span title={payWhy} className="flex-1">
+                <Button disabled={busy || waitingOnlinePay || needsStaffBeforeStart} onClick={() => run({ id: order.id, kind: "start" })} className="h-9 w-full gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900">
+                  <Play className="h-3.5 w-3.5" />Start job
+                </Button>
+              </span>
+            )}
+            {order.status === "IN_PROGRESS" && (
+              <span title={payWhy} className="flex-1">
+                <Button disabled={busy || waitingOnlinePay} onClick={complete} className="h-9 w-full gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900">
+                  {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}Complete
+                </Button>
+              </span>
+            )}
+            {detailsHref && (
+              <Button asChild variant="outline" size="sm" className={cn("h-9 gap-1.5 rounded-md px-3 text-xs font-semibold", !hasMenuItems && order.status !== "IN_PROGRESS" && "flex-1")}>
+                <Link href={detailsHref}><Eye className="h-3.5 w-3.5" />Details</Link>
+              </Button>
+            )}
+            {hasMenuItems && (
+              <div ref={menuRef} className="relative shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="More order actions"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="h-9 w-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+                {menuOpen && (
+                  <div role="menu" className="absolute right-0 top-10 z-30 w-56 rounded-md border border-border bg-card p-1 shadow-md">
+                    {order.status === "PENDING" && (
+                      <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuOpen(false); setDialog("decline"); }} className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-2 text-left text-xs font-medium text-destructive transition-colors hover:bg-destructive/10">
+                        <X className="h-3.5 w-3.5 shrink-0" />Decline booking
+                      </button>
+                    )}
+                    {order.status === "CONFIRMED" && (
+                      <>
+                        <button type="button" role="menuitem" disabled={busy || waitingOnlinePay || needsStaffBeforeStart} title={payWhy} onClick={() => { setMenuOpen(false); complete(); }} className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />Mark completed
+                        </button>
+                        <button type="button" role="menuitem" disabled={busy || !started} title={noShowWhy} onClick={() => { setMenuOpen(false); run({ id: order.id, kind: "noShow" }); }} className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50">
+                          <UserX className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />Mark no-show
+                        </button>
+                        <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuOpen(false); setDialog("cancel"); }} className="flex w-full items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-2 text-left text-xs font-medium text-destructive transition-colors hover:bg-destructive/10">
+                          <X className="h-3.5 w-3.5 shrink-0" />Cancel booking
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
         {order.status === "PENDING" && (
           <>
-            <Button disabled={busy} onClick={handleAccept} className={cn(h, "gap-1.5 rounded-xl bg-emerald-600 text-sm text-white hover:bg-emerald-700")}>
+            <Button disabled={busy} onClick={handleAccept} className={cn(h, "gap-1.5 rounded-lg bg-emerald-600 text-sm text-white hover:bg-emerald-700")}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Accept
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => setDialog("decline")} className={cn(h, REJECT_BTN, "text-sm")}><X className="h-4 w-4" />Decline</Button>
@@ -284,26 +366,28 @@ export function OrderActions({ order, size = "sm", onDone, className }: { order:
         {order.status === "CONFIRMED" && (
           <>
             <span title={payWhy}>
-              <Button disabled={busy || waitingOnlinePay || needsStaffBeforeStart} onClick={() => run({ id: order.id, kind: "start" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><Play className="h-4 w-4" />Start job</Button>
+              <Button disabled={busy || waitingOnlinePay || needsStaffBeforeStart} onClick={() => run({ id: order.id, kind: "start" })} className={cn(h, "gap-1.5 rounded-lg text-sm")}><Play className="h-4 w-4" />Start job</Button>
             </span>
             <span title={payWhy}>
-              <Button disabled={busy || waitingOnlinePay || needsStaffBeforeStart} onClick={complete} variant="outline" className={cn(h, "gap-1.5 rounded-xl text-sm")}><CheckCircle2 className="h-4 w-4" />Complete</Button>
+              <Button disabled={busy || waitingOnlinePay || needsStaffBeforeStart} onClick={complete} variant="outline" className={cn(h, "gap-1.5 rounded-lg text-sm")}><CheckCircle2 className="h-4 w-4" />Complete</Button>
             </span>
             <span title={noShowWhy}>
-              <Button variant="outline" disabled={busy || !started} onClick={() => run({ id: order.id, kind: "noShow" })} className={cn(h, "gap-1.5 rounded-xl text-sm")}><UserX className="h-4 w-4" />No-show</Button>
+              <Button variant="outline" disabled={busy || !started} onClick={() => run({ id: order.id, kind: "noShow" })} className={cn(h, "gap-1.5 rounded-lg text-sm")}><UserX className="h-4 w-4" />No-show</Button>
             </span>
             <Button variant="outline" disabled={busy} onClick={() => setDialog("cancel")} className={cn(h, REJECT_BTN, "text-sm")}><X className="h-4 w-4" />Cancel</Button>
           </>
         )}
         {order.status === "IN_PROGRESS" && (
           <span title={payWhy}>
-            <Button disabled={busy || waitingOnlinePay} onClick={complete} className={cn(h, "gap-1.5 rounded-xl text-sm")}>
+            <Button disabled={busy || waitingOnlinePay} onClick={complete} className={cn(h, "gap-1.5 rounded-lg text-sm")}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}Complete
             </Button>
           </span>
         )}
+          </>
+        )}
         {waitingOnlinePay && (
-          <span className="rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700">
+          <span className="rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700">
             Waiting for customer payment
           </span>
         )}

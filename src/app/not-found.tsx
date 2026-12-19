@@ -15,7 +15,7 @@ export default function NotFound() {
         </p>
         <Button
           asChild
-          className="mt-8 bg-white text-[#0F3D61] hover:bg-gray-100 font-semibold rounded-xl px-6 py-2 shadow-md transition-all duration-200"
+          className="mt-8 bg-white text-[#0F3D61] hover:bg-gray-100 font-semibold rounded-xl px-6 py-2 transition-all duration-200"
         >
           <Link href="/" className="flex items-center gap-2">
             <Home className="h-4 w-4" />

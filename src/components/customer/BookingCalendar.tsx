@@ -99,7 +99,7 @@ export function BookingCalendar({
               aria-pressed={selected}
               className={cn(
                 "relative flex aspect-square items-center justify-center rounded-xl text-sm font-medium transition-all",
-                selected && "bg-primary font-bold text-primary-foreground shadow-md shadow-primary/30",
+                selected && "bg-primary font-bold text-primary-foreground shadow-primary/30",
                 !selected && !disabled && "hover:bg-primary/10 hover:text-primary",
                 disabled && "cursor-not-allowed text-muted-foreground/40",
                 isToday && !selected && "ring-1 ring-primary/40"

@@ -64,7 +64,7 @@ export function SlotPicker({ serviceId, date, value, onChange }: { serviceId: st
                     key={s.start} type="button" disabled={!s.available} onClick={() => onChange(s)} aria-pressed={on} aria-label={`Time slot ${s.label}${s.available ? "" : `, ${slotReasonText(s)}`}`}
                     className={cn(
                       "relative flex flex-col items-center justify-center rounded-xl border px-3 py-2 text-[13px] font-semibold tabular-nums transition-all",
-                      on ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                      on ? "border-primary bg-primary text-primary-foreground shadow-primary/25"
                         : s.available ? "border-border bg-background hover:border-primary/50 hover:bg-primary/5"
                         : "cursor-not-allowed border-dashed border-border bg-muted/40 text-muted-foreground"
                     )}

@@ -4,13 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, Pencil, ShieldCheck, Star, Trash2 } from "lucide-react";
+import { Loader2, MessageSquare, Pencil, ShieldCheck, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
+import { StatCard } from "@/components/customer/StatCard";
 import { EmptyState } from "@/components/customer/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Stars, StarPicker } from "@/components/customer/Stars";
 import { formatDate } from "@/data/customerData";
 import { useMyPendingReviews, useMyReviews, useReviewMutations } from "@/features/reviews/hooks";
@@ -60,15 +62,45 @@ export default function MyReviewsLive() {
 
   const heading = target?.review?.service.title ?? target?.order?.service.title;
   const failed = mine.isError || pendingQ.isError;
+  const avgRating = reviews.length
+    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+    : "–";
 
   return (
     <AccountPage>
       <PageHeader title="My Reviews" description="Share feedback on completed services and manage what you've written." />
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-muted-foreground">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <StatCard
+          label="Published reviews"
+          value={mine.data?.meta.total ?? reviews.length}
+          hint="Verified orders"
+          icon={MessageSquare}
+        />
+        <StatCard
+          label="Waiting for review"
+          value={pendingQ.data?.meta.total ?? pending.length}
+          hint="Completed services"
+          icon={Pencil}
+          tone="amber"
+        />
+        <StatCard
+          label="Average rating given"
+          value={avgRating}
+          hint="Out of 5.0"
+          icon={Star}
+          tone="emerald"
+        />
+      </div>
+
+      <div className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-muted/35 p-3.5 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-        Only customers with a completed order can leave a review — this keeps ratings genuine and helpful for everyone.
-        {windowDays > 0 ? ` You can edit or delete a review for ${windowDays} day${windowDays === 1 ? "" : "s"} after posting it.` : " Reviews can't be edited after posting."}
+        <span>
+          Only customers with a completed order can leave a review — this keeps ratings genuine and helpful for everyone.
+          {windowDays > 0
+            ? ` You can edit or delete a review for ${windowDays} day${windowDays === 1 ? "" : "s"} after posting it.`
+            : " Reviews can't be edited after posting."}
+        </span>
       </div>
 
       {failed && (
@@ -78,21 +110,38 @@ export default function MyReviewsLive() {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold">Waiting for your review <span className="ml-1 text-muted-foreground">({pendingQ.data?.meta.total ?? 0})</span></h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-foreground">
+            Waiting for your review <span className="ml-1 font-normal text-muted-foreground">({pendingQ.data?.meta.total ?? 0})</span>
+          </h2>
+        </div>
         {pendingQ.isLoading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3.5 rounded-xl border border-border/80 bg-card p-4">
+                <Skeleton className="h-14 w-14 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+                <Skeleton className="h-9 w-24 shrink-0 rounded-lg" />
+              </div>
+            ))}
+          </div>
         ) : pending.length === 0 ? (
           <EmptyState icon={Star} title="Nothing to review" description="Completed orders you haven't reviewed will appear here." />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {pending.map((o) => (
-              <div key={o.orderId} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
-                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted"><Thumb src={o.service.image} alt={o.service.title} size={64} /></div>
+              <div key={o.orderId} className="flex items-center gap-3.5 rounded-xl border border-border/80 bg-card p-4 transition-colors hover:border-border">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted"><Thumb src={o.service.image} alt={o.service.title} size={56} /></div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{o.service.title}</p>
-                  <p className="truncate text-xs text-muted-foreground">{o.provider.name}{o.completedAt ? ` · ${formatDate(o.completedAt)}` : ""} · {o.number}</p>
+                  <p className="truncate text-sm font-semibold text-foreground">{o.service.title}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{o.provider.name}{o.completedAt ? ` · ${formatDate(o.completedAt)}` : ""} · {o.number}</p>
                 </div>
-                <Button size="sm" onClick={() => openWrite(o)}>Write review</Button>
+                <Button size="sm" className="h-9 shrink-0 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" onClick={() => openWrite(o)}>
+                  Write review
+                </Button>
               </div>
             ))}
           </div>
@@ -100,41 +149,58 @@ export default function MyReviewsLive() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold">Your reviews <span className="ml-1 text-muted-foreground">({mine.data?.meta.total ?? 0})</span></h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-foreground">
+            Your reviews <span className="ml-1 font-normal text-muted-foreground">({mine.data?.meta.total ?? 0})</span>
+          </h2>
+        </div>
         {mine.isLoading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+          <div className="space-y-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex gap-4 rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+                <Skeleton className="hidden h-16 w-16 shrink-0 rounded-lg sm:block" />
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : reviews.length === 0 ? (
           <EmptyState icon={Star} title="No reviews yet" description="Your published reviews will show up here." />
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
-              <article key={r.id} className="flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-                <div className="relative hidden h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:block"><Thumb src={r.service.image} alt={r.service.title} size={80} /></div>
+              <article key={r.id} className="flex gap-4 rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+                <div className="relative hidden h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted sm:block"><Thumb src={r.service.image} alt={r.service.title} size={64} /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{r.service.title}</p>
-                      <p className="text-xs text-muted-foreground">{r.provider.name} · {formatDate(r.createdAt)}{r.editedAt ? " (edited)" : ""} · {r.order.number}</p>
+                      <p className="truncate text-sm font-semibold text-foreground">{r.service.title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{r.provider.name} · {formatDate(r.createdAt)}{r.editedAt ? " (edited)" : ""} · {r.order.number}</p>
                     </div>
                     {r.canEdit && (
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(r)} aria-label="Edit review"><Pencil className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => setDeleting(r)} aria-label="Delete review"><Trash2 className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => openEdit(r)} aria-label="Edit review"><Pencil className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeleting(r)} aria-label="Delete review"><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     )}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <Stars value={r.rating} />
-                    {r.status !== "VISIBLE" && <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600">Under review — not public</span>}
+                    <span className="text-xs font-semibold tabular-nums text-foreground">{r.rating.toFixed(1)}</span>
+                    {r.status !== "VISIBLE" && <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-600">Under review — not public</span>}
                   </div>
-                  {r.text && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{r.text}</p>}
+                  {r.text && <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{r.text}</p>}
                   {r.reply && (
-                    <div className="mt-3 rounded-xl border-l-4 border-primary bg-primary/5 p-3">
+                    <div className="mt-3.5 rounded-lg border-l-2 border-primary bg-muted/40 p-3.5">
                       <p className="text-[11px] font-bold uppercase tracking-wide text-primary">Reply from {r.provider.name}</p>
-                      <p className="mt-1 whitespace-pre-line text-sm">{r.reply.text}</p>
+                      <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{r.reply.text}</p>
                     </div>
                   )}
-                  {!r.canEdit && <p className="mt-2 text-[11px] text-muted-foreground">The edit window for this review has ended.</p>}
+                  {!r.canEdit && <p className="mt-2.5 text-[11px] text-muted-foreground">The edit window for this review has ended.</p>}
                 </div>
               </article>
             ))}
@@ -143,7 +209,7 @@ export default function MyReviewsLive() {
       </section>
 
       <Dialog open={!!target} onOpenChange={(o) => !o && !busy && setTarget(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{target?.review ? "Edit review" : "Write a review"}</DialogTitle>
             <DialogDescription>{heading}</DialogDescription>
@@ -163,7 +229,7 @@ export default function MyReviewsLive() {
       </Dialog>
 
       <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Delete this review?</DialogTitle>
             <DialogDescription>This will remove your review of {deleting?.service.title}. A deleted review can&apos;t be replaced with a new one for the same order.</DialogDescription>

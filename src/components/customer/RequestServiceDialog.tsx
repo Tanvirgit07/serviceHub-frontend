@@ -82,7 +82,7 @@ export function RequestServiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !createReq.isPending && onOpenChange(v)}>
-      <DialogContent className="sm:max-w-lg rounded-2xl">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />

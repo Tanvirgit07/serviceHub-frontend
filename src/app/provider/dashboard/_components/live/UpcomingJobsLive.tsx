@@ -16,7 +16,7 @@ export default function UpcomingJobsLive({ loading, error, retry, orders }: { lo
       {orders.map((o) => (
         <li key={o.id}>
           <Link href={`/provider/p_orders/${o.id}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-muted/40">
-            <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
               <span className="text-[10px] font-bold uppercase">{fmtDay(o.date, { month: "short" })}</span>
               <span className="text-lg font-bold leading-none">{o.date ? Number(o.date.slice(8, 10)) : "-"}</span>
             </div>

@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="h-72 w-full animate-pulse rounded-2xl bg-muted" />}>
+    <Suspense fallback={<div className="h-72 w-full animate-pulse rounded-xl bg-muted" />}>
       <ResetPasswordForm />
     </Suspense>
   );

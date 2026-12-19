@@ -72,7 +72,7 @@ export default function Transactions() {
     toast.success(`Exported ${filtered.length} transactions`);
   };
 
-  const trigger = "h-12 rounded-xl text-sm";
+  const trigger = "h-10 rounded-lg text-sm";
 
   return (
     <DashboardPage>
@@ -82,7 +82,7 @@ export default function Transactions() {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Transactions</h1>
           <p className="mt-1 text-sm text-muted-foreground">Every payment, fee, refund and payout on your account.</p>
         </div>
-        <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm" onClick={exportCsv} disabled={!filtered.length}><Download className="h-4 w-4" />Export CSV</Button>
+        <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={exportCsv} disabled={!filtered.length}><Download className="h-4 w-4" />Export CSV</Button>
       </div>
 
       {/* Stats */}
@@ -93,11 +93,11 @@ export default function Transactions() {
       </div>
 
       {/* Toolbar */}
-      <div className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+      <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search reference or description..." aria-label="Search transactions" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+            <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search reference or description..." aria-label="Search transactions" className="h-10 rounded-lg bg-muted/30 pl-11 pr-11 text-sm" />
             {q && (
               <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>
             )}
@@ -128,7 +128,7 @@ export default function Transactions() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
         {ready && rows.length === 0 ? (
           <div className="p-8"><EmptyState icon={Receipt} title="No transactions found" description="Try changing the filters or search term." /></div>
         ) : (
@@ -145,7 +145,7 @@ export default function Transactions() {
                 {rows.map((t) => (
                   <tr key={t.id} className="border-b border-border/50 transition-colors last:border-0 hover:bg-muted/30">
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">{formatDate(t.date)}</td>
-                    <td className="px-4 py-4"><span className={cn("inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold", TYPE_TONE[t.type])}>{TXN_TYPE_LABEL[t.type]}</span></td>
+                    <td className="px-4 py-4"><span className={cn("inline-flex whitespace-nowrap rounded-lg px-3 py-1 text-xs font-bold", TYPE_TONE[t.type])}>{TXN_TYPE_LABEL[t.type]}</span></td>
                     <td className="whitespace-nowrap px-4 py-4 font-mono text-xs text-foreground/80">{t.reference}</td>
                     <td className="max-w-[280px] truncate px-4 py-4 text-sm text-foreground">{t.description}</td>
                     <td className={cn("whitespace-nowrap px-4 py-4 text-right text-base font-bold", t.amount >= 0 ? "text-emerald-600" : "text-rose-600")}>

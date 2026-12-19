@@ -37,7 +37,7 @@ export default function DashboardOverview() {
 
   return (
     <AccountPage>
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-red-900 p-6 text-white shadow-lg sm:p-8">
+      <div className="relative overflow-hidden rounded-xl bg-slate-900 p-6 text-white sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-red-500/25 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -58,11 +58,11 @@ export default function DashboardOverview() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Next booking</h2>
             {next ? (
               <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <span className="text-[11px] font-bold tracking-wider opacity-70">{monthDay(next.scheduledDate).month}</span>
                   <span className="text-3xl font-bold leading-none">{monthDay(next.scheduledDate).day}</span>
                 </div>
@@ -81,7 +81,7 @@ export default function DashboardOverview() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Recent orders</h2><Link href="/account/my-orders" className="text-xs font-medium text-muted-foreground hover:text-foreground">View all →</Link></div>
             <ul className="mt-3 divide-y divide-border/60">
               {recent.map((o) => (
@@ -100,7 +100,7 @@ export default function DashboardOverview() {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Orders by status</h2>
             <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-muted">
               {(Object.keys(BAR) as (keyof typeof BAR)[]).map((k) => count(k) > 0 && <div key={k} className={BAR[k]} style={{ width: `${(count(k) / Math.max(orders.length, 1)) * 100}%` }} />)}
@@ -112,7 +112,7 @@ export default function DashboardOverview() {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Notifications</h2><Link href="/account/notifications" className="text-xs font-medium text-muted-foreground hover:text-foreground">All →</Link></div>
             <ul className="mt-3 space-y-1">
               {INITIAL_NOTIFICATIONS.slice(0, 4).map((n) => (
@@ -132,7 +132,7 @@ export default function DashboardOverview() {
         <h2 className="mb-3 text-sm font-semibold">Quick actions</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {QUICK.map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-all hover:border-slate-400 dark:hover:border-slate-600">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-5 w-5" /></div>
               <span className="text-sm font-medium">{label}</span>
             </Link>

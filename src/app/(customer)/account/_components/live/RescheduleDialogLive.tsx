@@ -42,7 +42,7 @@ export function RescheduleDialogLive({ order, open, onOpenChange, onDone, onForb
 
   return (
     <Dialog open={open} onOpenChange={(v) => !m.isPending && onOpenChange(v)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Reschedule {order?.number}</DialogTitle>
           <DialogDescription>Pick a new date and time. Your provider must approve the change — until then your current time stays.</DialogDescription>
@@ -50,7 +50,7 @@ export function RescheduleDialogLive({ order, open, onOpenChange, onDone, onForb
         {order && (
           <div className="space-y-4">
             <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">Current time: <span className="font-semibold text-foreground">{order.date} · {order.slot}</span></p>
-            <div className="rounded-2xl border border-border bg-muted/30 p-4"><BookingCalendar value={date} onChange={(d) => { setDate(d); setSlot(null); }} min={min} max={max} /></div>
+            <div className="rounded-xl border border-border bg-muted/30 p-4"><BookingCalendar value={date} onChange={(d) => { setDate(d); setSlot(null); }} min={min} max={max} /></div>
             <div><Label className="mb-2 block text-sm">Available times</Label><SlotPicker serviceId={order.service.id} date={date} value={slot?.start ?? ""} onChange={setSlot} /></div>
             <div><Label htmlFor="rs-note" className="text-sm">Note to provider <span className="font-normal text-muted-foreground">(optional)</span></Label><Textarea id="rs-note" maxLength={500} className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)} /></div>
           </div>

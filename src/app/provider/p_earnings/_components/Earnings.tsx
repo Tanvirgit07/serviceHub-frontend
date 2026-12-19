@@ -35,21 +35,21 @@ export default function Earnings() {
           <p className="mt-1 text-sm text-muted-foreground">Your balance, income trends and which services earn the most.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="outline" className="h-11 rounded-xl px-5 text-sm"><Link href="/provider/p_transactions">View transactions</Link></Button>
-          <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm" onClick={() => setOpen(true)}><Banknote className="h-4 w-4" />Withdraw</Button>
+          <Button asChild variant="outline" className="h-10 rounded-lg px-5 text-sm"><Link href="/provider/p_transactions">View transactions</Link></Button>
+          <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => setOpen(true)}><Banknote className="h-4 w-4" />Withdraw</Button>
         </div>
       </div>
 
       {/* Hero balance + stats */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70 p-6 text-primary-foreground shadow-md sm:p-8">
+        <div className="relative overflow-hidden rounded-xl bg-slate-900 p-6 text-primary-foreground sm:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-52 w-52 rounded-full bg-black/10" />
           <div className="relative">
             <p className="flex items-center gap-2 text-sm font-medium text-primary-foreground/85"><Wallet className="h-4 w-4" />Available balance</p>
             <p className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatCurrency(f.balances.available)}</p>
             <p className="mt-2 text-sm text-primary-foreground/80">Ready to withdraw any time above $20.</p>
-            <Button onClick={() => setOpen(true)} className="mt-6 h-11 gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-black shadow-sm hover:bg-white/90">
+            <Button onClick={() => setOpen(true)} className="mt-6 h-11 gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-black hover:bg-white/90">
               <Banknote className="h-4 w-4" />Withdraw now
             </Button>
           </div>
@@ -98,7 +98,7 @@ export default function Earnings() {
         <BarCompare layout="vertical" money height={Math.max(240, byService.slice(0, 8).length * 42)} data={byService.slice(0, 8).map((s) => ({ label: s.service.length > 22 ? `${s.service.slice(0, 22)}…` : s.service, gross: s.gross }))} series={[{ key: "gross", label: "Gross revenue" }]} />
       </FinPanel>
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-primary/20 bg-primary/5 p-5 text-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-5 text-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <p className="text-muted-foreground">Payouts go out automatically on your schedule — or withdraw any time above $20.</p>
         <Button asChild variant="outline" className="h-10 w-fit gap-1.5 rounded-xl bg-background"><Link href="/provider/p_payouts">Manage payouts <ArrowUpRight className="h-4 w-4" /></Link></Button>
       </div>

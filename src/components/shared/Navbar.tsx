@@ -218,7 +218,7 @@ export default function Navbar() {
 
                 {/* Dropdown Panel */}
                 {popoverOpen && (
-                  <div className="absolute right-0 top-10 z-50 w-48 rounded-lg border border-border bg-background shadow-lg py-1">
+                  <div className="absolute right-0 top-10 z-50 w-60 rounded-lg border border-border bg-background shadow-lg py-1">
                     {/* User info */}
                     <div className="px-4 py-2 border-b border-border">
                       <p className="text-sm font-medium text-foreground truncate">
@@ -230,6 +230,15 @@ export default function Navbar() {
                     </div>
 
                     {/* Menu items */}
+                    <Link
+                      href={isProvider ? "/provider/dashboard" : isStaff ? "/staff" : "/account"}
+                      onClick={() => setPopoverOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
+                      Dashboard
+                    </Link>
+
                     <Link
                       href="/account/profile"
                       onClick={() => setPopoverOpen(false)}
@@ -270,13 +279,13 @@ export default function Navbar() {
               <Button asChild variant="ghost" size="sm" className="font-semibold">
                 <Link href="/signin">Sign In</Link>
               </Button>
-              <Button asChild size="sm" className="hidden rounded-full px-4 font-semibold shadow-sm lg:inline-flex">
+              <Button asChild size="sm" className="hidden rounded-lg px-4 font-semibold shadow-sm lg:inline-flex">
                 <a href={`tel:${CONTACT_PHONE.replace(/[^+\d]/g, "")}`}>
                   <Phone className="h-3.5 w-3.5" />
                   {CONTACT_PHONE}
                 </a>
               </Button>
-              <Button asChild size="sm" className="rounded-full px-4 font-semibold shadow-sm lg:hidden">
+              <Button asChild size="sm" className="rounded-lg px-4 font-semibold shadow-sm lg:hidden">
                 <Link href="/services">
                   Book a Service
                   <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -380,6 +389,17 @@ export default function Navbar() {
                           <Link href="/staff">
                             <LayoutDashboard className="h-4 w-4" />
                             Staff Portal
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
+
+                    {!isProvider && !isStaff && (
+                      <SheetClose asChild>
+                        <Button asChild variant="outline" className="w-full justify-start gap-2">
+                          <Link href="/account">
+                            <LayoutDashboard className="h-4 w-4" />
+                            Dashboard
                           </Link>
                         </Button>
                       </SheetClose>

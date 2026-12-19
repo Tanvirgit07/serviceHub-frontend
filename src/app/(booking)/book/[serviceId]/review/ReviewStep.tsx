@@ -56,7 +56,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
   useEffect(() => { if (hydrated) setCouponInput(draft.coupon); }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ready || !hydrated || status === "loading") {
-    return <div className="container mx-auto space-y-4 px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-8 w-full" /><Skeleton className="h-72 w-full rounded-2xl" /></div>;
+    return <div className="container mx-auto space-y-4 px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-8 w-full" /><Skeleton className="h-72 w-full rounded-lg" /></div>;
   }
   if (!service) return <MissingService />;
 
@@ -146,7 +146,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
           {/* Service + price details together */}
           <Card title="Service & price details" description="What you are booking and what it costs." icon={Receipt} action={<EditLink />}>
             <div className="flex flex-col gap-5 sm:flex-row">
-              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:aspect-auto sm:h-32 sm:w-48">
+              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-auto sm:h-32 sm:w-48">
                 <Image src={service.imageUrl} alt={service.title} fill sizes="200px" className="object-cover" />
                 <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-neutral-800">{service.category}</span>
               </div>
@@ -182,7 +182,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
               </div>
 
               {/* price breakdown */}
-              <div className="rounded-xl bg-muted/50 p-4">
+              <div className="rounded-lg bg-muted/50 p-4">
                 <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Price details</p>
                 <PriceRows {...pricing} />
               </div>
@@ -204,7 +204,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
           <Card title="Job details" description="What you asked the provider to do." icon={ClipboardList} action={<EditLink />}>
             <p className="text-sm leading-relaxed">{draft.requirements || <span className="text-muted-foreground">No requirements added.</span>}</p>
             {draft.notes && (
-              <p className="mt-3 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground"><span className="font-semibold text-foreground">Special instructions: </span>{draft.notes}</p>
+              <p className="mt-3 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground"><span className="font-semibold text-foreground">Special instructions: </span>{draft.notes}</p>
             )}
             {draft.attachments.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">{draft.attachments.map((n) => <span key={n} className="rounded-full bg-muted px-2.5 py-1 text-[11px]">{n}</span>)}</div>
@@ -214,11 +214,11 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
           {/* Cancellation */}
           <Card title="Cancellation policy" icon={ShieldCheck}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-4">
                 <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">More than 24 hours before</p>
                 <p className="mt-1 text-xs text-muted-foreground">Free cancellation. Nothing is charged.</p>
               </div>
-              <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-4">
                 <p className="text-sm font-bold text-amber-700 dark:text-amber-400">Within 24 hours</p>
                 <p className="mt-1 text-xs text-muted-foreground">A small fee may apply, depending on the provider&apos;s policy.</p>
               </div>
@@ -228,7 +228,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
 
         {/* Confirm panel */}
         <SummaryCard title="Confirm your request">
-          <div className="rounded-xl bg-primary/5 p-4">
+          <div className="rounded-lg bg-primary/5 p-4">
             <p className="text-xs font-medium text-muted-foreground">Total to pay after acceptance</p>
             <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight">{formatCurrency(pricing.total)}</p>
             {pricing.discount > 0 && <p className="mt-1 text-xs font-semibold text-emerald-600">You save {formatCurrency(pricing.discount)}</p>}
@@ -240,14 +240,14 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
             <p className="flex items-start gap-2"><Home className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="font-semibold">{address}</span></p>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3 text-xs transition-colors hover:bg-muted/40">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border p-3 text-xs transition-colors hover:bg-muted/40">
             <input type="checkbox" className="mt-0.5 accent-primary" checked={draft.termsAccepted} onChange={(e) => { update({ termsAccepted: e.target.checked }); setTermsError(false); }} />
             <span>I agree to the <Link href="/terms" className="font-semibold underline">Terms</Link> and the cancellation policy.</span>
           </label>
           {termsError && <p className="-mt-2 text-[11px] font-medium text-rose-600">Please accept the terms to continue.</p>}
 
           {status === "unauthenticated" ? (
-            <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+            <div className="space-y-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
               <p className="flex items-center gap-2 text-sm font-bold"><LogIn className="h-4 w-4 text-primary" />Sign in to submit your request</p>
               <p className="text-xs text-muted-foreground">Your selections are saved. You&apos;ll come right back here.</p>
               <div className="flex gap-2">
@@ -256,7 +256,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
               </div>
             </div>
           ) : (
-            <Button size="lg" className="w-full gap-2 rounded-xl font-semibold shadow-md" disabled={submitting} onClick={confirm}>
+            <Button size="lg" className="w-full gap-2 rounded-lg font-semibold" disabled={submitting} onClick={confirm}>
               <CheckCircle2 className="h-4 w-4" />{submitting ? "Submitting…" : "Confirm booking request"}
             </Button>
           )}
@@ -273,7 +273,7 @@ export default function ReviewStep({ serviceId }: { serviceId: string }) {
 
 function InfoTile({ icon: Icon, label, value, sub, className }: { icon: React.ElementType; label: string; value: string; sub?: string; className?: string }) {
   return (
-    <div className={`flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3.5 ${className ?? ""}`}>
+    <div className={`flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-3.5 ${className ?? ""}`}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
       <div className="min-w-0">
         <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>

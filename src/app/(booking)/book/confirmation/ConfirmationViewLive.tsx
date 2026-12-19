@@ -25,7 +25,7 @@ export default function ConfirmationViewLive() {
   // The booking is submitted — clear the saved draft once we know the order exists.
   useEffect(() => { if (order) reset(); }, [order?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (q.isLoading) return <div className="mx-auto w-full max-w-2xl px-4 py-10"><Skeleton className="h-96 rounded-2xl" /></div>;
+  if (q.isLoading) return <div className="container mx-auto px-4 py-10 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-lg" /></div>;
   if (q.isError || !order) {
     const missing = !orderId || statusOf(q.error) === 404;
     return (
@@ -48,9 +48,9 @@ export default function ConfirmationViewLive() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
+    <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
       <BookingStepper current={2} />
-      <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+      <div className="mt-8 rounded-lg border border-border bg-card p-6 text-center sm:p-8">
         <div className="mx-auto flex h-16 w-16 animate-in zoom-in-50 items-center justify-center rounded-full bg-emerald-500/10 duration-500">
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white"><Check className="h-6 w-6" /></div>
         </div>
@@ -61,7 +61,7 @@ export default function ConfirmationViewLive() {
             : <>Your request was sent to <span className="font-semibold text-foreground">{order.provider.name}</span>. It is <span className="font-semibold text-foreground">not confirmed yet</span> — the provider must accept it first.</>}
         </p>
 
-        <div className="mt-6 grid gap-3 rounded-xl bg-muted/60 p-4 text-left text-sm sm:grid-cols-2">
+        <div className="mt-6 grid gap-3 rounded-lg bg-muted/60 p-4 text-left text-sm sm:grid-cols-2">
           <div><p className="text-xs text-muted-foreground">Booking reference</p><p className="font-bold">{order.number}</p></div>
           <div><p className="text-xs text-muted-foreground">Status</p><LiveStatusBadge status={order.status} /><p className="mt-1 text-[11px] text-muted-foreground">{order.status === "PENDING" ? "Waiting for the provider to accept" : STATUS_HINT[order.status]}</p></div>
           <div className="sm:col-span-2"><p className="text-xs text-muted-foreground">Service</p><p className="font-semibold">{order.service.title}</p></div>
@@ -71,7 +71,7 @@ export default function ConfirmationViewLive() {
           {order.paymentMethod && <div className="sm:col-span-2"><p className="text-xs text-muted-foreground">Payment method</p><p className="font-semibold">{PAYMENT_LABEL[order.paymentMethod]} · pay after confirmation</p></div>}
         </div>
 
-        <div className="mt-4 rounded-xl border border-border p-4 text-left text-sm">
+        <div className="mt-4 rounded-lg border border-border p-4 text-left text-sm">
           <dl className="space-y-2">
             <div className="flex justify-between"><dt className="text-muted-foreground">Service price</dt><dd className="tabular-nums">{formatCurrency(order.amount)}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Platform fee</dt><dd className="tabular-nums">{formatCurrency(order.platformFee)}</dd></div>

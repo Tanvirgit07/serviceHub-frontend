@@ -53,7 +53,7 @@ export const isReturnedDraft = (s: Pick<OwnerService, "status" | "flagType">) =>
 export function ServiceNotice({ service, action }: { service: OwnerService; action?: React.ReactNode }) {
   if (service.status === "SUSPENDED") {
     return (
-      <div className="flex gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 sm:p-5">
+      <div className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:p-5">
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
         <div className="min-w-0 space-y-1.5">
           <p className="text-sm font-bold text-foreground">This service is suspended</p>
@@ -70,7 +70,7 @@ export function ServiceNotice({ service, action }: { service: OwnerService; acti
   }
   if (isReturnedDraft(service)) {
     return (
-      <div className="flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 sm:p-5">
+      <div className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 sm:p-5">
         <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-sm font-bold text-foreground">{FLAG_TITLE[service.flagType!]}</p>
@@ -87,7 +87,7 @@ export function ServiceNotice({ service, action }: { service: OwnerService; acti
   }
   if (service.status === "PENDING_APPROVAL") {
     return (
-      <div className="flex gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4">
+      <div className="flex gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 p-4">
         <Clock className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" />
         <p className="text-sm text-foreground"><span className="font-bold">Under review.</span> Our team is checking your service. Customers will see it as soon as it is approved.</p>
       </div>
@@ -110,7 +110,7 @@ export function VerifyBanner({ status }: { status?: string }) {
     : status === "REJECTED" ? "Your business verification was not approved."
     : status === "SUSPENDED" ? "Your business is suspended." : "Your business is not verified yet.";
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center">
       <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
       <p className="flex-1 text-sm text-foreground"><span className="font-bold">{text}</span> Until then you can save services as drafts. Nothing is lost, and you can send them for review once you are verified.</p>
       <Button asChild size="sm" variant="outline" className="rounded-xl"><Link href="/provider/p_profile">Open Business Profile</Link></Button>
@@ -120,7 +120,7 @@ export function VerifyBanner({ status }: { status?: string }) {
 
 export function LoadError({ message, onRetry }: { message?: string; onRetry: () => void }) {
   return (
-    <div className="space-y-3 rounded-3xl border border-destructive/20 bg-destructive/5 p-10 text-center">
+    <div className="space-y-3 rounded-xl border border-destructive/20 bg-destructive/5 p-10 text-center">
       <AlertCircle className="mx-auto h-9 w-9 text-destructive" />
       <h3 className="text-lg font-bold text-foreground">We could not load this</h3>
       <p className="mx-auto max-w-md text-sm text-muted-foreground">{message || "Something went wrong. Please check your connection and try again."}</p>
@@ -135,7 +135,7 @@ export function DeleteServiceDialog({ service, onClose, onDeleted }: { service: 
   const close = () => { del.reset(); onClose(); };
   return (
     <Dialog open={Boolean(service)} onOpenChange={(o) => !o && !del.isPending && close()}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-xl sm:max-w-md">
         <DialogHeader>
           <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><AlertCircle className="h-5 w-5" /></div>
           <DialogTitle className="text-lg font-bold">Delete this service?</DialogTitle>

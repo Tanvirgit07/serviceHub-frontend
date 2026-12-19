@@ -225,7 +225,7 @@ export default function Header({
 
           {/* Notifications Dropdown Card */}
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-88 rounded-2xl border border-border bg-card p-3 shadow-lg z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-80 sm:w-88 rounded-md border border-border bg-card p-3 shadow-lg z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between border-b border-border/60 pb-2.5 mb-2 px-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-xs font-bold text-foreground">Notifications</h3>
@@ -315,7 +315,7 @@ export default function Header({
 
           {/* Profile Dropdown Menu */}
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card p-1.5 shadow-lg z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-56 rounded-md border border-border bg-card p-1.5 shadow-lg z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-2 border-b border-border/60 mb-1">
                 <p className="text-xs font-bold text-foreground truncate">
                   {user?.name || "Service Partner"}

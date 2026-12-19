@@ -40,7 +40,7 @@ function SegChip({ s }: { s: Segment }) {
 
 function SideCard({ icon: Icon, title, description, children }: { icon: React.ElementType; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+    <section className="overflow-hidden rounded-xl border border-border/70 bg-card">
       <div className="flex items-start gap-3 border-b border-border/60 bg-muted/30 px-5 py-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
         <div>
@@ -123,9 +123,9 @@ export default function CrmView() {
         {(Object.keys(SEGMENT_LABEL) as Segment[]).map((s) => {
           const st = SEG_STYLE[s]; const Icon = st.icon; const active = seg === s;
           return (
-            <button key={s} onClick={() => setSeg(active ? "ALL" : s)} className={cn("rounded-2xl border bg-card p-4 text-left shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-5", active ? "border-primary ring-2 ring-primary/20" : "border-border/70")}>
+            <button key={s} onClick={() => setSeg(active ? "ALL" : s)} className={cn("rounded-xl border bg-card p-4 text-left transition-all sm:p-5", active ? "border-primary ring-2 ring-primary/20" : "border-border/70")}>
               <div className="flex items-center gap-4">
-                <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", st.tone)}><Icon className="h-5 w-5" /></span>
+                <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl", st.tone)}><Icon className="h-5 w-5" /></span>
                 <div>
                   <p className="text-2xl font-extrabold leading-none text-foreground">{counts[s]}</p>
                   <p className="mt-1 text-xs font-medium text-muted-foreground">{SEGMENT_LABEL[s]} customers</p>
@@ -140,10 +140,10 @@ export default function CrmView() {
       <div className="grid items-start gap-6 xl:grid-cols-3">
         {/* Customers */}
         <div className="space-y-4 xl:col-span-2">
-          <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
+          <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 sm:flex-row sm:items-center sm:p-5">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or tag" aria-label="Search customers" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or tag" aria-label="Search customers" className="h-10 rounded-lg bg-muted/30 pl-11 pr-11 text-sm" />
               {q && (
                 <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>
               )}
@@ -154,14 +154,14 @@ export default function CrmView() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Search className="h-7 w-7" /></div>
+            <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Search className="h-7 w-7" /></div>
               <h3 className="mt-4 text-lg font-bold text-foreground">No customers found</h3>
               <p className="mt-1 text-sm text-muted-foreground">Adjust the segment or search.</p>
               <Button variant="outline" className="mt-5 h-10 rounded-xl" onClick={() => { setQ(""); setSeg("ALL"); }}>Reset filters</Button>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+            <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead>
@@ -213,7 +213,7 @@ export default function CrmView() {
                   const chip = diff < 0 ? "bg-rose-500/10 text-rose-600" : diff <= 3 ? "bg-amber-500/10 text-amber-600" : "bg-blue-500/10 text-blue-600";
                   return (
                     <li key={c.id}>
-                      <button onClick={() => setSelected(c)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background p-3.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/40">
+                      <button onClick={() => setSelected(c)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-background p-3.5 text-left transition-colors hover:border-slate-400 dark:hover:border-slate-600 hover:bg-muted/40">
                         <span className="flex min-w-0 items-center gap-3">
                           <Avatar className="h-10 w-10 shrink-0">{c.avatar && <AvatarImage src={c.avatar} alt={c.name} />}<AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">{getInitials(c.name)}</AvatarFallback></Avatar>
                           <span className="min-w-0"><span className="block truncate text-sm font-semibold">{c.name}</span><span className="text-xs text-muted-foreground">{formatDate(date)}</span></span>
@@ -254,14 +254,14 @@ export default function CrmView() {
 
               <div className="space-y-7 p-6">
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-2xl bg-muted/50 p-4"><p className="text-xl font-extrabold">{selected.totalBookings}</p><p className="text-xs text-muted-foreground">Orders</p></div>
-                  <div className="rounded-2xl bg-muted/50 p-4"><p className="text-xl font-extrabold">{formatCurrency(selected.totalSpent)}</p><p className="text-xs text-muted-foreground">Lifetime</p></div>
-                  <div className="flex flex-col items-center justify-center rounded-2xl bg-muted/50 p-4"><SegChip s={segmentOf(selected)} /><p className="mt-1.5 text-xs text-muted-foreground">Segment</p></div>
+                  <div className="rounded-xl bg-muted/50 p-4"><p className="text-xl font-extrabold">{selected.totalBookings}</p><p className="text-xs text-muted-foreground">Orders</p></div>
+                  <div className="rounded-xl bg-muted/50 p-4"><p className="text-xl font-extrabold">{formatCurrency(selected.totalSpent)}</p><p className="text-xs text-muted-foreground">Lifetime</p></div>
+                  <div className="flex flex-col items-center justify-center rounded-xl bg-muted/50 p-4"><SegChip s={segmentOf(selected)} /><p className="mt-1.5 text-xs text-muted-foreground">Segment</p></div>
                 </div>
 
                 <div className="flex gap-3">
                   <Button className="h-11 flex-1 gap-2 rounded-xl text-sm font-semibold" onClick={() => toast.success(`Message sent to ${selected.name}`)}><MessageSquare className="h-4 w-4" />Send message</Button>
-                  <Button asChild variant="outline" className="h-11 rounded-xl px-5 text-sm"><Link href="/provider/p_messages">Open chat</Link></Button>
+                  <Button asChild variant="outline" className="h-10 rounded-lg px-5 text-sm"><Link href="/provider/p_messages">Open chat</Link></Button>
                 </div>
 
                 <section>
@@ -271,7 +271,7 @@ export default function CrmView() {
                     {(selMeta?.tags ?? []).length === 0 && <span className="text-sm text-muted-foreground">No tags yet</span>}
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <Input value={tagText} onChange={(e) => setTagText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag(selected.id, tagText); } }} placeholder="Add a tag" className="h-11 rounded-xl text-sm" />
+                    <Input value={tagText} onChange={(e) => setTagText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag(selected.id, tagText); } }} placeholder="Add a tag" className="h-10 rounded-lg text-sm" />
                     <Button variant="outline" className="h-11 w-11 shrink-0 rounded-xl p-0" aria-label="Add tag" onClick={() => addTag(selected.id, tagText)}><Plus className="h-4 w-4" /></Button>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">{SUGGESTED_TAGS.filter((t) => !(selMeta?.tags ?? []).includes(t)).slice(0, 5).map((t) => <button key={t} onClick={() => addTag(selected.id, t)} className="rounded-full border border-dashed border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary">+ {t}</button>)}</div>
@@ -280,8 +280,8 @@ export default function CrmView() {
                 <section>
                   <h4 className="text-sm font-bold text-foreground">Next follow-up</h4>
                   <div className="mt-3 flex gap-2">
-                    <Input type="date" value={selMeta?.followUp ?? ""} min={REF_DATE} onChange={(e) => patchMeta(selected.id, { followUp: e.target.value || undefined })} className="h-11 rounded-xl text-sm" />
-                    {selMeta?.followUp && <Button variant="ghost" className="h-11 rounded-xl" onClick={() => patchMeta(selected.id, { followUp: undefined })}>Clear</Button>}
+                    <Input type="date" value={selMeta?.followUp ?? ""} min={REF_DATE} onChange={(e) => patchMeta(selected.id, { followUp: e.target.value || undefined })} className="h-10 rounded-lg text-sm" />
+                    {selMeta?.followUp && <Button variant="ghost" className="h-10 rounded-lg" onClick={() => patchMeta(selected.id, { followUp: undefined })}>Clear</Button>}
                   </div>
                 </section>
 
@@ -292,7 +292,7 @@ export default function CrmView() {
                   <Button className="mt-3 h-10 gap-2 rounded-xl text-sm" onClick={() => addNote(selected.id)}><StickyNote className="h-4 w-4" />Save note</Button>
                   <ul className="mt-4 space-y-2.5">
                     {selNotes.map((n) => (
-                      <li key={n.id} className="flex items-start justify-between gap-3 rounded-2xl bg-amber-500/10 p-4 text-sm">
+                      <li key={n.id} className="flex items-start justify-between gap-3 rounded-xl bg-amber-500/10 p-4 text-sm">
                         <div><p className="leading-relaxed text-foreground">{n.text}</p><p className="mt-1.5 text-xs text-muted-foreground">{formatDate(n.date)}</p></div>
                         <button aria-label="Delete note" className="rounded-lg p-1 text-muted-foreground hover:bg-background/60 hover:text-destructive" onClick={() => setNotes((p) => p.filter((x) => x.id !== n.id))}><Trash2 className="h-4 w-4" /></button>
                       </li>

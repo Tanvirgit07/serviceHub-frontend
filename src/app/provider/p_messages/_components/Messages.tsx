@@ -86,7 +86,7 @@ export default function Messages() {
         </div>
         <div className="grid grid-cols-3 gap-3 sm:w-[480px]">
           {STATS.map((s) => (
-            <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-2xs">
+            <div key={s.label} className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-[18px] w-[18px]" /></span>
               <div className="min-w-0"><p className="text-xl font-extrabold leading-none text-foreground">{s.value}</p><p className="mt-1 truncate text-xs text-muted-foreground">{s.label}</p></div>
             </div>
@@ -94,19 +94,19 @@ export default function Messages() {
         </div>
       </div>
 
-      <div className="grid h-[calc(100vh-18rem)] min-h-[560px] overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs lg:grid-cols-[380px_1fr]">
+      <div className="grid h-[calc(100vh-18rem)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card lg:grid-cols-[380px_1fr]">
         {/* Conversation list */}
         <div className={cn("flex min-h-0 flex-col border-r border-border/70", active && "hidden lg:flex")}>
           <div className="space-y-3 border-b border-border/70 p-4">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customers or orders" aria-label="Search conversations" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customers or orders" aria-label="Search conversations" className="h-10 rounded-lg bg-muted/30 pl-11 pr-11 text-sm" />
               {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>}
             </div>
             <div className="flex gap-1.5">
               {([["all", "All"], ["unread", "Unread"], ["online", "Online"]] as const).map(([id, label]) => (
                 <button key={id} type="button" onClick={() => setFilter(id)}
-                  className={cn("inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-all", filter === id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+                  className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition-all", filter === id ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-background text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600 hover:text-foreground")}>
                   {label}<span className={cn("rounded-full px-1.5 py-0.5 text-xs leading-none", filter === id ? "bg-primary-foreground/20" : "bg-muted")}>{counts[id]}</span>
                 </button>
               ))}
@@ -116,7 +116,7 @@ export default function Messages() {
           <div className="flex-1 overflow-y-auto">
             {list.length === 0 && (
               <div className="p-8 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Search className="h-6 w-6" /></div>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Search className="h-6 w-6" /></div>
                 <p className="mt-3 text-sm font-semibold text-foreground">No conversations found</p>
                 <p className="mt-1 text-xs text-muted-foreground">Try a different search or filter.</p>
               </div>
@@ -150,7 +150,7 @@ export default function Messages() {
         <div className={cn("flex min-h-0 flex-col", !active && "hidden lg:flex")}>
           {!active ? (
             <div className="m-auto max-w-xs p-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary"><MessageCircle className="h-8 w-8" /></div>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle className="h-8 w-8" /></div>
               <h3 className="mt-4 text-lg font-bold text-foreground">Select a conversation</h3>
               <p className="mt-1 text-sm text-muted-foreground">Pick a customer on the left to start chatting.</p>
             </div>
@@ -172,19 +172,19 @@ export default function Messages() {
               <div className="flex-1 space-y-4 overflow-y-auto bg-muted/20 p-5 sm:p-6">
                 {active.messages.map((m) => (
                   <div key={m.id} className={cn("flex", m.from === "provider" ? "justify-end" : "justify-start")}>
-                    <div className={cn("max-w-[78%] rounded-3xl px-4 py-2.5 shadow-sm", m.from === "provider" ? "rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg border border-border bg-card")}>
+                    <div className={cn("max-w-[78%] rounded-lg px-4 py-2.5", m.from === "provider" ? "rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg border border-border bg-card")}>
                       <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p>
                       <p className={cn("mt-1 text-xs", m.from === "provider" ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.time}</p>
                     </div>
                   </div>
                 ))}
-                {typing && <div className="flex"><div className="rounded-3xl rounded-bl-lg border border-border bg-card px-4 py-3.5"><span className="flex gap-1"><i className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" /><i className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" /><i className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" /></span></div></div>}
+                {typing && <div className="flex"><div className="rounded-xl rounded-bl-lg border border-border bg-card px-4 py-3.5"><span className="flex gap-1"><i className="h-2 w-2 animate-bounce rounded-lg bg-muted-foreground" /><i className="h-2 w-2 animate-bounce rounded-lg bg-muted-foreground [animation-delay:150ms]" /><i className="h-2 w-2 animate-bounce rounded-lg bg-muted-foreground [animation-delay:300ms]" /></span></div></div>}
                 <div ref={bottom} />
               </div>
 
               <div className="border-t border-border/70 bg-card p-4">
                 <div className="mb-3 flex flex-wrap gap-2">
-                  {QUICK.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary">{s}</button>)}
+                  {QUICK.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-slate-400 dark:hover:border-slate-600 hover:bg-primary/5 hover:text-primary">{s}</button>)}
                 </div>
                 <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
                   <Button type="button" variant="ghost" size="icon" className="h-12 w-12 shrink-0 rounded-xl" aria-label="Attach file" onClick={() => send("📎 service-photo.jpg")}><Paperclip className="h-5 w-5" /></Button>

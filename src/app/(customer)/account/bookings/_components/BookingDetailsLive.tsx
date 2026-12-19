@@ -23,7 +23,7 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
   const [resched, setResched] = useState(false);
   const [cancel, setCancel] = useState(false);
 
-  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-96 w-full rounded-2xl" /></AccountPage>;
+  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-96 w-full rounded-xl" /></AccountPage>;
   if (q.isError) {
     if (statusOf(q.error) === 404) return <AccountPage><EmptyState icon={FileText} title="Booking not found" action={<Button asChild><Link href="/account/bookings">Back to bookings</Link></Button>} /></AccountPage>;
     return <AccountPage><ErrorBox message={q.error.message} onRetry={() => q.refetch()} retrying={q.isFetching} /></AccountPage>;
@@ -36,10 +36,10 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
     <AccountPage>
       <Link href="/account/bookings" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to bookings</Link>
 
-      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="flex flex-col gap-5 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-col gap-5 bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
           {d && (
-            <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-zinc-900">
+            <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-zinc-900">
               <span className="text-xs font-bold tracking-wider text-emerald-600">{d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</span><span className="text-4xl font-bold leading-none">{d.getDate()}</span><span className="text-[11px] text-zinc-500">{d.toLocaleDateString("en-US", { weekday: "short" })}</span>
             </div>
           )}
@@ -56,7 +56,7 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Service location</h2>
             {o.address ? <p className="mt-3 flex items-start gap-2 text-sm"><Navigation className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><span><span className="font-medium">{o.address.label}</span> · {addressLine(o.address)}</span></p> : <p className="mt-3 text-sm text-muted-foreground">No address on this booking.</p>}
             {o.notes && <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Note: {o.notes}</p>}
@@ -64,7 +64,7 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Provider</h2>
             <div className="mt-3 flex items-center gap-3">
               <Thumb src={o.provider.logoUrl} size={48} />
@@ -100,7 +100,7 @@ export default function BookingDetailsLive({ bookingId }: { bookingId: string })
             <Button asChild variant="outline" className="mt-4 w-full"><Link href={`/account/messages?provider=${o.provider.id}`}><MessageCircle />Message provider</Link></Button>
           </section>
 
-          <section className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="space-y-2 rounded-xl border border-border bg-card p-5">
             <h2 className="mb-1 text-sm font-semibold">Manage booking</h2>
             {editable && o.scheduledAt && <Button variant="outline" className="w-full justify-start" onClick={() => downloadOrderIcs(o)}><CalendarPlus />Add to calendar</Button>}
             {editable && !o.pendingReschedule && rs.allowed && <Button variant="outline" className="w-full justify-start" onClick={() => setResched(true)}><CalendarClock />Reschedule</Button>}

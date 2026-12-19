@@ -33,7 +33,7 @@ export function CancelDialogLive({ order, open, onOpenChange, onDone }: { order:
 
   return (
     <Dialog open={open} onOpenChange={(v) => !cancel.isPending && onOpenChange(v)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Cancel {order?.number}?</DialogTitle>
           <DialogDescription>You can cancel while the order is pending or confirmed.</DialogDescription>

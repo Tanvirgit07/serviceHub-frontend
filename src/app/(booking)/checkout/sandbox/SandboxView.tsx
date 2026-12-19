@@ -23,7 +23,7 @@ const fmtExp = (v: string) => { const d = v.replace(/\D/g, "").slice(0, 4); retu
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-10">
-      <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+      <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
         <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
         <p><span className="font-bold">Test payment gateway (sandbox) — no real money.</span> This page only simulates a payment provider. Never enter a real card or wallet number.</p>
       </div>
@@ -35,7 +35,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Notice({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
     <Shell>
-      <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+      <div className="rounded-lg border border-border bg-card p-6 text-center">
         <h1 className="text-lg font-bold">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{text}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">{children}</div>
@@ -57,7 +57,7 @@ export default function SandboxView() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   if (!USE_BACKEND_PAYMENTS) return <Notice title="Not available" text="The sandbox gateway is only used when online payments are enabled."><Button asChild><Link href="/account/my-orders">My orders</Link></Button></Notice>;
-  if (q.isLoading) return <Shell><Skeleton className="h-96 rounded-2xl" /></Shell>;
+  if (q.isLoading) return <Shell><Skeleton className="h-96 rounded-lg" /></Shell>;
   if (q.isError || !q.data) {
     if (!paymentId || statusOf(q.error) === 404) return <Notice title="Payment not found" text="This payment link is invalid or belongs to another account."><Button asChild><Link href="/account/my-orders">My orders</Link></Button></Notice>;
     return <Notice title="Couldn't load the payment" text={q.error?.message || "Something went wrong."}><Button variant="outline" className="gap-2" onClick={() => q.refetch()} disabled={q.isFetching}><RefreshCw className="h-4 w-4" />Try again</Button></Notice>;
@@ -106,7 +106,7 @@ export default function SandboxView() {
 
   return (
     <Shell>
-      <form onSubmit={pay} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-lg shadow-black/5" noValidate>
+      <form onSubmit={pay} className="space-y-4 rounded-lg border border-border bg-card p-6 shadow-black/5" noValidate>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label} · {p.number}</p>
           <h1 className="mt-1 text-xl font-bold">Pay {formatCurrency(p.amount)}</h1>
@@ -146,7 +146,7 @@ export default function SandboxView() {
           </div>
         )}
 
-        <Button type="submit" className="w-full gap-2 rounded-xl" disabled={complete.isPending}><Lock className="h-4 w-4" />{complete.isPending ? "Processing…" : `Pay ${formatCurrency(p.amount)}`}</Button>
+        <Button type="submit" className="w-full gap-2 rounded-lg" disabled={complete.isPending}><Lock className="h-4 w-4" />{complete.isPending ? "Processing…" : `Pay ${formatCurrency(p.amount)}`}</Button>
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <Link href={`/account/my-orders/${p.order.id}`} className="inline-flex items-center gap-1 hover:text-foreground"><AlertTriangle className="h-3 w-3" />Cancel and go back</Link>
           {session && <span className="truncate pl-2 font-mono">{session}</span>}

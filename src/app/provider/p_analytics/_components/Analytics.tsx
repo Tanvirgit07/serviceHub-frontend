@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 function Kpi({ label, value, delta, icon: Icon }: { label: string; value: string; delta: number; icon: React.ElementType }) {
   const up = delta >= 0;
   return (
-    <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-5">
+    <div className="rounded-xl border border-border/70 bg-card p-4 transition-all sm:p-5">
       <div className="flex items-center justify-between">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
         <span className={cn("inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-xs font-bold", up ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600")}>
           {up ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}{Math.abs(delta)}%
         </span>

@@ -100,7 +100,7 @@ export default function MyReviews() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {pending.map((o) => (
-              <div key={o.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+              <div key={o.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                   <Image src={o.serviceImage} alt={o.serviceTitle} fill sizes="64px" className="object-cover" />
                 </div>
@@ -122,7 +122,7 @@ export default function MyReviews() {
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
-              <article key={r.id} className="flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <article key={r.id} className="flex gap-4 rounded-xl border border-border bg-card p-4">
                 <div className="relative hidden h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:block">
                   <Image src={r.image} alt={r.serviceTitle} fill sizes="80px" className="object-cover" />
                 </div>

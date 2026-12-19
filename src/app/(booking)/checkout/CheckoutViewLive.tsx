@@ -63,7 +63,7 @@ export default function CheckoutViewLive() {
   const method = selected?.method ?? null;
   useEffect(() => { if (chosen && !options.some((o) => o.key === chosen) && !pm.isLoading) setChosen(null); }, [options, chosen, pm.isLoading]);
 
-  if (q.isLoading || pm.isLoading) return <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-2xl" /></div>;
+  if (q.isLoading || pm.isLoading) return <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-lg" /></div>;
   if (q.isError || !order) {
     if (!orderId || statusOf(q.error) === 404) return <Centered icon={AlertTriangle} tone="amber" title="Order not found" text="We couldn't find an order to pay for. It may not be yours or the link is wrong."><Button asChild><Link href="/account/my-orders">Go to my orders</Link></Button></Centered>;
     return <Centered icon={AlertTriangle} tone="rose" title="We couldn't load this order" text={q.error?.message || "Something went wrong."}><Button variant="outline" className="gap-2" onClick={() => q.refetch()} disabled={q.isFetching}><RefreshCw className="h-4 w-4" />Try again</Button></Centered>;
@@ -121,15 +121,15 @@ export default function CheckoutViewLive() {
             <p className="mt-1 text-sm text-muted-foreground">Choose how to pay for order {order.number}.</p>
           </div>
 
-          {order.paymentStatus === "FAILED" && <p className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-400">Your last payment attempt failed and you were not charged. You can try again below.</p>}
-          {order.paymentStatus === "PENDING" && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">A payment for this order is already in progress. Continuing will reuse it — you won&apos;t be charged twice.</p>}
+          {order.paymentStatus === "FAILED" && <p className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-400">Your last payment attempt failed and you were not charged. You can try again below.</p>}
+          {order.paymentStatus === "PENDING" && <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">A payment for this order is already in progress. Continuing will reuse it — you won&apos;t be charged twice.</p>}
           {waiting && (
-            <p className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
               <Clock className="mt-0.5 h-4 w-4 shrink-0" />Payment will open after the provider accepts your booking. We&apos;ll notify you as soon as it&apos;s confirmed — you can pay then from this page or from My bookings.
             </p>
           )}
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-400">
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-sm text-rose-700 dark:text-rose-400">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <p className="font-semibold">{error.code === "CASH_NOT_AVAILABLE" ? "Cash isn't available for this order" : error.status === 409 ? "Payment isn't possible right now" : error.status === 502 ? "Payment gateway unavailable" : "Payment couldn't be started"}</p>
@@ -148,7 +148,7 @@ export default function CheckoutViewLive() {
                   const Icon = ICONS[o.method];
                   const on = selected?.key === o.key;
                   return (
-                    <label key={o.key} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50", (busy || waiting) && "pointer-events-none opacity-60")}>
+                    <label key={o.key} className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50", (busy || waiting) && "pointer-events-none opacity-60")}>
                       <input type="radio" name="method" className="accent-primary" checked={on} disabled={busy || waiting} onChange={() => { setChosen(o.key); setError(null); }} />
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted"><Icon className="h-4 w-4" /></span>
                       <span className="min-w-0"><span className="block text-sm font-semibold">{o.label}</span><span className="block text-[11px] text-muted-foreground">{o.hint}</span></span>
@@ -158,7 +158,7 @@ export default function CheckoutViewLive() {
               </div>
             )}
             {method && (
-              <p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
+              <p className="mt-4 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
                 {isCash
                   ? <>Pay <span className="font-semibold text-foreground">{formatCurrency(order.total)}</span> in cash to the provider <span className="font-semibold text-foreground">after the service is done</span>. Nothing is charged online. You&apos;ll find a 4-digit completion code on your order page — tell it to the provider only once the work is finished and you have paid.</>
                   : <>You&apos;ll continue to a secure page to {method === "CARD" && selected?.gateway === "sslcommerz" ? "choose how to pay (card, bKash, Nagad, Rocket or Bangla QR)" : `enter your ${method === "CARD" ? "card" : `${PAYMENT_LABEL[method]} number`}`}. Payment details are never stored by ServiceHub.</>}
@@ -188,7 +188,7 @@ export default function CheckoutViewLive() {
             {order.travelFee > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Travel fee</dt><dd className="tabular-nums">{formatCurrency(order.travelFee)}</dd></div>}
             <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>Total</dt><dd className="text-xl tabular-nums">{formatCurrency(order.total)}</dd></div>
           </dl>
-          <Button className="w-full gap-2 rounded-xl" disabled={busy || !method || !payable} onClick={pay}>
+          <Button className="w-full gap-2 rounded-lg" disabled={busy || !method || !payable} onClick={pay}>
             <Lock className="h-4 w-4" />
             {waiting ? "Waiting for provider to accept" : redirecting ? "Redirecting…" : checkout.isPending ? "Please wait…" : isCash ? "Confirm cash payment" : `Pay ${formatCurrency(order.total)}`}
           </Button>

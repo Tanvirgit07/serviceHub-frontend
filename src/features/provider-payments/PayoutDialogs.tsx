@@ -12,7 +12,7 @@ import type { MethodInput, MethodType, PayoutMethod } from "./api";
 import { useMethodMutations, useRequestPayout } from "./hooks";
 import { Notice, money } from "./shared";
 
-const inputCls = "h-12 rounded-xl text-sm";
+const inputCls = "h-10 rounded-md text-sm";
 export const METHOD_NAME: Record<MethodType, string> = { BANK: "Bank account", BKASH: "bKash", NAGAD: "Nagad" };
 
 /* ------------------------------ request payout ------------------------------ */
@@ -47,7 +47,7 @@ export function RequestPayoutDialog({ open, onOpenChange, available, methods }: 
 
   return (
     <Dialog open={open} onOpenChange={(o) => !request.isPending && onOpenChange(o)}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">Request a payout</DialogTitle>
           <DialogDescription>Available to withdraw: <b className="text-foreground">{money(available)}</b></DialogDescription>
@@ -60,7 +60,7 @@ export function RequestPayoutDialog({ open, onOpenChange, available, methods }: 
               <Label htmlFor="po-amount" className="text-sm font-semibold">Amount</Label>
               <div className="flex gap-2">
                 <Input id="po-amount" inputMode="decimal" className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" aria-invalid={touched && !!err} />
-                <Button type="button" variant="outline" className="h-12 rounded-xl" onClick={() => setAmount(available.toFixed(2))} disabled={available <= 0}>All</Button>
+                <Button type="button" variant="outline" className="h-10 rounded-md" onClick={() => setAmount(available.toFixed(2))} disabled={available <= 0}>All</Button>
               </div>
               {touched && err && <p className="text-xs text-destructive">{err}</p>}
             </div>
@@ -76,9 +76,9 @@ export function RequestPayoutDialog({ open, onOpenChange, available, methods }: 
           </div>
         )}
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" className="h-11 rounded-xl" onClick={() => onOpenChange(false)} disabled={request.isPending}>Cancel</Button>
+          <Button variant="outline" className="h-9 rounded-md" onClick={() => onOpenChange(false)} disabled={request.isPending}>Cancel</Button>
           {methods.length > 0 && (
-            <Button className="h-11 gap-2 rounded-xl px-6" onClick={submit} disabled={request.isPending}>
+            <Button className="h-9 gap-1.5 rounded-md px-5" onClick={submit} disabled={request.isPending}>
               {request.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Banknote className="h-4 w-4" />}Request payout
             </Button>
           )}
@@ -156,7 +156,7 @@ export function MethodFormDialog({ open, onOpenChange, method, isFirst }: {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">{editing ? "Edit payout method" : "Add payout method"}</DialogTitle>
           <DialogDescription>{editing ? "Change only what you need. Fields left blank stay as they are." : "Where should we send your money?"}</DialogDescription>
@@ -178,8 +178,8 @@ export function MethodFormDialog({ open, onOpenChange, method, isFirst }: {
           }, editing ? `Current: ${method?.masked}. For your safety we never show the full number. Leave blank to keep it.` : "For your safety, we only ever show the last 4 digits after saving.")}
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" className="h-11 rounded-xl" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button className="h-11 gap-2 rounded-xl px-6" onClick={submit} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{editing ? "Save changes" : "Save method"}</Button>
+          <Button variant="outline" className="h-9 rounded-md" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button className="h-9 gap-1.5 rounded-md px-5" onClick={submit} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{editing ? "Save changes" : "Save method"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -190,14 +190,14 @@ export function DeleteMethodDialog({ method, onClose }: { method: PayoutMethod |
   const { remove } = useMethodMutations();
   return (
     <Dialog open={!!method} onOpenChange={(o) => !o && !remove.isPending && onClose()}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">Remove this payout method?</DialogTitle>
           <DialogDescription>{method?.label} ({method?.masked}) will be removed. This cannot be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" className="h-11 rounded-xl" onClick={onClose} disabled={remove.isPending}>Keep it</Button>
-          <Button variant="destructive" className="h-11 gap-2 rounded-xl px-6" disabled={remove.isPending}
+          <Button variant="outline" className="h-9 rounded-md" onClick={onClose} disabled={remove.isPending}>Keep it</Button>
+          <Button variant="destructive" className="h-9 gap-1.5 rounded-md px-5" disabled={remove.isPending}
             onClick={() => method && remove.mutate(method.id, { onSuccess: onClose })}>
             {remove.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Remove
           </Button>

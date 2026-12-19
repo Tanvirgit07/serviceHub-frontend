@@ -111,7 +111,7 @@ export default function Messages() {
     <AccountPage>
       <PageHeader title="Messages" description="Chat with your service providers about bookings and requirements." />
 
-      <div className="grid h-[calc(100vh-15rem)] min-h-[520px] overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[320px_1fr]">
+      <div className="grid h-[calc(100vh-15rem)] min-h-[520px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[320px_1fr]">
         {/* Conversation list */}
         <div className={cn("flex min-h-0 flex-col border-r border-border/60", active && "hidden md:flex")}>
           <div className="border-b border-border/60 p-3">
@@ -163,7 +163,7 @@ export default function Messages() {
         <div className={cn("flex min-h-0 flex-col", !active && "hidden md:flex")}>
           {!active ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                 <MessageCircle className="h-6 w-6" />
               </div>
               <h3 className="mt-4 text-base font-semibold">Select a conversation</h3>
@@ -201,7 +201,7 @@ export default function Messages() {
                     <div className="max-w-[80%]">
                       <div
                         className={cn(
-                          "rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+                          "rounded-xl px-3.5 py-2 text-sm leading-relaxed",
                           m.from === "customer"
                             ? "rounded-br-sm bg-primary text-primary-foreground"
                             : "rounded-bl-sm border border-border bg-card"

@@ -74,13 +74,13 @@ export default function HowItWorksPage() {
             From finding the right professional to paying securely, here is exactly how ServiceHub takes the stress out of home and office services.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-            <Button asChild size="lg" className="gap-2 rounded-full px-6">
+            <Button asChild size="lg" className="gap-2 rounded-lg px-6">
               <Link href="/services">
                 Browse Services
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full px-6">
+            <Button asChild size="lg" variant="outline" className="rounded-lg px-6">
               <Link href="/contact">Talk to Us</Link>
             </Button>
           </div>
@@ -109,7 +109,7 @@ export default function HowItWorksPage() {
               return (
                 <div
                   key={g.title}
-                  className="rounded-2xl border border-border/70 bg-card p-6 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                  className="rounded-xl border border-border/70 bg-card p-6 text-center transition-all hover:border-primary/40"
                 >
                   <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Icon className="h-6 w-6" />
@@ -140,7 +140,7 @@ export default function HowItWorksPage() {
             {PROVIDER_STEPS.map((s, i) => {
               const Icon = s.icon;
               return (
-                <div key={s.title} className="relative rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+                <div key={s.title} className="relative rounded-xl border border-border/70 bg-card p-6">
                   <span className="absolute right-4 top-4 text-3xl font-extrabold text-primary/15">0{i + 1}</span>
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Icon className="h-6 w-6" />
@@ -152,7 +152,7 @@ export default function HowItWorksPage() {
             })}
           </div>
           <div className="mt-10 text-center">
-            <Button asChild className="gap-2 rounded-full px-6">
+            <Button asChild className="gap-2 rounded-lg px-6">
               <Link href="/provider/p_services/create">
                 Become a Provider
                 <ArrowRight className="h-4 w-4" />

@@ -65,7 +65,7 @@ export default function Notifications() {
             onClick={() => setTab(t)}
             className={cn(
               "flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
-              tab === t ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              tab === t ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {TAB_LABEL[t]}
@@ -79,7 +79,7 @@ export default function Notifications() {
         groups.map((g) => (
           <section key={g.title} className="space-y-2">
             <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{g.title}</h2>
-            <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-card">
               {g.list.map((n) => {
                 const meta = TYPE_META[n.type];
                 const Icon = meta.icon;

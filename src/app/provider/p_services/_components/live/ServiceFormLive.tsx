@@ -23,7 +23,7 @@ import PhotoManager, { MAX_PHOTOS, type PhotoItem } from "./PhotoManager";
 import { ServiceNotice, StatusBadge, VerifyBanner, isReturnedDraft, money, useVerification } from "./shared";
 
 const labelCls = "text-sm font-semibold text-foreground";
-const inputCls = "h-12 rounded-xl text-sm";
+const inputCls = "h-10 rounded-lg text-sm";
 const NONE = "none";
 const DURATION_PRESETS = [30, 60, 90, 120, 180, 240];
 
@@ -56,6 +56,10 @@ function validate(f: FormState): string | null {
   if (f.subCategoryId === NONE) return "Please choose a sub-category for your service.";
   const price = Number(f.price);
   if (!f.price.trim() || !(price > 0) || price > 10_000_000) return "Please enter a price greater than 0.";
+  if (f.staffCommissionPercent.trim()) {
+    const comm = Number(f.staffCommissionPercent);
+    if (!Number.isFinite(comm) || comm < 0 || comm > 100) return "Staff commission pool must be between 0% and 100%.";
+  }
   if (f.duration.trim()) {
     const d = Number(f.duration);
     if (!Number.isInteger(d) || d < 5 || d > 1440) return "Duration must be a whole number of minutes between 5 and 1440 (24 hours).";
@@ -78,7 +82,10 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [confirmMode, setConfirmMode] = useState<SaveMode | null>(null);
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    if (problem) setProblem(null);
+  };
 
   // Free the temporary preview URLs of photos that were chosen but never uploaded.
   const photosRef = useRef(form.photos);
@@ -246,16 +253,16 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
   const canSubmitFromHere = !editing || status === "DRAFT";
 
   const Buttons = ({ className }: { className?: string }) => {
-    if (suspended) return <Button asChild variant="outline" className="h-12 rounded-xl"><Link href="/provider/p_services">Back to services</Link></Button>;
+    if (suspended) return <Button asChild variant="outline" className="h-10 rounded-lg"><Link href="/provider/p_services">Back to services</Link></Button>;
     const submitLabel = returned ? "Fix & resubmit" : "Submit for review";
     return (
-      <div className={cn("flex flex-wrap items-center gap-3", className)}>
-        <Button type="button" variant="outline" disabled={busy} onClick={() => request("draft")} className="h-12 flex-1 gap-2 rounded-xl px-5 text-sm font-semibold">
+      <div className={cn("flex flex-wrap items-center gap-2.5", className)}>
+        <Button type="button" variant="outline" disabled={busy} onClick={() => request("draft")} className="h-10 flex-1 gap-2 rounded-lg px-4 text-xs font-semibold">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{editing ? "Save changes" : "Save as draft"}
         </Button>
         {canSubmitFromHere && (
           <Button type="button" disabled={busy || unverified} onClick={() => request("submit")} title={unverified ? "Verify your business to send services for review" : undefined}
-            className="h-12 flex-1 gap-2 rounded-xl px-5 text-sm font-semibold">
+            className="h-10 flex-1 gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{submitLabel}
           </Button>
         )}
@@ -268,8 +275,8 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
     const platformHasCategories = (categories.data ?? []).some((c) => c.status === "ACTIVE");
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-6">
-        <div className="w-full max-w-xl rounded-3xl border border-border/70 bg-card p-8 text-center shadow-2xs sm:p-10">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ListChecks className="h-7 w-7" /></div>
+        <div className="w-full max-w-xl rounded-lg border border-border/70 bg-card p-8 text-center sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary"><ListChecks className="h-7 w-7" /></div>
           <h1 className="mt-5 text-xl font-extrabold tracking-tight text-foreground">
             {platformHasCategories ? "Turn on a category to add services" : "No service categories are available yet"}
           </h1>
@@ -279,8 +286,8 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
               : "Services are listed under categories, and the ServiceHub team hasn't published any yet. You can ask for the category your business needs, and we'll add it as soon as we've reviewed your request."}
           </p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-            <Button asChild className="h-11 rounded-xl px-6"><Link href="/provider/p_categories">{platformHasCategories ? "Open Categories" : "Request a category"}</Link></Button>
-            <Button asChild variant="outline" className="h-11 rounded-xl px-6"><Link href="/provider/p_services">Back to Services</Link></Button>
+            <Button asChild className="h-10 rounded-lg px-6"><Link href="/provider/p_categories">{platformHasCategories ? "Open Categories" : "Request a category"}</Link></Button>
+            <Button asChild variant="outline" className="h-10 rounded-lg px-6"><Link href="/provider/p_services">Back to Services</Link></Button>
           </div>
         </div>
       </div>
@@ -306,24 +313,24 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
               {editing ? "Update your details, rates and photos." : "Add your details, rates and photos. Save a draft any time and finish later."}
             </p>
           </div>
-          <div className="w-full overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs sm:w-[400px]">
-            <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-5 py-3.5 text-sm font-semibold text-foreground">
-              <span className="flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" />Listing progress</span>
-              <span className="font-bold text-primary">{pct}%</span>
+          <div className="w-full rounded-lg border border-border/80 bg-card p-4 sm:w-72">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+              <span className="flex items-center gap-1.5"><ListChecks className="h-4 w-4 text-emerald-600" />Listing progress</span>
+              <span className="font-bold tabular-nums text-emerald-600">{pct}%</span>
             </div>
-            <div className="p-5"><div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} /></div></div>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${pct}%` }} /></div>
           </div>
         </div>
 
         {base && <ServiceNotice service={base} />}
         {unverified && !suspended && <VerifyBanner status={verification.status} />}
         {status === "PUBLISHED" && (
-          <p className="rounded-2xl border border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">Good to know:</span> changing the title, description, price, category or photos of a live service sends it back for a quick review. Other changes, like availability, duration and the lists, apply right away.
           </p>
         )}
         {problem && (
-          <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span>{problem}</span>
           </div>
         )}
@@ -369,37 +376,41 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
               <Section n={2} icon={DollarSign} title="Pricing & duration" description="Set a clear rate so customers know what to expect.">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <label htmlFor="svc-price" className={labelCls}>Price (USD) *</label>
+                    <label htmlFor="svc-price" className={labelCls}>Base Price *</label>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">$</span>
-                      <Input id="svc-price" type="number" min="0.01" step="0.01" placeholder="45" value={form.price} onChange={(e) => set("price", e.target.value)} className={cn(inputCls, "pl-9")} />
+                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">$</span>
+                      <Input id="svc-price" type="number" min="0.01" step="0.01" placeholder="45" value={form.price} onChange={(e) => set("price", e.target.value)} className={cn(inputCls, "pl-8")} />
                     </div>
-                  </div>
-                  <div className="space-y-2 sm:col-span-2">
-                    <label htmlFor="svc-staff-pool" className={labelCls}>Staff Commission Pool (%) — split equally among assigned staff</label>
-                    <div className="relative">
-                      <Input id="svc-staff-pool" type="number" min="0" max="100" step="1" placeholder="40" value={form.staffCommissionPercent} onChange={(e) => set("staffCommissionPercent", e.target.value)} className={inputCls} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      When an order is completed, this % of the order total is divided equally among the staff assigned to the job (e.g. 40% ÷ 2 staff = 20% each).
-                    </p>
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="svc-duration" className={labelCls}>Estimated duration (minutes)</label>
                     <div className="relative">
-                      <Clock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input id="svc-duration" type="number" min="5" max="1440" step="5" placeholder="60" value={form.duration} onChange={(e) => set("duration", e.target.value)} className={cn(inputCls, "pl-11")} />
+                      <Clock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input id="svc-duration" type="number" min="5" max="1440" step="5" placeholder="60 (or leave blank)" value={form.duration} onChange={(e) => set("duration", e.target.value)} className={cn(inputCls, "pl-10")} />
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {DURATION_PRESETS.map((m) => (
                         <button key={m} type="button" onClick={() => set("duration", String(m))}
-                          className={cn("rounded-full border px-2.5 py-1 text-xs font-medium transition-colors", form.duration === String(m) ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/40")}>
+                          className={cn("rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors", form.duration === String(m) ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600")}>
                           {m >= 60 ? `${m / 60} hr` : `${m} min`}
                         </button>
                       ))}
+                      {form.duration && (
+                        <button type="button" onClick={() => set("duration", "")}
+                          className="rounded-lg border border-dashed border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+                          Flexible
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-2xl border border-border/70 bg-muted/30 p-4 sm:col-span-2">
+                  <div className="space-y-2 sm:col-span-2">
+                    <label htmlFor="svc-staff-pool" className={labelCls}>Staff Commission Pool (%) — split equally among assigned staff</label>
+                    <Input id="svc-staff-pool" type="number" min="0" max="100" step="1" placeholder="40" value={form.staffCommissionPercent} onChange={(e) => set("staffCommissionPercent", e.target.value)} className={inputCls} />
+                    <p className="text-xs text-muted-foreground">
+                      When an order is completed, this % of the order total is divided equally among the staff assigned to the job (e.g. 40% ÷ 2 staff = 20% each).
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border/80 bg-muted/30 p-4 sm:col-span-2">
                     <div>
                       <p className="text-sm font-semibold text-foreground">Open for bookings</p>
                       <p className="text-xs text-muted-foreground">Turn this off to pause new bookings without removing the service.</p>
@@ -435,16 +446,16 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
           </form>
 
           <aside className="space-y-5 xl:sticky xl:top-24">
-            <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+            <div className="overflow-hidden rounded-lg border border-border/70 bg-card">
               <div className="border-b border-border/60 bg-muted/30 px-5 py-3.5 text-sm font-semibold text-foreground">How customers will see it</div>
               <div className="p-4">
-                <div className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-border/70 bg-background">
                   <div className="relative aspect-[16/10] bg-muted">
                     {cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={cover} alt="" className="h-full w-full object-cover" />
                     ) : <div className="flex h-full w-full items-center justify-center text-muted-foreground"><ImageIcon className="h-8 w-8" /></div>}
-                    {catName && <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-[11px] font-bold text-foreground shadow-sm">{catName}</span>}
+                    {catName && <span className="absolute left-3 top-3 rounded-md bg-background/95 px-2.5 py-1 text-[11px] font-bold text-foreground">{catName}</span>}
                   </div>
                   <div className="space-y-2.5 p-4">
                     <h3 className="line-clamp-2 text-base font-bold leading-snug text-foreground">{form.title.trim() || "Your service title"}</h3>
@@ -452,14 +463,14 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
                     <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">{stripHtml(form.description) || "Your description will appear here..."}</p>
                     <div className="flex items-center justify-between border-t border-border/60 pt-3">
                       <div><p className="text-[11px] text-muted-foreground">Starting at</p><p className="text-xl font-extrabold tracking-tight text-foreground">{Number(form.price) > 0 ? money(Number(form.price)) : "$0"}</p></div>
-                      <span className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Book now</span>
+                      <span className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-slate-100 dark:text-slate-900">Book now</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-2xs">
+            <div className="rounded-lg border border-border/70 bg-card p-5">
               <p className="text-sm font-bold text-foreground">Checklist</p>
               <ul className="mt-3 space-y-2.5">
                 {checklist.map((c) => (
@@ -482,7 +493,7 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
       </div>
 
       <Dialog open={confirmMode !== null} onOpenChange={(o) => !o && setConfirmMode(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-lg sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Send this service back for review?</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
@@ -490,8 +501,8 @@ export default function ServiceFormLive({ service }: { service?: OwnerService })
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="rounded-xl" onClick={() => setConfirmMode(null)}>Keep editing</Button>
-            <Button className="rounded-xl" onClick={() => { const m = confirmMode; setConfirmMode(null); if (m) void run(m); }}>Save and send for review</Button>
+            <Button variant="outline" className="rounded-lg" onClick={() => setConfirmMode(null)}>Keep editing</Button>
+            <Button className="rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" onClick={() => { const m = confirmMode; setConfirmMode(null); if (m) void run(m); }}>Save and send for review</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

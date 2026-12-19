@@ -203,7 +203,7 @@ function ImageUpload({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary/50 hover:bg-muted ${box}`}
+        className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary/50 hover:bg-muted ${box}`}
         aria-label={has ? "Replace image" : "Choose image"}
       >
         {has ? (
@@ -390,7 +390,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
               asChild
               variant="outline"
               size="sm"
-              className="text-xs rounded-xl gap-1.5 shadow-2xs"
+              className="text-xs rounded-xl gap-1.5"
             >
               <Link href="/services" target="_blank">
                 <Eye className="h-3.5 w-3.5 text-muted-foreground" />
@@ -402,7 +402,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
               size="sm"
               onClick={() => handleSaveProfile()}
               disabled={isSaving}
-              className="text-xs rounded-xl gap-1.5 shadow-xs font-semibold"
+              className="text-xs rounded-xl gap-1.5 font-semibold"
             >
               {isSaving ? (
                 <>
@@ -420,7 +420,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
         </div>
 
         {/* Hero Card with Cover & Avatar */}
-        <div className="rounded-3xl border border-border/70 bg-card overflow-hidden shadow-2xs">
+        <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
           {/* Cover Photo */}
           <div className="relative h-56 sm:h-72 lg:h-80 w-full bg-muted/40">
             {profile.coverUrl ? (
@@ -444,7 +444,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                 onClick={() =>
                   handleInputChange("isAcceptingOrders", !profile.isAcceptingOrders)
                 }
-                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold backdrop-blur-md transition-all shadow-sm ${
+                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold backdrop-blur-md transition-all ${
                   profile.isAcceptingOrders
                     ? "bg-emerald-500/90 text-white"
                     : "bg-muted/90 text-muted-foreground"
@@ -468,17 +468,17 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
               {/* Avatar + Main Identity */}
               <div className="flex flex-col sm:flex-row sm:items-end gap-4">
                 <div className="relative group">
-                  <Avatar className="h-24 w-24 sm:h-28 sm:w-28 border-4 border-card rounded-2xl shadow-md">
+                  <Avatar className="h-24 w-24 sm:h-28 sm:w-28 border-4 border-card rounded-xl">
                     {profile.avatarUrl && (
                       <AvatarImage src={profile.avatarUrl} alt={profile.businessName} />
                     )}
-                    <AvatarFallback className="bg-primary/10 text-primary font-black text-2xl rounded-2xl">
+                    <AvatarFallback className="bg-primary/10 text-primary font-black text-2xl rounded-xl">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <label
                     htmlFor="avatar-upload"
-                    className="absolute bottom-1 right-1 h-7 w-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center cursor-pointer shadow-xs hover:scale-105 transition-transform"
+                    className="absolute bottom-1 right-1 h-7 w-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
                     title="Change Profile Photo"
                   >
                     <Camera className="h-3.5 w-3.5" />
@@ -530,7 +530,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
               </div>
 
               {/* Performance Metrics Badges */}
-              <div className="flex items-center gap-3 bg-muted/30 border border-border/70 rounded-2xl p-2.5 sm:px-4">
+              <div className="flex items-center gap-3 bg-muted/30 border border-border/70 rounded-xl p-2.5 sm:px-4">
                 <div className="text-center">
                   <div className="flex items-center justify-center gap-1 text-amber-500 font-bold text-sm sm:text-base">
                     <Star className="h-4 w-4 fill-amber-500" />
@@ -572,7 +572,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
 
         {/* Settings layout: left navigation + active panel */}
         <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <nav aria-label="Profile sections" className="rounded-3xl border border-border/70 bg-card p-3 shadow-2xs lg:sticky lg:top-24">
+          <nav aria-label="Profile sections" className="rounded-xl border border-border/70 bg-card p-3 lg:sticky lg:top-24">
             <p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Profile settings</p>
             <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
               {TABS.map((t) => {
@@ -583,8 +583,8 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                     key={t.id}
                     type="button"
                     onClick={() => setActiveTab(t.id)}
-                    className={`flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all lg:w-full ${
-                      active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-all lg:w-full ${
+                      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
                     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? "bg-primary-foreground/15" : "bg-muted"}`}>
@@ -605,7 +605,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
         {activeTab === "business" && (
           <form
             onSubmit={(e) => handleSaveProfile(e)}
-            className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
+            className="rounded-xl border border-border/70 bg-card p-6 space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
               <h3 className="text-lg font-bold text-foreground">
@@ -658,7 +658,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                   <span>Primary Service Category</span>
                 </label>
                 <Select value={profile.category} onValueChange={(v) => handleInputChange("category", v)}>
-                  <SelectTrigger aria-label="Primary service category" className="h-12 rounded-xl px-4 text-sm font-medium">
+                  <SelectTrigger aria-label="Primary service category" className="h-10 rounded-lg px-4 text-sm font-medium">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -719,7 +719,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                 value={profile.bio}
                 onChange={(e) => handleInputChange("bio", e.target.value)}
                 placeholder="Describe your expertise, certifications, guarantee, and commitment to quality..."
-                className="w-full p-4 rounded-2xl border border-input bg-background text-sm leading-relaxed focus:ring-1 focus:ring-primary outline-hidden"
+                className="w-full p-4 rounded-xl border border-input bg-background text-sm leading-relaxed focus:ring-1 focus:ring-primary outline-hidden"
               />
               <span className="text-xs text-muted-foreground block text-right">
                 {profile.bio.length} characters
@@ -753,7 +753,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
         {activeTab === "contact" && (
           <form
             onSubmit={(e) => handleSaveProfile(e)}
-            className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
+            className="rounded-xl border border-border/70 bg-card p-6 space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
               <h3 className="text-lg font-bold text-foreground">
@@ -962,7 +962,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
         {activeTab === "payout" && (
           <form
             onSubmit={(e) => handleSaveProfile(e)}
-            className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-6"
+            className="rounded-xl border border-border/70 bg-card p-6 space-y-6"
           >
             <div className="space-y-1 border-b border-border/60 pb-4">
               <h3 className="text-lg font-bold text-foreground">
@@ -988,9 +988,9 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                     onClick={() =>
                       handleInputChange("payoutMethod", method.id as ProviderProfileData["payoutMethod"])
                     }
-                    className={`rounded-2xl border p-4 text-left transition-all ${
+                    className={`rounded-xl border p-4 text-left transition-all ${
                       profile.payoutMethod === method.id
-                        ? "border-primary bg-primary/5 shadow-2xs ring-1 ring-primary"
+                        ? "border-primary bg-primary/5 ring-1 ring-primary"
                         : "border-border/70 bg-card hover:bg-muted/30"
                     }`}
                   >
@@ -1098,7 +1098,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
             )}
 
             {/* Payout Security Notice */}
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3 text-xs">
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3 text-xs">
               <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <span className="font-bold text-foreground">Automated Weekly Settlements</span>
@@ -1136,7 +1136,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
           <div className="space-y-6">
             
             {/* Government ID & Trade License Verification Card */}
-            <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5">
+            <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5">
               <div className="space-y-1 border-b border-border/60 pb-4">
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-foreground">
@@ -1152,7 +1152,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-2">
+                <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-foreground flex items-center gap-1.5">
                       <ShieldCheck className="h-4 w-4 text-emerald-500" />
@@ -1173,7 +1173,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-2">
+                <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-foreground flex items-center gap-1.5">
                       <Award className="h-4 w-4 text-primary" />
@@ -1197,7 +1197,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
             </div>
 
             {/* Notification Preferences */}
-            <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5">
+            <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5">
               <div className="space-y-1 border-b border-border/60 pb-4">
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Bell className="h-4 w-4 text-primary" />
@@ -1225,7 +1225,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                 ].map((item) => (
                   <div
                     key={item.key}
-                    className="flex items-center justify-between p-3.5 rounded-2xl border border-border/60 bg-muted/20"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-border/60 bg-muted/20"
                   >
                     <div className="space-y-0.5 pr-4">
                       <span className="font-bold text-foreground block">{item.title}</span>
@@ -1240,7 +1240,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
                       }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${
                           item.enabled ? "translate-x-5" : "translate-x-0"
                         }`}
                       />
@@ -1253,7 +1253,7 @@ function PProfileDummy({ overview }: { overview?: React.ReactNode }) {
             {/* Change Account Password */}
             <form
               onSubmit={handleUpdatePassword}
-              className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs space-y-5"
+              className="rounded-xl border border-border/70 bg-card p-6 space-y-5"
             >
               <div className="space-y-1 border-b border-border/60 pb-4">
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">

@@ -29,7 +29,7 @@ export default function LegalPage({
 
           <div className="mt-8 space-y-6">
             {sections.map((s, i) => (
-              <section key={s.title} className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+              <section key={s.title} className="rounded-xl border border-border bg-card p-5 sm:p-6">
                 <h2 className="text-base font-semibold text-foreground">
                   <span className="mr-2 text-primary">{String(i + 1).padStart(2, "0")}</span>
                   {s.title}

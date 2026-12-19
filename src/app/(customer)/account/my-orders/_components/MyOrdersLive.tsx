@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { formatCurrency } from "@/data/customerData";
@@ -45,7 +46,7 @@ export default function MyOrdersLive() {
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
           {TABS.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors", tab === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors", tab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
               {t === "ALL" ? "All" : STATUS_LABEL[t]}
               <span className={cn("rounded-full px-1.5 text-[10px]", tab === t ? "bg-primary-foreground/20" : "bg-muted")}>{count(t) ?? "–"}</span>
             </button>
@@ -56,9 +57,16 @@ export default function MyOrdersLive() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order, service, provider" className="pl-9" />
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value as OrderSort)} aria-label="Sort orders" className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-            {SORTS.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
-          </select>
+          <Select value={sort} onValueChange={(v) => setSort(v as OrderSort)}>
+            <SelectTrigger className="h-10 w-full bg-background sm:w-48" aria-label="Sort orders">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SORTS.map((s) => (
+                <SelectItem key={s.v} value={s.v}>{s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -68,7 +76,7 @@ export default function MyOrdersLive() {
         <EmptyState icon={ShoppingBag} title={search || tab !== "ALL" ? "No orders match" : "No orders yet"} description={search || tab !== "ALL" ? "Try another filter or search." : "Book your first service and it will show up here."} action={<Button asChild><Link href="/services">Explore services</Link></Button>} />
       ) : (
         <div className={cn("space-y-4 transition-opacity", query.isFetching && "opacity-60")}>
-          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>{["Order", "Service", "Provider", "Scheduled", "Total", "Status", ""].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
@@ -91,7 +99,7 @@ export default function MyOrdersLive() {
 
           <div className="space-y-3 md:hidden">
             {list.map((o) => (
-              <div key={o.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <div key={o.id} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex gap-3">
                   <Thumb src={o.service.image} size={56} />
                   <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm font-semibold">{o.service.title}</p><p className="text-[11px] text-muted-foreground">{o.number} · {o.provider.name}</p><p className="text-[11px] text-muted-foreground">{shortDate(o.date)} · {o.slot}</p></div>

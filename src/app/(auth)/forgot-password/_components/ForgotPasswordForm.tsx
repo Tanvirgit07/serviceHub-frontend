@@ -45,7 +45,7 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="flex w-full flex-col rounded-2xl border border-border/80 bg-card p-7 shadow-md sm:p-9">
+    <div className="flex w-full flex-col rounded-xl border border-border/80 bg-card p-7 sm:p-9">
       <div className="mb-7 flex flex-col items-center space-y-2 text-center">
         <Logo href="/" size="lg" className="mb-1" />
         {sent ? (

@@ -41,12 +41,12 @@ export function PendingRescheduleNote({ r }: { r: ApiReschedule }) {
 export const shortDate = (d: string | null) => (d ? formatDate(d, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "—");
 
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
-  return <div className="space-y-3">{Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}</div>;
+  return <div className="space-y-3">{Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>;
 }
 
 export function ErrorBox({ message, onRetry, retrying }: { message: string; onRetry: () => void; retrying?: boolean }) {
   return (
-    <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-6 text-center">
+    <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-6 text-center">
       <p className="text-sm font-semibold text-rose-700 dark:text-rose-400">{message || "Something went wrong"}</p>
       <Button variant="outline" size="sm" className="mt-3 gap-1.5" onClick={onRetry} disabled={retrying}><RefreshCw className="h-3.5 w-3.5" />Try again</Button>
     </div>

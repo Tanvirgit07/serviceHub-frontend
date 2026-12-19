@@ -52,7 +52,7 @@ function ProfileOverviewLive() {
   if (!completeness) return null;
   const R = 52; const C = 2 * Math.PI * R;
   return (
-    <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs">
+    <section className="rounded-xl border border-border/70 bg-card p-6">
       <h3 className="text-lg font-bold text-foreground">Profile completeness</h3>
       <p className="mt-0.5 text-sm text-muted-foreground">{completeness.done} of {completeness.total} steps done</p>
       <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
@@ -127,7 +127,7 @@ function ProfileOverviewDummy() {
       <input ref={fileRef} type="file" accept=".pdf,image/*" className="hidden" onChange={onFile} />
 
       {/* Profile completeness */}
-      <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs">
+      <section className="rounded-xl border border-border/70 bg-card p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-foreground">Profile completeness</h3>
@@ -167,10 +167,10 @@ function ProfileOverviewDummy() {
       </section>
 
       {/* Verification */}
-      <section className={cn("rounded-3xl border p-6 shadow-2xs", b.tone)}>
+      <section className={cn("rounded-xl border p-6", b.tone)}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
-            <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", b.iconTone)}><Icon className="h-6 w-6" /></span>
+            <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl", b.iconTone)}><Icon className="h-6 w-6" /></span>
             <div>
               <h3 className="text-lg font-bold text-foreground">{b.title}</h3>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">{b.text}</p>
@@ -193,7 +193,7 @@ function ProfileOverviewDummy() {
         <p className="mt-6 text-xs font-bold uppercase tracking-wider text-muted-foreground">Required documents</p>
         <ul className="mt-3 grid gap-3 md:grid-cols-3">
           {DOCS.map((d) => (
-            <li key={d.key} className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-card p-4">
+            <li key={d.key} className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card p-4">
               <div className="flex items-start gap-3">
                 <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", v.docs[d.key] ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground")}>
                   {v.docs[d.key] ? <FileCheck2 className="h-5 w-5" /> : <FileText className="h-5 w-5" />}

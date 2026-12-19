@@ -19,11 +19,39 @@ export default function NewTicketLive() {
 
   return (
     <AccountPage>
-      <Link href="/account/support" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Help &amp; Support</Link>
-      <PageHeader title="New support ticket" description="Tell us what's wrong and we'll get back to you." />
-      <div className="max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        {/* key: re-mount once the orders are known so the preselected order is applied */}
-        <NewTicketForm key={initial ?? "none"} categories={CUSTOMER_CATEGORIES} orders={list} initialOrderId={initial} onCreated={(t) => router.push(`/account/support/${t.number}`)} onCancel={() => router.push("/account/support")} />
+      <Link
+        href="/account/support"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Help &amp; Support
+      </Link>
+
+      <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center py-4">
+        <div className="w-full max-w-2xl space-y-5">
+          <PageHeader
+            title="New support ticket"
+            description="Tell us what's wrong and our support team will get back to you."
+          />
+
+          <div className="rounded-lg border border-border/80 bg-card p-6 sm:p-7">
+            <div className="mb-5 border-b border-border/60 pb-4">
+              <h2 className="text-sm font-bold text-foreground">Ticket details</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Select a category and link an order if your issue is about a specific booking.
+              </p>
+            </div>
+            {/* key: re-mount once the orders are known so the preselected order is applied */}
+            <NewTicketForm
+              key={initial ?? "none"}
+              categories={CUSTOMER_CATEGORIES}
+              orders={list}
+              initialOrderId={initial}
+              onCreated={(t) => router.push(`/account/support/${t.number}`)}
+              onCancel={() => router.push("/account/support")}
+            />
+          </div>
+        </div>
       </div>
     </AccountPage>
   );

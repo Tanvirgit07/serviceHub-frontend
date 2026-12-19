@@ -57,7 +57,7 @@ export default function PhotoManager({ items, onChange, disabled }: { items: Pho
             <li key={it.key} draggable={!disabled} onDragStart={() => setDragIndex(i)} onDragEnd={() => setDragIndex(null)}
               onDragOver={(e) => { if (dragIndex !== null) e.preventDefault(); }}
               onDrop={(e) => { if (dragIndex !== null) { e.preventDefault(); move(dragIndex, i); setDragIndex(null); } }}
-              className={cn("group relative overflow-hidden rounded-2xl border border-border bg-muted/30", dragIndex === i && "opacity-40")}>
+              className={cn("group relative overflow-hidden rounded-lg border border-border bg-muted/30", dragIndex === i && "opacity-40")}>
               <div className="relative aspect-[4/3]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={it.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" draggable={false} />
@@ -84,7 +84,7 @@ export default function PhotoManager({ items, onChange, disabled }: { items: Pho
         <button type="button" disabled={disabled} onClick={() => fileRef.current?.click()}
           onDragOver={(e) => { if (dragIndex === null) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { if (dragIndex === null) { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); } }}
-          className={cn("flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50 disabled:opacity-50",
+          className={cn("flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50 disabled:opacity-50",
             over ? "border-primary bg-primary/5" : "border-border bg-muted/30")}>
           <Camera className="h-7 w-7" />
           <span className="text-sm font-semibold">{items.length === 0 ? "Click or drop photos here" : "Add more photos"}</span>

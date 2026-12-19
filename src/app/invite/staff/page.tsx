@@ -95,7 +95,7 @@ function StaffInviteContent() {
   if (error || !invite) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
-        <div className="w-full max-w-md rounded-2xl border bg-card p-6 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <ShieldAlert className="h-6 w-6" />
           </div>
@@ -111,7 +111,7 @@ function StaffInviteContent() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
-      <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-sm">
+      <div className="w-full max-w-md rounded-xl border bg-card p-6">
         <div className="mb-5 flex items-center gap-3 rounded-xl border bg-muted/40 p-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Building2 className="h-5 w-5" />

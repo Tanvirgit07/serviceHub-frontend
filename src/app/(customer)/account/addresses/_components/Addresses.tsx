@@ -91,18 +91,26 @@ export default function Addresses() {
       <PageHeader
         title="My Addresses"
         description="Save the places where you'd like services delivered."
-        actions={<Button onClick={() => setForm(blank())} className="gap-1.5"><Plus className="h-4 w-4" />Add address</Button>}
+        actions={
+          <Button
+            onClick={() => setForm(blank())}
+            className="h-10 gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+          >
+            <Plus className="h-4 w-4" />
+            Add address
+          </Button>
+        }
       />
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 text-xs text-muted-foreground">
+      <div className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-muted/35 p-3.5 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-        Select these while booking — your default address is pre-filled in the booking form.
+        <span>Select these while booking — your default address is pre-filled in the booking form.</span>
       </div>
 
       {USE_BACKEND_ACCOUNT && remote.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted" />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-muted" />)}</div>
       ) : USE_BACKEND_ACCOUNT && remote.isError ? (
-        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center">
           <p className="font-semibold">We couldn&apos;t load your addresses</p>
           <p className="mt-1 text-sm text-muted-foreground">{(remote.error as Error)?.message}</p>
           <Button variant="outline" className="mt-4" onClick={() => remote.refetch()}>Try again</Button>
@@ -114,24 +122,66 @@ export default function Addresses() {
           {list.map((a) => {
             const Icon = ICONS[a.label] ?? MapPin;
             return (
-              <div key={a.id} className={cn("flex flex-col rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md", a.isDefault ? "border-emerald-500/40 ring-1 ring-emerald-500/20" : "border-border")}>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
-                    <p className="text-sm font-bold">{a.label}</p>
+              <div
+                key={a.id}
+                className={cn(
+                  "flex flex-col rounded-xl border bg-card p-5 transition-colors hover:border-border",
+                  a.isDefault ? "border-emerald-500/40 bg-emerald-500/[0.02]" : "border-border/80",
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={cn(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                        a.isDefault ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-foreground",
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{a.label}</p>
+                      <p className="text-[11px] text-muted-foreground">{a.city}</p>
+                    </div>
                   </div>
-                  {a.isDefault && <Badge variant="success">Default</Badge>}
+                  {a.isDefault && <Badge variant="success" className="rounded-md px-2 py-0.5 text-[11px]">Default</Badge>}
                 </div>
                 <div className="mt-4 flex-1 space-y-1.5 text-xs text-muted-foreground">
-                  {!USE_BACKEND_ACCOUNT && <p className="flex items-center gap-2"><User className="h-3.5 w-3.5" />{a.recipient}</p>}
-                  {!USE_BACKEND_ACCOUNT && <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" />{a.phone}</p>}
-                  <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{a.line}, {a.city}</span></p>
+                  {a.recipient && (
+                    <p className="flex items-center gap-2 text-foreground/90">
+                      <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="truncate font-medium">{a.recipient}</span>
+                    </p>
+                  )}
+                  {a.phone && (
+                    <p className="flex items-center gap-2">
+                      <Phone className="h-3.5 w-3.5 shrink-0" />
+                      <span>{a.phone}</span>
+                    </p>
+                  )}
+                  <p className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{a.line}, {a.city}</span>
+                  </p>
                 </div>
                 <div className="mt-4 flex items-center gap-1 border-t border-border/60 pt-3">
-                  {!a.isDefault && <Button variant="ghost" size="sm" onClick={() => setDefault(a.id)}>Set as default</Button>}
+                  {!a.isDefault && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                      onClick={() => setDefault(a.id)}
+                    >
+                      Set as default
+                    </Button>
+                  )}
                   <div className="ml-auto flex gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setForm(a)} aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => setDeleting(a)} aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setForm(a)} aria-label="Edit">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeleting(a)} aria-label="Delete">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -177,7 +227,7 @@ export default function Addresses() {
       </Dialog>
 
       <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Delete address?</DialogTitle>
             <DialogDescription>{deleting?.label} — {deleting?.line} will be removed.</DialogDescription>

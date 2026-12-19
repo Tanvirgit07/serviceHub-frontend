@@ -21,7 +21,7 @@ export function resolveAddress(draft: BookingDraft, addresses: Address[]): strin
 
 export function ServiceMini({ service }: { service: Service }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <div className="overflow-hidden rounded-lg border border-border">
       <div className="relative aspect-[16/9] bg-muted">
         <Image src={service.imageUrl} alt={service.title} fill sizes="380px" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
@@ -66,7 +66,7 @@ export function PriceRows({
 export function SummaryCard({ children, title = "Order summary" }: { children: React.ReactNode; title?: string }) {
   return (
     <aside className="lg:sticky lg:top-24 lg:self-start">
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-lg shadow-black/5">
+      <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-black/5">
         <h2 className="flex items-center gap-2 text-sm font-bold">
           <span className="h-4 w-1 rounded-full bg-primary" />
           {title}
@@ -91,11 +91,11 @@ export function Card({
   description?: string;
 }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+    <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           {Icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Icon className="h-[18px] w-[18px]" />
             </span>
           )}

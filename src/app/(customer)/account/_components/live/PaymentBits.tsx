@@ -125,7 +125,7 @@ export function RefundDialog({ payment, open, onOpenChange }: { payment: Pick<Ap
 
   return (
     <Dialog open={open} onOpenChange={(v) => !req.isPending && onOpenChange(v)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Request a refund</DialogTitle>
           <DialogDescription>Order {payment.order.number} · up to {formatCurrency(payment.refundable)} can be refunded. Our team reviews every request.</DialogDescription>
@@ -174,7 +174,7 @@ export function OrderPaymentPanel({ order }: { order: ApiOrder }) {
   const p = detail.data;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section className="space-y-3 rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Payment</h2>
         <OrderPayBadge status={order.paymentStatus} />

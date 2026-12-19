@@ -31,6 +31,8 @@ export const toService = (i: CatalogItem): Service => ({
 
 export interface ServiceDetailView {
   service: Service;
+  categorySlug: string | null;
+  subCategory: string | null;
   html: string;
   images: string[];
   included: string[];
@@ -45,6 +47,8 @@ export const toDetailView = (d: CatalogDetail): ServiceDetailView => {
   const images = [...d.images].sort((a, b) => a.sortOrder - b.sortOrder).map((x) => x.url);
   return {
     service: { ...toService(d), imageUrl: images[0] ?? d.image ?? PLACEHOLDER },
+    categorySlug: d.category?.slug ?? null,
+    subCategory: d.subCategory?.name ?? null,
     html: d.description,
     images: images.length ? images : d.image ? [d.image] : [],
     included: text("INCLUDED"), excluded: text("EXCLUDED"), features: text("FEATURE"),

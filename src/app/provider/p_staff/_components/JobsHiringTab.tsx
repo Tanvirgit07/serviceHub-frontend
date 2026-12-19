@@ -160,49 +160,56 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
             Publish openings to the public <span className="font-medium text-foreground">/jobs</span> board and hire verified technicians into your team.
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)} className="gap-1.5 rounded-xl">
+        <Button onClick={() => setCreateOpen(true)} className="h-9 gap-1.5 rounded-md px-4 text-xs font-semibold">
           <Plus className="h-4 w-4" />
           Post Job Circular
         </Button>
       </div>
 
       {jobsQ.isLoading ? (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading job circulars…</div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="h-44 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
       ) : jobs.length === 0 ? (
         <EmptyState
           icon={Briefcase}
           title="No job circulars yet"
           description="Need more technicians, plumbers, or cleaners? Post a job circular so candidates can apply online."
-          action={<Button onClick={() => setCreateOpen(true)} className="gap-1.5 rounded-xl"><Plus className="h-4 w-4" />Post your first job</Button>}
+          action={<Button onClick={() => setCreateOpen(true)} className="h-9 gap-1.5 rounded-md px-4 text-xs font-semibold"><Plus className="h-4 w-4" />Post your first job</Button>}
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {jobs.map((j) => (
-            <div key={j.id} className="flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-sm">
+            <div key={j.id} className="flex flex-col justify-between rounded-md border border-border/80 bg-card p-5">
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold">{j.title}</h3>
+                    <h3 className="font-semibold text-foreground">{j.title}</h3>
                     <p className="text-xs text-muted-foreground">
                       {roleLabel(j.role)} · {formatPayTerms(j.payType, j.payAmount)}
                     </p>
                   </div>
-                  <Badge variant={j.status === "OPEN" ? "default" : j.status === "MODERATED" ? "danger" : "secondary"}>
+                  <Badge variant={j.status === "OPEN" ? "default" : j.status === "MODERATED" ? "danger" : "secondary"} className="rounded">
                     {j.status}
                   </Badge>
                 </div>
 
-                <p className="line-clamp-2 text-xs text-muted-foreground">{j.description}</p>
+                <div
+                  className="line-clamp-2 text-xs leading-relaxed text-muted-foreground [&_p]:m-0"
+                  dangerouslySetInnerHTML={{ __html: j.description }}
+                />
 
                 <div className="flex flex-wrap gap-1.5 text-xs">
-                  <Badge variant="outline">
+                  <Badge variant="outline" className="rounded">
                     Openings: {j.filledCount}/{j.openings} filled
                   </Badge>
-                  <Badge variant="outline">
+                  <Badge variant="outline" className="rounded">
                     {j.applicationsCount ?? 0} applicants
                   </Badge>
                   {j.workAreas.slice(0, 3).map((a) => (
-                    <Badge key={a} variant="secondary" className="gap-1 text-[11px]">
+                    <Badge key={a} variant="secondary" className="gap-1 rounded text-[11px]">
                       <MapPin className="h-3 w-3" />
                       {a}
                     </Badge>
@@ -210,20 +217,20 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-                <Button size="sm" onClick={() => setSelectedJob(j)} className="gap-1.5 rounded-lg">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <Button size="sm" onClick={() => setSelectedJob(j)} className="h-8 gap-1.5 rounded-md px-3 text-xs font-semibold">
                   <Users className="h-3.5 w-3.5" />
                   Applicants ({j.applicationsCount ?? 0})
                 </Button>
                 <div className="flex items-center gap-1.5">
                   {j.status === "OPEN" && (
-                    <Button size="sm" variant="outline" onClick={() => updateMut.mutate({ id: j.id, status: "PAUSED" })} className="gap-1 rounded-lg">
+                    <Button size="sm" variant="outline" onClick={() => updateMut.mutate({ id: j.id, status: "PAUSED" })} className="h-8 gap-1 rounded-md px-2.5 text-xs">
                       <Pause className="h-3.5 w-3.5" />
                       Pause
                     </Button>
                   )}
                   {j.status === "PAUSED" && (
-                    <Button size="sm" variant="outline" onClick={() => updateMut.mutate({ id: j.id, status: "OPEN" })} className="gap-1 rounded-lg">
+                    <Button size="sm" variant="outline" onClick={() => updateMut.mutate({ id: j.id, status: "OPEN" })} className="h-8 gap-1 rounded-md px-2.5 text-xs">
                       <Play className="h-3.5 w-3.5" />
                       Reopen
                     </Button>
@@ -232,7 +239,7 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
                     size="sm"
                     variant="outline"
                     onClick={() => deleteMut.mutate(j.id)}
-                    className="rounded-lg text-rose-600 hover:bg-rose-500/10"
+                    className="h-8 w-8 rounded-md p-0 text-rose-600 hover:bg-rose-500/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -245,7 +252,7 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
 
       {/* Create Job Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Post a Staff Job Circular</DialogTitle>
             <DialogDescription>This will appear publicly on /jobs so skilled workers can apply.</DialogDescription>
@@ -304,13 +311,13 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
           </SheetHeader>
 
           {hiredInviteUrl && (
-            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs">
+            <div className="mt-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs">
               <p className="font-semibold text-emerald-700">Staff account invite link generated!</p>
               <p className="mt-1 break-all text-muted-foreground">{hiredInviteUrl}</p>
               <Button
                 size="sm"
                 variant="outline"
-                className="mt-2 gap-1.5 rounded-lg"
+                className="mt-2 h-8 gap-1.5 rounded-md text-xs"
                 onClick={() => {
                   navigator.clipboard.writeText(hiredInviteUrl);
                   toast.success("Invite link copied");
@@ -326,10 +333,10 @@ export default function JobsHiringTab({ businessType, businessStatus }: Props) {
             {appsQ.isLoading ? (
               <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading applicants…</div>
             ) : (appsQ.data ?? []).length === 0 ? (
-              <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No applications yet.</p>
+              <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">No applications yet.</p>
             ) : (
               (appsQ.data ?? []).map((a) => (
-                <div key={a.id} className="space-y-2.5 rounded-xl border p-4 text-sm">
+                <div key={a.id} className="space-y-2.5 rounded-md border p-4 text-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">{a.applicantName}</p>

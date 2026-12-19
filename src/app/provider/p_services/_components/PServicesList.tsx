@@ -122,7 +122,7 @@ export default function PServicesList() {
   if (isError) {
     return (
       <div className="p-6">
-        <div className="rounded-3xl border border-destructive/20 bg-destructive/5 p-10 text-center space-y-3">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-10 text-center space-y-3">
           <AlertCircle className="h-9 w-9 text-destructive mx-auto" />
           <h3 className="text-lg font-bold text-foreground">Failed to load services</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -180,7 +180,7 @@ export default function PServicesList() {
               Manage your service listings, pricing and live booking availability.
             </p>
           </div>
-          <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm">
+          <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold">
             <Link href="/provider/p_services/create"><PlusCircle className="h-4 w-4" />Add New Service</Link>
           </Button>
         </div>
@@ -188,7 +188,7 @@ export default function PServicesList() {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {STATS.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-border/70 bg-card p-4 shadow-2xs">
+            <div key={s.label} className="rounded-xl border border-border/70 bg-card p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
               <p className="mt-3 text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
               <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
@@ -197,7 +197,7 @@ export default function PServicesList() {
         </div>
 
         {/* Toolbar */}
-        <div className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+        <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {/* Search */}
             <div className="relative flex-1">
@@ -208,7 +208,7 @@ export default function PServicesList() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search services"
-                className="h-12 rounded-xl border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
+                className="h-10 rounded-lg border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
               />
               {searchQuery && (
                 <button
@@ -245,7 +245,7 @@ export default function PServicesList() {
               <div className="hidden items-center rounded-xl border border-border/70 bg-muted/30 p-1 sm:flex">
                 {([["list", ListIcon], ["grid", LayoutGrid]] as const).map(([id, Icon]) => (
                   <button key={id} type="button" onClick={() => setView(id)} aria-label={`${id} view`}
-                    className={cn("flex h-10 w-10 items-center justify-center rounded-lg transition-all", view === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+                    className={cn("flex h-10 w-10 items-center justify-center rounded-lg transition-all", view === id ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground")}>
                     <Icon className="h-4 w-4" />
                   </button>
                 ))}
@@ -258,8 +258,8 @@ export default function PServicesList() {
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {STATUS_TABS.map((t) => (
                 <button key={t.id} type="button" onClick={() => setStatusFilter(t.id)}
-                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
-                    statusFilter === t.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-all",
+                    statusFilter === t.id ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-background text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600 hover:text-foreground")}>
                   {t.label}
                   <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", statusFilter === t.id ? "bg-primary-foreground/20" : "bg-muted")}>{counts[t.id]}</span>
                 </button>
@@ -283,8 +283,8 @@ export default function PServicesList() {
             <p className="text-sm text-muted-foreground">Loading your services...</p>
           </div>
         ) : filteredServices.length === 0 ? (
-          <div className="space-y-4 rounded-3xl border border-dashed border-border/80 bg-card p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+          <div className="space-y-4 rounded-xl border border-dashed border-border/80 bg-card p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <Briefcase className="h-7 w-7" />
             </div>
             <div className="space-y-1">
@@ -305,7 +305,7 @@ export default function PServicesList() {
         ) : view === "grid" ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {filteredServices.map((s) => (
-              <div key={s.id} className="group flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+              <div key={s.id} className="group flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-all hover:border-slate-400 dark:hover:border-slate-600">
                 <div className="relative">
                   <Thumb s={s} className="aspect-[16/10] w-full" />
                   <span className={cn("absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur", s.availability ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
@@ -338,8 +338,8 @@ export default function PServicesList() {
         ) : (
           <div className="space-y-3">
             {filteredServices.map((s) => (
-              <div key={s.id} className="group flex flex-col gap-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs transition-all hover:border-primary/40 hover:shadow-md md:flex-row md:items-center">
-                <Thumb s={s} className="h-40 w-full rounded-2xl md:h-24 md:w-36" />
+              <div key={s.id} className="group flex flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 transition-all hover:border-slate-400 dark:hover:border-slate-600 md:flex-row md:items-center">
+                <Thumb s={s} className="h-40 w-full rounded-xl md:h-24 md:w-36" />
 
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -376,7 +376,7 @@ export default function PServicesList() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={Boolean(serviceToDelete)} onOpenChange={(open) => !open && setServiceToDelete(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-xl sm:max-w-md">
           <DialogHeader>
             <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
               <AlertCircle className="h-5 w-5" />

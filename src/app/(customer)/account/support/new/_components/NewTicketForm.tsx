@@ -63,7 +63,7 @@ export default function NewTicketForm() {
       <Link href="/account/support" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back to support</Link>
       <PageHeader title="Submit a ticket" description="Tell us what went wrong and we'll get back within 24 hours." />
 
-      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <form onSubmit={submit} className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Category</Label>

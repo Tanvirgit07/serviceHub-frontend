@@ -174,7 +174,7 @@ export default function StaffJobsPage() {
             const busy = startMut.isPending || completeMut.isPending;
             const waitingOnlinePay = (o.status === "CONFIRMED" || o.status === "IN_PROGRESS") && o.paymentMethod !== "CASH" && o.paymentStatus !== "PAID";
             return (
-              <div key={o.id} className="flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-sm">
+              <div key={o.id} className="flex flex-col justify-between rounded-xl border bg-card p-5">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -255,7 +255,7 @@ export default function StaffJobsPage() {
       )}
 
       <Dialog open={!!cashTarget} onOpenChange={(o) => !o && setCashTarget(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Enter Customer Completion Code</DialogTitle>
             <DialogDescription>

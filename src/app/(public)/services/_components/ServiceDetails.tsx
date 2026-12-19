@@ -66,7 +66,7 @@ export default function ServiceDetails() {
   const gallery = [service.imageUrl, ...(provider?.gallery ?? [])].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
 
   const BookingCard = (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-lg">
+    <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-end justify-between">
         <div>
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Starting at</p>
@@ -110,7 +110,7 @@ export default function ServiceDetails() {
           <div className="min-w-0 space-y-10">
             {/* Gallery */}
             <div className="space-y-3">
-              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-border bg-muted">
                 <Image src={gallery[activeImg] ?? service.imageUrl} alt={service.title} fill priority sizes="(max-width:1024px) 100vw, 60vw" className="object-cover" />
                 <Badge variant="secondary" className="absolute left-4 top-4 bg-background/90 backdrop-blur">{service.category}</Badge>
               </div>
@@ -137,7 +137,7 @@ export default function ServiceDetails() {
             </div>
 
             {/* Provider summary */}
-            <Link href={`/providers/${service.provider.id}`} className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:shadow-md">
+            <Link href={`/providers/${service.provider.id}`} className="group flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition">
               <Avatar className="h-14 w-14 border border-border">
                 <AvatarImage src={service.provider.avatar} alt={service.provider.name} />
                 <AvatarFallback>{getInitials(service.provider.name)}</AvatarFallback>
@@ -151,11 +151,11 @@ export default function ServiceDetails() {
 
             {/* Included / excluded */}
             <section className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-card p-5">
+              <div className="rounded-xl border border-border bg-card p-5">
                 <h2 className="mb-4 text-sm font-bold">What’s included</h2>
                 <ul className="space-y-2.5">{service.inclusions.map((i) => <li key={i} className="flex gap-2.5 text-sm text-muted-foreground"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />{i}</li>)}</ul>
               </div>
-              <div className="rounded-2xl border border-border bg-card p-5">
+              <div className="rounded-xl border border-border bg-card p-5">
                 <h2 className="mb-4 text-sm font-bold">Not included</h2>
                 <ul className="space-y-2.5">{service.exclusions.map((i) => <li key={i} className="flex gap-2.5 text-sm text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />{i}</li>)}</ul>
               </div>
@@ -166,19 +166,19 @@ export default function ServiceDetails() {
               <h2 className="mb-4 text-lg font-bold">Why customers choose this</h2>
               <div className="grid gap-3 sm:grid-cols-3">
                 {service.features.map((f) => (
-                  <div key={f} className="flex items-start gap-3 rounded-2xl bg-emerald-500/5 p-4 text-sm ring-1 ring-emerald-500/15"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</div>
+                  <div key={f} className="flex items-start gap-3 rounded-xl bg-emerald-500/5 p-4 text-sm ring-1 ring-emerald-500/15"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</div>
                 ))}
               </div>
             </section>
 
             {/* Area, availability, cancellation */}
             <section className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-card p-5">
+              <div className="rounded-xl border border-border bg-card p-5">
                 <h2 className="text-sm font-bold">Service area & availability</h2>
                 <div className="mt-3 flex flex-wrap gap-1.5">{(provider?.serviceAreas ?? ["Dhaka"]).map((a) => <Badge key={a} variant="muted">{a}</Badge>)}</div>
                 <ul className="mt-4 space-y-1.5 text-xs text-muted-foreground">{(provider?.hours ?? []).map((h) => <li key={h.day} className="flex justify-between"><span>{h.day}</span><span className="font-medium text-foreground">{h.time}</span></li>)}</ul>
               </div>
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
                 <h2 className="flex items-center gap-2 text-sm font-bold"><RefreshCcw className="h-4 w-4 text-amber-600" />Cancellation policy</h2>
                 <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                   <li>• Free cancellation up to 24 hours before the scheduled time.</li>
@@ -191,7 +191,7 @@ export default function ServiceDetails() {
             {/* Reviews */}
             <section>
               <h2 className="mb-5 text-lg font-bold">Customer reviews</h2>
-              <div className="grid gap-6 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[200px_1fr]">
+              <div className="grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[200px_1fr]">
                 <div className="text-center sm:border-r sm:border-border sm:pr-6">
                   <p className="text-5xl font-bold">{service.rating.toFixed(1)}</p>
                   <Stars value={service.rating} size="md" className="mt-2" />
@@ -209,7 +209,7 @@ export default function ServiceDetails() {
               </div>
               <div className="mt-5 space-y-4">
                 {reviews.map((r) => (
-                  <article key={r.id} className="rounded-2xl border border-border bg-card p-5">
+                  <article key={r.id} className="rounded-xl border border-border bg-card p-5">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9"><AvatarImage src={r.avatar} alt={r.author} /><AvatarFallback>{getInitials(r.author)}</AvatarFallback></Avatar>
                       <div className="flex-1"><p className="text-sm font-semibold">{r.author}</p><p className="text-[11px] text-muted-foreground">{formatDate(r.date)}</p></div>

@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Loader2, Plus, Search, Ticket, X } from "lucide-react";
+import { ChevronRight, Plus, Search, Ticket, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useMyTickets } from "@/features/support/hooks";
 import type { TicketStatus } from "@/features/support/api";
@@ -32,27 +33,39 @@ export default function TicketListLive({ basePath, onNew }: { basePath: string; 
       <div className="flex items-center gap-1.5 overflow-x-auto">
         {FILTERS.map((f) => (
           <button key={f} type="button" onClick={() => { setFilter(f); setPage(1); }}
-            className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all", filter === f ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+            className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors", filter === f ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-background text-muted-foreground hover:border-slate-400 hover:text-foreground")}>
             {f === "ALL" ? "All" : TICKET_LABEL[f]}<span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", filter === f ? "bg-primary-foreground/20" : "bg-muted")}>{f === "ALL" ? total : counts?.[f] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      {q.isLoading ? <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading tickets…</div>
-        : q.isError ? <p className="rounded-2xl border border-border p-6 text-center text-sm text-muted-foreground">Couldn&apos;t load your tickets. <button type="button" className="font-semibold text-primary hover:underline" onClick={() => q.refetch()}>Try again</button></p>
+      {q.isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-4 rounded-xl border border-border/80 bg-background p-4">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
+            </div>
+          ))}
+        </div>
+      ) : q.isError ? <p className="rounded-xl border border-border p-6 text-center text-sm text-muted-foreground">Couldn&apos;t load your tickets. <button type="button" className="font-semibold text-primary hover:underline" onClick={() => q.refetch()}>Try again</button></p>
         : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Ticket className="h-6 w-6" /></div>
+          <div className="rounded-xl border border-dashed border-border bg-muted/20 p-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Ticket className="h-6 w-6" /></div>
             <h3 className="mt-3 text-base font-bold">{total ? "No tickets match" : "No tickets yet"}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{total ? "Try another search or filter." : "Having an issue? We're here to help."}</p>
-            <Button className="mt-4 h-10 gap-2 rounded-xl" onClick={onNew}><Plus className="h-4 w-4" />New ticket</Button>
+            <Button className="mt-4 h-10 gap-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" onClick={onNew}><Plus className="h-4 w-4" />New ticket</Button>
           </div>
         ) : (
           <ul className={cn("space-y-3 transition-opacity", q.isFetching && "opacity-60")}>
             {items.map((t) => (
               <li key={t.id}>
-                <Link href={`${basePath}/${t.number}`} className="group flex items-center gap-4 rounded-2xl border border-border/70 bg-background p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                  <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", TICKET_CHIP[t.status])}><Ticket className="h-5 w-5" /></span>
+                <Link href={`${basePath}/${t.number}`} className="group flex items-center gap-4 rounded-xl border border-border/80 bg-background p-4 transition-colors hover:border-slate-400 dark:hover:border-slate-600">
+                  <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", TICKET_CHIP[t.status])}><Ticket className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-semibold">{t.subject}</span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t.number} · {t.category}{t.order ? ` · ${t.order.number}` : ""} · updated {day(t.lastMessageAt)}{!t.awaitingStaff && t.status !== "CLOSED" && t.status !== "RESOLVED" ? " · support replied" : ""}</span>

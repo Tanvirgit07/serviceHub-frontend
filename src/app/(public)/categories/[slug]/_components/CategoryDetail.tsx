@@ -57,10 +57,10 @@ export default function CategoryDetail({ slug }: { slug: string }) {
       <div className="min-h-screen bg-background py-10">
         <PublicContainer className="space-y-8">
           <div className="h-5 w-48 animate-pulse rounded bg-muted" />
-          <div className="h-64 animate-pulse rounded-3xl bg-muted" />
+          <div className="h-64 animate-pulse rounded-xl bg-muted" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />
+              <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />
             ))}
           </div>
         </PublicContainer>
@@ -100,7 +100,7 @@ export default function CategoryDetail({ slug }: { slug: string }) {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header / Hero */}
-      <section className="border-b border-border/60 bg-gradient-to-b from-primary/[0.06] via-background to-background py-8 sm:py-12">
+      <section className="border-b border-border/60 bg-muted/30 py-8 sm:py-12">
         <PublicContainer>
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Link href="/" className="hover:text-foreground">Home</Link>
@@ -110,7 +110,7 @@ export default function CategoryDetail({ slug }: { slug: string }) {
             <span className="font-semibold text-foreground">{info.name}</span>
           </nav>
 
-          <div className="mt-6 grid gap-6 overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+          <div className="mt-6 grid gap-6 overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                 <Icon className="h-3.5 w-3.5" />
@@ -146,7 +146,7 @@ export default function CategoryDetail({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border/60 bg-muted">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border/60 bg-muted">
               {coverImage ? (
                 <Image
                   src={coverImage}
@@ -176,7 +176,7 @@ export default function CategoryDetail({ slug }: { slug: string }) {
             description="Choose a specific service type to filter matching professionals and packages."
           />
           {subCategories.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center">
+            <div className="mt-6 rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center">
               <p className="text-sm text-muted-foreground">No service types listed under this category yet.</p>
               <Button asChild variant="outline" className="mt-4">
                 <Link href={`/services?category=${enc(info.name)}`}>Browse all {info.name} services</Link>
@@ -184,28 +184,35 @@ export default function CategoryDetail({ slug }: { slug: string }) {
             </div>
           ) : (
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {subCategories.map((sub) => (
+              {subCategories.map((sub, idx) => (
                 <Link
                   key={sub.id}
                   href={`/services?category=${enc(info.name)}&search=${enc(sub.name)}`}
-                  className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card p-5 transition-[border-color,box-shadow,background-color] duration-200 hover:border-primary/50 hover:bg-primary/[0.02]"
                 >
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex items-start gap-3.5">
                     {sub.image ? (
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
-                        <Image src={sub.image} alt={sub.name} fill unoptimized={!isOptimizable(sub.image)} sizes="48px" className="object-cover" />
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted">
+                        <Image src={sub.image} alt={sub.name} fill unoptimized={!isOptimizable(sub.image)} sizes="48px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
                       </div>
                     ) : (
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <Tag className="h-5 w-5" />
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-muted/60 text-xs font-extrabold text-foreground/75 transition-colors group-hover:border-primary/30 group-hover:bg-primary group-hover:text-primary-foreground">
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
                     )}
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-bold text-foreground">{sub.name}</p>
-                      <p className="line-clamp-1 text-xs text-muted-foreground">{sub.description || `View ${sub.name} services`}</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-[15px] font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                        {sub.name}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-foreground/75">
+                        {sub.description || `Browse verified ${sub.name.toLowerCase()} services and packages.`}
+                      </p>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                  <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-bold text-foreground/80 transition-colors group-hover:text-primary">
+                    <span>Explore {sub.name}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </div>
                 </Link>
               ))}
             </div>
@@ -232,7 +239,7 @@ export default function CategoryDetail({ slug }: { slug: string }) {
             {USE_BACKEND_CATALOG && liveServices.isPending ? (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-[400px] animate-pulse rounded-2xl bg-muted" />
+                  <div key={i} className="h-[400px] animate-pulse rounded-xl bg-muted" />
                 ))}
               </div>
             ) : services.length === 0 ? (

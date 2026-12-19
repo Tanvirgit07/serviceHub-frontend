@@ -87,7 +87,7 @@ export default function PayrollTab() {
       {rows.length === 0 ? (
         <EmptyState icon={Wallet} title="No staff members yet" description="Add team members first to track their job earnings and flexible payouts." />
       ) : (
-        <div className="divide-y rounded-2xl border bg-card shadow-sm">
+        <div className="divide-y rounded-xl border bg-card">
           {rows.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5">
               <div className="min-w-0 space-y-1">

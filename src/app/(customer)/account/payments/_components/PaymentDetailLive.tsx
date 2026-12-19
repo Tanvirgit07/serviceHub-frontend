@@ -18,7 +18,7 @@ export default function PaymentDetailLive({ paymentId }: { paymentId: string }) 
   const q = useMyPayment(paymentId);
   const [refundOpen, setRefundOpen] = useState(false);
 
-  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-80 w-full rounded-2xl" /></AccountPage>;
+  if (q.isLoading) return <AccountPage><Skeleton className="h-8 w-48" /><Skeleton className="h-80 w-full rounded-xl" /></AccountPage>;
   if (q.isError || !q.data) {
     if (statusOf(q.error) === 404) return <AccountPage><EmptyState icon={FileText} title="Payment not found" description="This payment doesn't exist or isn't yours." action={<Button asChild><Link href="/account/payments">Back to payments</Link></Button>} /></AccountPage>;
     return <AccountPage><ErrorBox message={q.error?.message ?? "Something went wrong"} onRetry={() => q.refetch()} retrying={q.isFetching} /></AccountPage>;
@@ -45,7 +45,7 @@ export default function PaymentDetailLive({ paymentId }: { paymentId: string }) 
       {p.status === "PENDING" && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">{p.method === "CASH" ? "Pay the provider in cash when the service is done." : "This payment hasn't been confirmed yet."}</p>}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
+        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
           <h2 className="text-sm font-semibold">Payment details</h2>
           <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             {([
@@ -54,7 +54,7 @@ export default function PaymentDetailLive({ paymentId }: { paymentId: string }) 
             ] as [string, string][]).map(([k, v]) => <div key={k}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
           </dl>
         </section>
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold">Order</h2>
           <p className="mt-3 text-sm font-semibold">{p.order.number}</p>
           <p className="text-xs text-muted-foreground">{p.order.scheduledAt ? new Date(p.order.scheduledAt).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "—"} · {p.order.slot ?? "—"}</p>
@@ -62,7 +62,7 @@ export default function PaymentDetailLive({ paymentId }: { paymentId: string }) 
         </section>
       </div>
 
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
         <h2 className="text-sm font-semibold">Refunds</h2>
         {p.refunds.length === 0 ? (
           <p className="text-sm text-muted-foreground">No refund requests. {p.refundable > 0 ? "If something went wrong with the service you can request a refund above." : "Paid orders that you cancel get an automatic refund request."}</p>

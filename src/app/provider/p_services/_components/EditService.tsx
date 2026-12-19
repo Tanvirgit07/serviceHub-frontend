@@ -162,7 +162,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
           
           {/* Main Edit Form Column */}
           <div className="lg:col-span-2">
-            <Card className="border-border/80 shadow-sm">
+            <Card className="border-border/80">
               <CardHeader className="p-6 sm:p-7 border-b border-border/60">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -247,7 +247,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
                           onClick={() => setAvailability(true)}
                           className={`h-11 flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-all ${
                             availability
-                              ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold shadow-xs"
+                              ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold"
                               : "border-border bg-background text-muted-foreground hover:bg-muted/50"
                           }`}
                         >
@@ -260,7 +260,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
                           onClick={() => setAvailability(false)}
                           className={`h-11 flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-all ${
                             !availability
-                              ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold shadow-xs"
+                              ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-semibold"
                               : "border-border bg-background text-muted-foreground hover:bg-muted/50"
                           }`}
                         >
@@ -331,7 +331,7 @@ export default function EditService({ serviceId: propId }: EditServiceProps) {
               </div>
 
               {/* Preview Card */}
-              <Card className="overflow-hidden border-border/80 shadow-sm transition-all bg-card">
+              <Card className="overflow-hidden border-border/80 transition-all bg-card">
                 
                 {/* Header Banner */}
                 <div className="bg-gradient-to-br from-primary/10 via-muted to-muted/40 p-5 flex flex-col justify-between min-h-[110px] border-b border-border/60">

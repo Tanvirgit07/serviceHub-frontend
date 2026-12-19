@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CreditCard, RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
@@ -22,11 +23,10 @@ const SORTS: { v: PaymentSort; label: string }[] = [
   { v: "newest", label: "Newest first" }, { v: "oldest", label: "Oldest first" }, { v: "amount_desc", label: "Amount: high to low" }, { v: "amount_asc", label: "Amount: low to high" },
 ];
 const LIMIT = 10;
-const selectCls = "h-10 rounded-md border border-input bg-background px-3 text-sm";
 
 function Tile({ label, value, hint, loading }: { label: string; value: string; hint?: string; loading: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
       {loading ? <Skeleton className="mt-2 h-7 w-24" /> : <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>}
       {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
@@ -69,7 +69,7 @@ export default function PaymentsLive() {
 
       <div className="flex gap-1 self-start rounded-xl border border-border bg-card p-1 w-fit">
         {(["payments", "refunds"] as const).map((v) => (
-          <button key={v} onClick={() => setView(v)} className={cn("rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition-colors", view === v ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{v}</button>
+          <button key={v} onClick={() => setView(v)} className={cn("rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition-colors", view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v}</button>
         ))}
       </div>
 
@@ -78,27 +78,47 @@ export default function PaymentsLive() {
           <div className="flex flex-col gap-3">
             <div className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
               {STATUSES.map((s) => (
-                <button key={s} onClick={() => setStatus(s)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors", status === s ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                <button key={s} onClick={() => setStatus(s)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors", status === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
                   {s === "ALL" ? "All" : PAYMENT_STATUS_LABEL[s]}
                   <span className={cn("rounded-full px-1.5 text-[10px]", status === s ? "bg-primary-foreground/20" : "bg-muted")}>{meta ? (s === "ALL" ? total : meta.counts[s]) : "–"}</span>
                 </button>
               ))}
             </div>
-            <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap">
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
               <div className="relative w-full lg:w-72">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search payment, receipt, order, service" className="pl-9" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search payment, receipt, order, service" className="h-10 pl-9" />
               </div>
-              <select value={method} onChange={(e) => setMethod(e.target.value)} aria-label="Filter by method" className={selectCls}>
-                <option value="">All methods</option>
-                {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{PAYMENT_LABEL[m]}</option>)}
-              </select>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">From<Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="w-auto" /></label>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">To<Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-auto" /></label>
-              <select value={sort} onChange={(e) => setSort(e.target.value as PaymentSort)} aria-label="Sort payments" className={selectCls}>
-                {SORTS.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
-              </select>
-              {filtered && <Button variant="ghost" size="sm" className="self-center" onClick={() => { setQ(""); setStatus("ALL"); setMethod(""); setFrom(""); setTo(""); }}>Clear filters</Button>}
+              <Select value={method || "ALL"} onValueChange={(v) => setMethod(v === "ALL" ? "" : v)}>
+                <SelectTrigger className="h-10 w-full bg-background lg:w-44" aria-label="Filter by method">
+                  <SelectValue placeholder="All methods" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All methods</SelectItem>
+                  {PAYMENT_METHODS.map((m) => (
+                    <SelectItem key={m} value={m}>{PAYMENT_LABEL[m]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <span className="w-8 shrink-0 lg:w-auto">From</span>
+                <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-10 w-full lg:w-auto" />
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <span className="w-8 shrink-0 lg:w-auto">To</span>
+                <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-10 w-full lg:w-auto" />
+              </label>
+              <Select value={sort} onValueChange={(v) => setSort(v as PaymentSort)}>
+                <SelectTrigger className="h-10 w-full bg-background lg:w-48" aria-label="Sort payments">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SORTS.map((s) => (
+                    <SelectItem key={s.v} value={s.v}>{s.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {filtered && <Button variant="ghost" size="sm" className="h-10 self-start px-3 lg:self-center" onClick={() => { setQ(""); setStatus("ALL"); setMethod(""); setFrom(""); setTo(""); }}>Clear filters</Button>}
             </div>
             {badRange && <p role="alert" className="text-xs font-medium text-destructive">The start date must be before the end date.</p>}
           </div>
@@ -109,7 +129,7 @@ export default function PaymentsLive() {
             <EmptyState icon={CreditCard} title={filtered ? "No payments match" : "No payments yet"} description={filtered ? "Try another filter or search." : "When you pay for an order, it will show up here."} action={<Button asChild><Link href="/account/my-orders">Go to my orders</Link></Button>} />
           ) : (
             <div className={cn("space-y-4 transition-opacity", query.isFetching && "opacity-60")}>
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+              <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <tr>{["Payment", "Service", "Method", "Date", "Amount", "Status", ""].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
@@ -131,7 +151,7 @@ export default function PaymentsLive() {
               </div>
               <div className="space-y-3 md:hidden">
                 {list.map((p) => (
-                  <Link key={p.id} href={`/account/payments/${p.id}`} className="block rounded-2xl border border-border bg-card p-4 shadow-sm">
+                  <Link key={p.id} href={`/account/payments/${p.id}`} className="block rounded-xl border border-border bg-card p-4">
                     <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="line-clamp-2 text-sm font-semibold">{p.service.title}</p><p className="text-[11px] text-muted-foreground">{p.number} · {PAYMENT_LABEL[p.method]}</p><p className="text-[11px] text-muted-foreground">{fmtDateTime(p.paidAt ?? p.createdAt)}</p></div><span className="text-sm font-bold tabular-nums">{formatCurrency(p.amount)}</span></div>
                     <div className="mt-2"><PaymentStatusBadge status={p.status} /></div>
                   </Link>

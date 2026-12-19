@@ -82,6 +82,9 @@ export function useFavorites() {
       qc.setQueryData<string[]>(catalogKeys.favIds, add ? prev.includes(id) ? prev : [...prev, id] : prev.filter((x) => x !== id));
       return { prev };
     },
+    onSuccess: (_data, vars) => {
+      if (!vars.add) toast.success("Removed from favorites");
+    },
     onError: (e, _v, ctx) => {
       if (ctx) qc.setQueryData(catalogKeys.favIds, ctx.prev);
       toast.error(e.message || "Could not update your favorites");

@@ -31,7 +31,7 @@ export default function ConfirmationView() {
     reset(); // booking is submitted — clear the saved draft
   }, [orderNumber]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ready) return <div className="mx-auto w-full max-w-2xl px-4 py-10"><Skeleton className="h-96 rounded-2xl" /></div>;
+  if (!ready) return <div className="mx-auto w-full max-w-2xl px-4 py-10"><Skeleton className="h-96 rounded-lg" /></div>;
   if (!order) {
     return (
       <div className="mx-auto w-full max-w-lg px-4 py-20 text-center">
@@ -44,7 +44,7 @@ export default function ConfirmationView() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <BookingStepper current={2} />
-      <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+      <div className="mt-8 rounded-lg border border-border bg-card p-6 text-center sm:p-8">
         <div className="mx-auto flex h-16 w-16 animate-in zoom-in-50 items-center justify-center rounded-full bg-emerald-500/10 duration-500">
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white"><Check className="h-6 w-6" /></div>
         </div>
@@ -53,7 +53,7 @@ export default function ConfirmationView() {
           Your request has been sent to <span className="font-semibold text-foreground">{order.provider.name}</span>. It is <span className="font-semibold text-foreground">not confirmed yet</span> — the provider must accept it first.
         </p>
 
-        <div className="mt-6 grid gap-3 rounded-xl bg-muted/60 p-4 text-left text-sm sm:grid-cols-2">
+        <div className="mt-6 grid gap-3 rounded-lg bg-muted/60 p-4 text-left text-sm sm:grid-cols-2">
           <div><p className="text-xs text-muted-foreground">Booking reference</p><p className="font-bold">{order.orderNumber}</p></div>
           <div><p className="text-xs text-muted-foreground">Status</p><OrderStatusBadge status={order.status} /></div>
           <div className="sm:col-span-2"><p className="text-xs text-muted-foreground">Service</p><p className="font-semibold">{order.serviceTitle}</p></div>

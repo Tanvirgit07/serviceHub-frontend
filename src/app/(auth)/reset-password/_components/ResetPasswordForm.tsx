@@ -46,7 +46,7 @@ export default function ResetPasswordForm() {
   };
 
   const shell = (children: React.ReactNode) => (
-    <div className="flex w-full flex-col rounded-2xl border border-border/80 bg-card p-7 shadow-md sm:p-9">{children}</div>
+    <div className="flex w-full flex-col rounded-xl border border-border/80 bg-card p-7 sm:p-9">{children}</div>
   );
 
   if (!token) {

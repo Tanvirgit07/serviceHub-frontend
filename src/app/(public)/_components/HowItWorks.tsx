@@ -62,20 +62,20 @@ export default function HowItWorks() {
               return (
                 <div
                   key={item.step}
-                  className="group relative flex flex-col items-center text-center rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                  className="group relative flex flex-col items-center text-center rounded-xl border border-border/70 bg-card p-6 sm:p-8 transition-[border-color,box-shadow] duration-300 ease-out hover:border-primary/50 hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.12)]"
                 >
                   {/* Step Number Badge */}
-                  <div className="absolute -top-5 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground shadow-lg ring-4 ring-card" aria-label={`Step ${item.step}`}>
+                  <div className="absolute -top-5 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground ring-4 ring-card" aria-label={`Step ${item.step}`}>
                     {item.step}
                   </div>
 
                   {/* Icon Box */}
-                  <div className="mt-4 mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <div className="mt-4 mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary transition-[transform,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-primary/15">
                     <Icon className="h-7 w-7" />
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="text-lg font-semibold text-foreground">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
@@ -92,7 +92,7 @@ export default function HowItWorks() {
           <p className="text-sm text-muted-foreground">
             Need urgent assistance or have custom requirements?
           </p>
-          <Button asChild size="sm" className="gap-2 rounded-full px-5 font-semibold">
+          <Button asChild size="sm" className="gap-2 rounded-lg px-5 font-semibold">
             <Link href="/services">
               Get Started Now
               <ArrowRight className="h-4 w-4" />

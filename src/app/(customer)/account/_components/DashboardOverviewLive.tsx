@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowRight, CalendarClock, CheckCircle2, Clock, Compass, Heart, Hourglass, LifeBuoy, MapPin, ShoppingBag } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, ChevronRight, Clock, Compass, CreditCard, Heart, Hourglass, LifeBuoy, MapPin, ShoppingBag, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
@@ -40,21 +40,27 @@ export default function DashboardOverviewLive() {
 
   return (
     <AccountPage>
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-red-900 p-6 text-white shadow-lg sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-red-500/25 blur-3xl" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl bg-slate-900 p-6 text-white sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Welcome back, {first}</h1>
-            <p className="mt-1.5 max-w-md text-sm text-white/70">{counts ? `You have ${active} active booking${active === 1 ? "" : "s"}. ` : ""}Need something fixed or cleaned today?</p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">Welcome back, {first}</h1>
+            <p className="mt-1 max-w-md text-sm text-slate-300">
+              {counts ? `You have ${active} active booking${active === 1 ? "" : "s"}. ` : ""}Need something fixed or cleaned today?
+            </p>
           </div>
-          <Button asChild size="lg" className="bg-white text-zinc-900 hover:bg-white/90"><Link href="/services">Book a service<ArrowRight className="ml-1" /></Link></Button>
+          <Button asChild size="lg" className="h-10 rounded-lg bg-white px-5 text-sm font-semibold text-slate-900 shadow-none hover:bg-slate-100">
+            <Link href="/services">
+              Book a service
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </div>
 
       {recentQ.isError && <ErrorBox message={recentQ.error.message} onRetry={() => recentQ.refetch()} retrying={recentQ.isFetching} />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
-        {recentQ.isLoading ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />) : (
+        {recentQ.isLoading ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />) : (
           <>
             <StatCard label="Total orders" value={counts ? totalCount(counts) : 0} hint="All time" icon={ShoppingBag} />
             <StatCard label="Upcoming bookings" value={counts?.CONFIRMED ?? 0} hint="Confirmed" icon={CalendarClock} tone="blue" />
@@ -66,12 +72,12 @@ export default function DashboardOverviewLive() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border/80 bg-card p-5">
             <h2 className="text-sm font-semibold">Next booking</h2>
-            {nextQ.isLoading ? <Skeleton className="mt-4 h-20 rounded-xl" /> : next ? (
+            {nextQ.isLoading ? <Skeleton className="mt-4 h-20 rounded-lg" /> : next ? (
               <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                  {next.date && <><span className="text-[11px] font-bold tracking-wider opacity-70">{new Date(`${next.date}T00:00:00`).toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</span><span className="text-3xl font-bold leading-none">{Number(next.date.slice(8, 10))}</span></>}
+                <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+                  {next.date && <><span className="text-[10px] font-bold tracking-wider opacity-75">{new Date(`${next.date}T00:00:00`).toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</span><span className="text-2xl font-bold leading-none">{Number(next.date.slice(8, 10))}</span></>}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2"><p className="truncate font-semibold">{next.service.title}</p><LiveStatusBadge status={next.status} /></div>
@@ -81,14 +87,14 @@ export default function DashboardOverviewLive() {
                     {next.address && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{addressLine(next.address)}</span>}
                   </div>
                 </div>
-                <Button asChild variant="outline"><Link href={`/account/bookings/${next.id}`}>View booking</Link></Button>
+                <Button asChild variant="outline" className="rounded-lg shadow-none"><Link href={`/account/bookings/${next.id}`}>View booking</Link></Button>
               </div>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">No upcoming bookings. <Link href="/services" className="font-semibold text-foreground underline">Find a service</Link></p>
             )}
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border/80 bg-card p-5">
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Recent orders</h2><Link href="/account/my-orders" className="text-xs font-medium text-muted-foreground hover:text-foreground">View all →</Link></div>
             {recentQ.isLoading ? <div className="mt-3 space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}</div> : (
               <ul className="mt-3 divide-y divide-border/60">
@@ -109,7 +115,7 @@ export default function DashboardOverviewLive() {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border/80 bg-card p-5">
             <h2 className="text-sm font-semibold">Orders by status</h2>
             <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-muted">
               {counts && (Object.keys(BAR) as ApiOrderStatus[]).map((k) => counts[k] > 0 && <div key={k} className={BAR[k]} style={{ width: `${(counts[k] / total) * 100}%` }} />)}
@@ -120,6 +126,45 @@ export default function DashboardOverviewLive() {
               ))}
             </ul>
           </section>
+
+          <section className="rounded-xl border border-border/80 bg-card p-5">
+            <h2 className="text-sm font-semibold">Account shortcuts</h2>
+            <ul className="mt-3 divide-y divide-border/60 text-xs">
+              {[
+                { label: "Saved addresses", href: "/account/addresses", icon: MapPin },
+                { label: "Payments & receipts", href: "/account/payments", icon: CreditCard },
+                { label: "My reviews", href: "/account/reviews", icon: Star },
+              ].map(({ label, href, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-medium text-foreground transition-colors hover:bg-muted/50">
+                    <Icon className="h-4 w-4 text-muted-foreground" />
+                    <span className="flex-1">{label}</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-xl border border-border/80 bg-muted/35 p-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-background text-foreground">
+                <LifeBuoy className="h-4 w-4" />
+              </div>
+              <h2 className="text-sm font-semibold">Need help with an order?</h2>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Have a question about a booking, refund, or provider? Our support team is ready to help.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <Button asChild size="sm" variant="outline" className="h-8 flex-1 rounded-lg bg-background text-xs font-semibold">
+                <Link href="/account/support">Contact support</Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost" className="h-8 rounded-lg text-xs font-semibold">
+                <Link href="/faq">FAQs</Link>
+              </Button>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -127,8 +172,8 @@ export default function DashboardOverviewLive() {
         <h2 className="mb-3 text-sm font-semibold">Quick actions</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {QUICK.map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="h-5 w-5" /></div>
+            <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-border/80 bg-card p-4 transition-colors hover:border-slate-400 dark:hover:border-slate-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-foreground transition-colors group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-slate-100 dark:group-hover:text-slate-900"><Icon className="h-4 w-4" /></div>
               <span className="text-sm font-medium">{label}</span>
             </Link>
           ))}

@@ -40,32 +40,32 @@ export default function NewTicketForm({ categories, orders, initialOrderId, onCr
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid gap-3.5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Category</Label>
-          <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label="Category" className="h-11 rounded-xl"><SelectValue /></SelectTrigger><SelectContent>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+          <Label className="text-xs font-semibold">Category</Label>
+          <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label="Category" className="h-9 rounded-md text-sm"><SelectValue /></SelectTrigger><SelectContent>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Related order (optional)</Label>
-          <Select value={orderId} onValueChange={setOrderId}><SelectTrigger aria-label="Related order" className="h-11 rounded-xl"><SelectValue /></SelectTrigger>
+          <Label className="text-xs font-semibold">Related order (optional)</Label>
+          <Select value={orderId} onValueChange={setOrderId}><SelectTrigger aria-label="Related order" className="h-9 rounded-md text-sm"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value={NONE}>None</SelectItem>{orders.map((o) => <SelectItem key={o.id} value={o.id}>{o.number} · {o.label}</SelectItem>)}</SelectContent></Select>
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="tk-subject">Subject</Label>
-        <Input id="tk-subject" value={subject} maxLength={150} onChange={(e) => setSubject(e.target.value)} placeholder="Short summary" aria-invalid={!!errors.subject} className="h-11 rounded-xl" />
+        <Label htmlFor="tk-subject" className="text-xs font-semibold">Subject</Label>
+        <Input id="tk-subject" value={subject} maxLength={150} onChange={(e) => setSubject(e.target.value)} placeholder="Short summary" aria-invalid={!!errors.subject} className="h-9 rounded-md text-sm" />
         {errors.subject && <p className="text-xs text-destructive">{errors.subject}</p>}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="tk-msg">Description</Label>
-        <Textarea id="tk-msg" value={message} maxLength={5000} onChange={(e) => setMessage(e.target.value)} placeholder="What happened? Include dates, amounts or anything that helps us check." aria-invalid={!!errors.message} className="min-h-[140px] rounded-xl" />
+        <Label htmlFor="tk-msg" className="text-xs font-semibold">Description</Label>
+        <Textarea id="tk-msg" value={message} maxLength={5000} onChange={(e) => setMessage(e.target.value)} placeholder="What happened? Include dates, amounts or anything that helps us check." aria-invalid={!!errors.message} className="min-h-[120px] rounded-md text-sm" />
         {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
       </div>
       <AttachmentPicker value={files} onChange={setFiles} disabled={create.isPending} />
-      <div className="flex justify-end gap-2">
-        {onCancel && <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={onCancel}>Cancel</Button>}
-        <Button type="submit" className="h-11 gap-2 rounded-xl px-6" disabled={create.isPending}>{create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Submit ticket</Button>
+      <div className="flex justify-end gap-2 border-t border-border/60 pt-4">
+        {onCancel && <Button type="button" variant="outline" className="h-9 rounded-md px-4 text-xs font-semibold" onClick={onCancel}>Cancel</Button>}
+        <Button type="submit" className="h-9 gap-1.5 rounded-md bg-slate-900 px-5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" disabled={create.isPending}>{create.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Submit ticket</Button>
       </div>
     </form>
   );

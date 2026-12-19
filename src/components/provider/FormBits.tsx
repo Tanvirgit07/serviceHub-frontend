@@ -7,7 +7,7 @@ export function SectionCard({ title, description, action, children, className }:
   title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={cn("rounded-2xl border border-border bg-card shadow-sm", className)}>
+    <section className={cn("rounded-xl border border-border bg-card", className)}>
       <div className="flex flex-col gap-2 border-b border-border/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-sm font-semibold text-foreground">{title}</h2>
@@ -31,7 +31,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
 }
 
 export const selectClass =
-  "h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
 export function NativeSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={cn(selectClass, props.className)} />;

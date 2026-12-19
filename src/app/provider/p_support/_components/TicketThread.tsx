@@ -26,11 +26,11 @@ export default function TicketThread({ ticketId }: { ticketId: string }) {
   if (!hydrated) return null;
   if (!t) return (
     <DashboardPage>
-      <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Ticket className="h-7 w-7" /></div>
+      <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Ticket className="h-7 w-7" /></div>
         <h3 className="mt-4 text-lg font-bold text-foreground">Ticket not found</h3>
         <p className="mt-1 text-sm text-muted-foreground">It may have been removed.</p>
-        <Button asChild className="mt-5 h-11 rounded-xl"><Link href="/provider/p_support">Back to support</Link></Button>
+        <Button asChild className="mt-5 h-10 rounded-lg"><Link href="/provider/p_support">Back to support</Link></Button>
       </div>
     </DashboardPage>
   );
@@ -68,13 +68,13 @@ export default function TicketThread({ ticketId }: { ticketId: string }) {
         {t.status === "RESOLVED" ? (
           <Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => { update((x) => ({ ...x, status: "OPEN" })); toast.success("Ticket reopened"); }}><RotateCcw className="h-4 w-4" />Reopen</Button>
         ) : (
-          <Button className="h-11 gap-2 rounded-xl px-5 font-semibold shadow-sm" onClick={() => { update((x) => ({ ...x, status: "RESOLVED" })); toast.success("Ticket marked as resolved"); }}><CheckCircle2 className="h-4 w-4" />Mark resolved</Button>
+          <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => { update((x) => ({ ...x, status: "RESOLVED" })); toast.success("Ticket marked as resolved"); }}><CheckCircle2 className="h-4 w-4" />Mark resolved</Button>
         )}
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* Conversation */}
-        <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <section className="overflow-hidden rounded-xl border border-border/70 bg-card">
           <div className="flex items-center gap-3 border-b border-border/60 bg-muted/30 px-6 py-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Headset className="h-5 w-5" /></span>
             <div><h2 className="text-base font-bold text-foreground">Conversation</h2><p className="text-sm text-muted-foreground">{t.conversation.length} message{t.conversation.length === 1 ? "" : "s"} with ServiceHub Support</p></div>
@@ -87,7 +87,7 @@ export default function TicketThread({ ticketId }: { ticketId: string }) {
                   <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", mine ? "bg-primary text-primary-foreground" : "bg-card text-primary ring-1 ring-border")}>
                     {mine ? <User className="h-4 w-4" /> : <Headset className="h-4 w-4" />}
                   </span>
-                  <div className={cn("max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-2xs", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border/70 bg-card text-foreground")}>
+                  <div className={cn("max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border/70 bg-card text-foreground")}>
                     <p className="mb-1 text-xs font-bold opacity-75">{mine ? "You" : "ServiceHub Support"}</p>
                     {m.text}
                     <p className="mt-1.5 text-xs opacity-60">{m.time}</p>
@@ -105,7 +105,7 @@ export default function TicketThread({ ticketId }: { ticketId: string }) {
 
         {/* Details */}
         <aside className="space-y-5 xl:sticky xl:top-24">
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-xl border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4 text-base font-bold text-foreground">Ticket details</div>
             <dl className="divide-y divide-border/60 px-6">
               {DETAILS.map((d) => (
@@ -122,7 +122,7 @@ export default function TicketThread({ ticketId }: { ticketId: string }) {
               )}
             </dl>
           </section>
-          <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs">
+          <section className="rounded-xl border border-border/70 bg-card p-6">
             <p className="text-sm font-bold text-foreground">Original request</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.description}</p>
           </section>

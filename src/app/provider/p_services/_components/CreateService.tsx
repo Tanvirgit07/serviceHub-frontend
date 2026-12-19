@@ -41,15 +41,15 @@ const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=800&auto=format&fit=crop";
 
 const labelCls = "text-sm font-semibold text-foreground";
-const inputCls = "h-12 rounded-xl text-sm";
+const inputCls = "h-10 rounded-lg text-sm";
 
 export function Section({ n, icon: Icon, title, description, children }: {
   n: number; icon: React.ElementType; title: string; description: string; children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+    <section className="overflow-hidden rounded-lg border border-border/70 bg-card">
       <div className="flex items-start gap-4 border-b border-border/60 bg-muted/30 px-6 py-5 sm:px-8">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Icon className="h-5 w-5" />
         </span>
         <div>
@@ -85,9 +85,9 @@ export function ListInput({ id, label, placeholder, items, onChange, tone, icon:
   }[tone];
 
   return (
-    <div className="space-y-3">
-      <label htmlFor={id} className="text-sm font-semibold text-foreground">{label}</label>
-      <div className="flex gap-2">
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-foreground">{label}</label>
+      <div className="flex items-center gap-2">
         <Input
           id={id}
           type="text"
@@ -95,10 +95,10 @@ export function ListInput({ id, label, placeholder, items, onChange, tone, icon:
           placeholder={placeholder}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
-          className="h-12 rounded-xl text-sm"
+          className="h-10 rounded-md text-sm"
         />
-        <Button type="button" onClick={add} aria-label={`Add to ${label}`} className="h-12 w-12 shrink-0 rounded-xl p-0">
-          <Plus className="h-5 w-5" />
+        <Button type="button" onClick={add} aria-label={`Add to ${label}`} className="h-10 w-10 shrink-0 rounded-md p-0">
+          <Plus className="h-4 w-4" />
         </Button>
       </div>
       {items.length > 0 ? (
@@ -232,7 +232,7 @@ export default function CreateService() {
   };
 
   const PublishButton = ({ className }: { className?: string }) => (
-    <Button type="submit" form="service-form" disabled={isSubmitting} className={cn("h-12 gap-2 rounded-xl px-6 text-sm font-semibold", className)}>
+    <Button type="submit" form="service-form" disabled={isSubmitting} className={cn("h-12 gap-2 rounded-lg px-6 text-sm font-semibold", className)}>
       {isSubmitting ? (<><Loader2 className="h-4 w-4 animate-spin" />Publishing...</>) : (<><PlusCircle className="h-4 w-4" />Publish Service</>)}
     </Button>
   );
@@ -252,7 +252,7 @@ export default function CreateService() {
             </p>
           </div>
 
-          <div className="w-full overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs sm:w-[400px]">
+          <div className="w-full overflow-hidden rounded-lg border border-border/70 bg-card sm:w-[400px]">
             <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-5 py-3.5 text-sm font-semibold text-foreground">
               <span className="flex items-center gap-2"><ListChecks className="h-4 w-4 text-primary" />Listing progress</span>
               <span className="font-bold text-primary">{pct}%</span>
@@ -317,10 +317,10 @@ export default function CreateService() {
 
             {/* 3. Cover photo */}
             <Section n={3} icon={ImageIcon} title="Cover photo" description="A bright, clear photo gets more clicks.">
-              <div className="inline-flex items-center rounded-xl border border-border/70 bg-muted/30 p-1">
+              <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted/30 p-1">
                 {([["upload", "Upload image", Upload], ["url", "Image URL", Link2]] as const).map(([id, label, Icon]) => (
                   <button key={id} type="button" onClick={() => { setImageMode(id); setImageFailed(false); }}
-                    className={cn("inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all", imageMode === id ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+                    className={cn("inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all", imageMode === id ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground")}>
                     <Icon className="h-4 w-4" />{label}
                   </button>
                 ))}
@@ -329,7 +329,7 @@ export default function CreateService() {
               {imageMode === "upload" ? (
                 <div className="space-y-3">
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickFile} />
-                  <div className="relative aspect-[16/7] w-full overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/50">
+                  <div className="relative aspect-[16/7] w-full overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/50">
                     {uploadedImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={uploadedImage} alt="Cover preview" className="h-full w-full object-cover" />
@@ -342,7 +342,7 @@ export default function CreateService() {
                     </button>
                   </div>
                   {uploadedImage && (
-                    <Button type="button" variant="ghost" onClick={() => setUploadedImage("")} className="h-9 gap-1.5 rounded-xl text-sm text-destructive hover:bg-destructive/10 hover:text-destructive">
+                    <Button type="button" variant="ghost" onClick={() => setUploadedImage("")} className="h-9 gap-1.5 rounded-lg text-sm text-destructive hover:bg-destructive/10 hover:text-destructive">
                       <X className="h-4 w-4" />Remove image
                     </Button>
                   )}
@@ -350,7 +350,7 @@ export default function CreateService() {
               ) : (
                 <div className="space-y-3">
                   <Input type="url" placeholder="https://images.unsplash.com/..." value={imageUrl} onChange={(e) => { setImageUrl(e.target.value); setImageFailed(false); }} aria-label="Cover photo URL" className={inputCls} />
-                  <div className="relative aspect-[16/7] w-full overflow-hidden rounded-2xl border border-border bg-muted/40">
+                  <div className="relative aspect-[16/7] w-full overflow-hidden rounded-lg border border-border bg-muted/40">
                     {imageOk ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={activeImage} alt="Cover preview" onError={() => setImageFailed(true)} className="h-full w-full object-cover" />
@@ -385,19 +385,19 @@ export default function CreateService() {
 
             {/* Mobile actions */}
             <div className="flex items-center justify-end gap-3 xl:hidden">
-              <Button asChild variant="outline" className="h-12 rounded-xl px-6"><Link href="/provider/p_services">Cancel</Link></Button>
+              <Button asChild variant="outline" className="h-10 rounded-lg px-6"><Link href="/provider/p_services">Cancel</Link></Button>
               <PublishButton />
             </div>
           </form>
 
           {/* Live preview */}
           <aside className="space-y-5 xl:sticky xl:top-24">
-            <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+            <div className="overflow-hidden rounded-lg border border-border/70 bg-card">
               <div className="flex items-center gap-2 border-b border-border/60 bg-muted/30 px-5 py-3.5 text-sm font-semibold text-foreground">
                 <Eye className="h-4 w-4 text-primary" />Live marketplace preview
               </div>
               <div className="p-4">
-                <div className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-border/70 bg-background">
                   <div className="relative aspect-[16/10] bg-muted">
                     {imageOk ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -405,7 +405,7 @@ export default function CreateService() {
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted-foreground"><ImageIcon className="h-8 w-8" /></div>
                     )}
-                    <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-[11px] font-bold text-foreground shadow-sm backdrop-blur">{category}</span>
+                    <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-[11px] font-bold text-foreground backdrop-blur">{category}</span>
                   </div>
                   <div className="space-y-2.5 p-4">
                     <h3 className="line-clamp-2 text-base font-bold leading-snug text-foreground">{title.trim() || "Your service title"}</h3>
@@ -424,14 +424,14 @@ export default function CreateService() {
                         <p className="text-[11px] text-muted-foreground">Starting at</p>
                         <p className="text-xl font-extrabold tracking-tight text-foreground">${Number(price) > 0 ? Number(price).toFixed(2) : "0.00"}</p>
                       </div>
-                      <span className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Book now</span>
+                      <span className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Book now</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-2xs">
+            <div className="rounded-lg border border-border/70 bg-card p-5">
               <p className="text-sm font-bold text-foreground">Publishing checklist</p>
               <ul className="mt-3 space-y-2.5">
                 {checklist.map((c) => (
@@ -444,7 +444,7 @@ export default function CreateService() {
                 ))}
               </ul>
               <div className="mt-5 hidden gap-3 xl:flex">
-                <Button asChild variant="outline" className="h-12 flex-1 rounded-xl"><Link href="/provider/p_services">Cancel</Link></Button>
+                <Button asChild variant="outline" className="h-12 flex-1 rounded-lg"><Link href="/provider/p_services">Cancel</Link></Button>
                 <PublishButton className="flex-1 px-4" />
               </div>
             </div>

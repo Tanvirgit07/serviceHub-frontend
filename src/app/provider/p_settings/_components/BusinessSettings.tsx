@@ -42,20 +42,20 @@ function Panel({ icon: Icon, title, description, action, children, tone }: {
   icon: React.ElementType; title: string; description: string; action?: React.ReactNode; children: React.ReactNode; tone?: "danger";
 }) {
   return (
-    <section className={cn("overflow-hidden rounded-3xl border bg-card shadow-2xs", tone === "danger" ? "border-rose-500/30" : "border-border/70")}>
-      <div className="flex flex-col gap-4 bg-muted/30 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div className="flex items-start gap-4">
-          <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", tone === "danger" ? "bg-rose-500/10 text-rose-600" : "bg-primary/10 text-primary")}>
-            <Icon className="h-6 w-6" />
+    <section className={cn("overflow-hidden rounded-xl border bg-card", tone === "danger" ? "border-rose-500/30" : "border-border/80")}>
+      <div className="flex flex-col gap-4 border-b border-border/60 bg-muted/25 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex items-start gap-3.5">
+          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", tone === "danger" ? "bg-rose-500/10 text-rose-600" : "bg-muted text-foreground")}>
+            <Icon className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground">{title}</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">{title}</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{description}</p>
           </div>
         </div>
         {action}
       </div>
-      <div className="p-6 sm:p-8">{children}</div>
+      <div className="p-5 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -83,12 +83,12 @@ function SwitchCard({ icon: Icon, title, description, checked, onChange, highlig
   icon?: React.ElementType; title: string; description?: string; checked: boolean; onChange: (v: boolean) => void; highlight?: boolean;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 rounded-2xl border p-4 transition-colors sm:p-5",
-      checked ? "border-primary/30 bg-primary/5" : "border-border/70 bg-background", highlight && "sm:p-6")}>
-      <div className="flex min-w-0 items-center gap-4">
+    <div className={cn("flex items-center justify-between gap-4 rounded-lg border p-4 transition-colors",
+      checked ? "border-slate-900/30 bg-muted/40 dark:border-slate-100/30" : "border-border/80 bg-background", highlight && "sm:p-5")}>
+      <div className="flex min-w-0 items-center gap-3.5">
         {Icon && (
-          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", checked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
-            <Icon className="h-5 w-5" />
+          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", checked ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" : "bg-muted text-muted-foreground")}>
+            <Icon className="h-4 w-4" />
           </span>
         )}
         <div className="min-w-0">
@@ -101,8 +101,8 @@ function SwitchCard({ icon: Icon, title, description, checked, onChange, highlig
   );
 }
 
-const inputCls = "h-12 rounded-xl text-sm";
-const triggerCls = "h-12 rounded-xl px-4 text-sm";
+const inputCls = "h-10 rounded-lg text-sm";
+const triggerCls = "h-10 rounded-lg px-3 text-sm";
 
 /* --------------------------------- page ---------------------------------- */
 
@@ -151,7 +151,7 @@ export default function BusinessSettingsView() {
   const patch = <K extends keyof BusinessSettings>(key: K, value: BusinessSettings[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   const SaveBtn = ({ label }: { label: string }) => (
-    <Button className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" disabled={saving} onClick={() => save(label)}>
+    <Button className="h-10 gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" disabled={saving} onClick={() => save(label)}>
       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save {label.toLowerCase()}
     </Button>
   );
@@ -184,66 +184,88 @@ export default function BusinessSettingsView() {
     { icon: Wallet, label: "Payment methods", value: `${methodsOn} active`, tab: "payments" as TabId },
   ];
 
-  if (live && biz.isLoading) return <DashboardPage><div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading your settings…</div></DashboardPage>;
+  const settingsSkeleton = (
+    <div className="space-y-6 p-6">
+      <div className="space-y-2">
+        <div className="h-8 w-52 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+      </div>
+      <div className="flex gap-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-9 w-28 animate-pulse rounded-md bg-muted" />
+        ))}
+      </div>
+      <div className="space-y-4 rounded-md border border-border/80 bg-card p-6">
+        <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-10 animate-pulse rounded-md bg-muted" />
+          ))}
+        </div>
+        <div className="h-24 animate-pulse rounded-md bg-muted" />
+      </div>
+    </div>
+  );
+
+  if (live && biz.isLoading) return settingsSkeleton;
   if (live && biz.isError) return <DashboardPage><EmptyState icon={AlertTriangle} title="We could not load your business" description={biz.error?.message || "Please check your connection and try again."} action={<Button onClick={() => biz.refetch()} className="gap-2"><RefreshCw className="h-4 w-4" />Try again</Button>} /></DashboardPage>;
   if (live && !biz.data) return <DashboardPage><EmptyState icon={Info} title="Register your business first" description="Your settings are created together with your business profile. Add your business details to get started." action={<Button asChild><Link href="/provider/p_profile">Go to Business Profile</Link></Button>} /></DashboardPage>;
   if (live && apiSettings.isError) return <DashboardPage><EmptyState icon={AlertTriangle} title="We could not load your settings" description={apiSettings.error?.message || "Please try again."} action={<Button onClick={() => apiSettings.refetch()} className="gap-2"><RefreshCw className="h-4 w-4" />Try again</Button>} /></DashboardPage>;
-  if (live && !liveSaved) return <DashboardPage><div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading your settings…</div></DashboardPage>;
+  if (live && !liveSaved) return settingsSkeleton;
 
   return (
     <DashboardPage className={dirty ? "pb-28" : undefined}>
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-6 shadow-2xs sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-xl border border-border/80 bg-card p-6">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Business Settings</h1>
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Business Settings</h1>
+              <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold",
                 saved.active ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600")}>
                 <span className={cn("h-1.5 w-1.5 rounded-full", saved.active ? "bg-emerald-500" : "bg-rose-500")} />
                 {saved.active ? "Accepting bookings" : "Deactivated"}
               </span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Control how customers can book you and how your business operates. Changes apply to new bookings as soon as you save.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[560px]">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[540px]">
             {STATS.map((s) => (
               <button key={s.label} type="button" onClick={() => setTab(s.tab)}
-                className="group rounded-2xl border border-border/70 bg-background p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <s.icon className="h-[18px] w-[18px]" />
+                className="group rounded-lg border border-border/80 bg-muted/30 p-3.5 text-left transition-colors hover:border-slate-400 dark:hover:border-slate-600">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-foreground transition-colors group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-slate-100 dark:group-hover:text-slate-900">
+                  <s.icon className="h-4 w-4" />
                 </span>
-                <p className="mt-3 text-xl font-extrabold leading-none text-foreground">{s.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+                <p className="mt-2.5 text-lg font-extrabold leading-none text-foreground">{s.value}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{s.label}</p>
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Navigation */}
-        <nav aria-label="Settings sections" className="rounded-3xl border border-border/70 bg-card p-3 shadow-2xs lg:sticky lg:top-24">
-          <p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Settings</p>
-          <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+        <nav aria-label="Settings sections" className="rounded-xl border border-border/80 bg-card p-4 lg:sticky lg:top-24">
+          <p className="px-3 pb-3 pt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Settings</p>
+          <div className="flex gap-2 overflow-x-auto lg:flex-col lg:gap-2 lg:overflow-visible">
             {TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
               const danger = t.id === "danger";
               return (
                 <button key={t.id} type="button" onClick={() => setTab(t.id)}
-                  className={cn("flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all lg:w-full",
-                    active ? "bg-primary text-primary-foreground shadow-sm" : danger ? "text-rose-600 hover:bg-rose-500/10" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                  <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", active ? "bg-primary-foreground/15" : danger ? "bg-rose-500/10" : "bg-muted")}>
-                    <Icon className="h-[18px] w-[18px]" />
+                  className={cn("flex shrink-0 items-center gap-3.5 rounded-lg px-3.5 py-3 text-left transition-colors lg:w-full",
+                    active ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" : danger ? "text-rose-600 hover:bg-rose-500/10" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                  <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", active ? "bg-white/15 dark:bg-slate-900/15" : danger ? "bg-rose-500/10" : "bg-muted")}>
+                    <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0">
                     <span className="block whitespace-nowrap text-sm font-semibold lg:whitespace-normal">{t.label}</span>
-                    <span className={cn("hidden text-xs lg:block", active ? "text-primary-foreground/75" : "text-muted-foreground")}>{t.hint}</span>
+                    <span className={cn("mt-0.5 hidden text-xs lg:block", active ? "text-white/75 dark:text-slate-900/70" : "text-muted-foreground")}>{t.hint}</span>
                   </span>
                 </button>
               );
@@ -257,28 +279,28 @@ export default function BusinessSettingsView() {
             <Panel icon={Clock} title="Business hours" description="Customers can only pick time slots inside these hours." action={<SaveBtn label="Hours" />}>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{openDays.length}</span> of 7 days open</p>
-                <Button type="button" variant="outline" onClick={copyHoursToAll} className="h-10 gap-2 rounded-xl text-sm">
-                  <Copy className="h-4 w-4" />Apply first open day to all
+                <Button type="button" variant="outline" onClick={copyHoursToAll} className="h-9 gap-2 rounded-lg text-xs font-semibold">
+                  <Copy className="h-3.5 w-3.5" />Apply first open day to all
                 </Button>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {WEEK_DAYS.map((d) => {
                   const h = draft.hours[d];
                   const set = (p: Partial<typeof h>) => patch("hours", { ...draft.hours, [d]: { ...h, ...p } });
                   return (
-                    <div key={d} className={cn("flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5", h.open ? "border-border/70 bg-background" : "border-dashed border-border bg-muted/30")}>
+                    <div key={d} className={cn("flex flex-col gap-3 rounded-lg border p-3.5 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-4", h.open ? "border-border/80 bg-background" : "border-dashed border-border bg-muted/30")}>
                       <div className="flex items-center gap-4">
                         <Switch checked={h.open} onCheckedChange={(v) => set({ open: v })} aria-label={`${d} open`} />
                         <span className={cn("w-28 text-sm font-semibold", !h.open && "text-muted-foreground")}>{d}</span>
                       </div>
                       {h.open ? (
                         <div className="flex items-center gap-3">
-                          <Input type="time" value={h.from} onChange={(e) => set({ from: e.target.value })} className="h-11 w-[140px] rounded-xl text-sm" aria-label={`${d} opening time`} />
+                          <Input type="time" value={h.from} onChange={(e) => set({ from: e.target.value })} className="h-10 w-[135px] rounded-lg text-sm" aria-label={`${d} opening time`} />
                           <span className="text-sm text-muted-foreground">to</span>
-                          <Input type="time" value={h.to} onChange={(e) => set({ to: e.target.value })} className="h-11 w-[140px] rounded-xl text-sm" aria-label={`${d} closing time`} />
+                          <Input type="time" value={h.to} onChange={(e) => set({ to: e.target.value })} className="h-10 w-[135px] rounded-lg text-sm" aria-label={`${d} closing time`} />
                         </div>
                       ) : (
-                        <span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Closed</span>
+                        <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Closed</span>
                       )}
                     </div>
                   );
@@ -293,27 +315,27 @@ export default function BusinessSettingsView() {
               <Label hint="Press Enter or click Add area.">Add a neighbourhood</Label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Input value={areaInput} onChange={(e) => setAreaInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addArea(); } }} placeholder="e.g. Mirpur DOHS" className={cn(inputCls, "sm:max-w-md")} />
-                <Button type="button" className="h-12 gap-2 rounded-xl px-6 text-sm font-semibold" onClick={() => addArea()}><Plus className="h-4 w-4" />Add area</Button>
+                <Button type="button" className="h-10 gap-2 rounded-lg bg-slate-900 px-5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" onClick={() => addArea()}><Plus className="h-4 w-4" />Add area</Button>
               </div>
 
               {availableSuggestions.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span className="text-xs font-medium text-muted-foreground">Suggestions:</span>
                   {availableSuggestions.map((a) => (
-                    <button key={a} type="button" onClick={() => addArea(a)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary">
+                    <button key={a} type="button" onClick={() => addArea(a)} className="inline-flex items-center gap-1 rounded-lg border border-dashed border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-slate-400 hover:text-foreground">
                       <Plus className="h-3 w-3" />{a}
                     </button>
                   ))}
                 </div>
               )}
 
-              <div className="mt-6 rounded-2xl border border-border/70 bg-muted/20 p-5">
-                <p className="mb-3 text-sm font-semibold text-foreground">Active areas <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">{draft.areas.length}</span></p>
-                <div className="flex flex-wrap gap-2.5">
+              <div className="mt-6 rounded-lg border border-border/80 bg-muted/25 p-4">
+                <p className="mb-3 text-sm font-semibold text-foreground">Active areas <span className="ml-1 rounded-md bg-muted px-2 py-0.5 text-xs font-bold text-foreground">{draft.areas.length}</span></p>
+                <div className="flex flex-wrap gap-2">
                   {draft.areas.map((a) => (
-                    <span key={a} className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1.5 pl-3.5 pr-2 text-sm font-medium shadow-2xs">
-                      <MapPin className="h-3.5 w-3.5 text-primary" />{a}
-                      <button type="button" onClick={() => patch("areas", draft.areas.filter((x) => x !== a))} className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-600" aria-label={`Remove ${a}`}><X className="h-3.5 w-3.5" /></button>
+                    <span key={a} className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background py-1 pl-3 pr-1.5 text-xs font-semibold">
+                      <MapPin className="h-3.5 w-3.5 text-muted-foreground" />{a}
+                      <button type="button" onClick={() => patch("areas", draft.areas.filter((x) => x !== a))} className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-600" aria-label={`Remove ${a}`}><X className="h-3.5 w-3.5" /></button>
                     </span>
                   ))}
                   {draft.areas.length === 0 && <p className="text-sm text-muted-foreground">No areas yet — customers will not find you in search.</p>}
@@ -403,7 +425,7 @@ export default function BusinessSettingsView() {
               <div className="mt-6 space-y-4">
                 <SwitchCard icon={Receipt} title="Show fee breakdown" description="Customers see service price, platform fee and tax separately."
                   checked={draft.pricing.showFeeBreakdown} onChange={(v) => patch("pricing", { ...draft.pricing, showFeeBreakdown: v })} />
-                <div className="flex items-start gap-3 rounded-2xl bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-xl bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                   ServiceHub adds a platform fee ($5.00) to each booking and deducts a category commission (8–15%) from your earnings at payout time.
                 </div>
@@ -447,7 +469,7 @@ export default function BusinessSettingsView() {
           {/* DANGER */}
           {tab === "danger" && (
             <Panel tone="danger" icon={AlertTriangle} title="Danger zone" description="Pause or deactivate your business.">
-              <div className="flex flex-col gap-5 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div className="flex flex-col gap-5 rounded-xl border border-rose-500/25 bg-rose-500/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div className="flex items-start gap-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600"><Power className="h-5 w-5" /></span>
                   <div>
@@ -456,7 +478,7 @@ export default function BusinessSettingsView() {
                   </div>
                 </div>
                 {saved.active ? (
-                  <Button variant="outline" className="h-11 rounded-xl border-rose-500/40 px-6 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setConfirmOpen(true)}>Deactivate</Button>
+                  <Button variant="outline" className="h-10 rounded-lg border-rose-500/40 px-6 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setConfirmOpen(true)}>Deactivate</Button>
                 ) : (
                   <Button className="h-11 gap-2 rounded-xl px-6" disabled={saving} onClick={() => { setSaved({ ...saved, active: true }); if (!live) toast.success("Business reactivated"); }}><CheckCircle2 className="h-4 w-4" />Reactivate</Button>
                 )}
@@ -468,11 +490,11 @@ export default function BusinessSettingsView() {
 
       {/* Unsaved changes bar */}
       {dirty && (
-        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-3 pl-5 shadow-2xl backdrop-blur md:left-[calc(50%+144px)] md:right-auto md:w-[640px] md:-translate-x-1/2">
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-lg border border-border bg-card/95 p-3 pl-4 shadow-lg backdrop-blur md:left-[calc(50%+144px)] md:right-auto md:w-[640px] md:-translate-x-1/2">
           <p className="flex items-center gap-2 text-sm font-medium text-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />You have unsaved changes</p>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard} disabled={saving}>Discard</Button>
-            <Button className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" disabled={saving} onClick={() => save()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save changes</Button>
+            <Button variant="ghost" className="h-9 rounded-lg text-xs font-semibold" onClick={discard} disabled={saving}>Discard</Button>
+            <Button className="h-9 gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" disabled={saving} onClick={() => save()}>{saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}Save changes</Button>
           </div>
         </div>
       )}

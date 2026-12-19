@@ -100,8 +100,8 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
     return (
       <div className="container mx-auto space-y-4 px-4 py-8 sm:px-6 lg:px-8">
         <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-72 w-full rounded-2xl" />
-        <Skeleton className="h-48 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-lg" />
+        <Skeleton className="h-48 w-full rounded-lg" />
       </div>
     );
   }
@@ -151,7 +151,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
           {/* 1 · Date & time */}
           <Card title="Date & time" description="Pick a day, then a time window that suits you." icon={CalendarDays}>
             <div className="grid gap-8 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-              <div data-error={errors.date ? true : undefined} className="rounded-2xl border border-border bg-muted/30 p-4">
+              <div data-error={errors.date ? true : undefined} className="rounded-lg border border-border bg-muted/30 p-4">
                 <BookingCalendar value={draft.date} onChange={(d) => update({ date: d })} min={minDate} max={maxDate} />
                 <FieldError msg={errors.date} />
                 <div className="mt-3 flex items-center gap-4 border-t border-border pt-3 text-[11px] text-muted-foreground">
@@ -168,7 +168,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
                 </div>
 
                 {!draft.date && (
-                  <div className="mb-3 flex items-center gap-2 rounded-xl border border-dashed border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+                  <div className="mb-3 flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     Choose a date on the calendar to enable the time slots.
                   </div>
@@ -196,9 +196,9 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
                                 aria-pressed={on}
                                 aria-label={`Time slot ${t}`}
                                 className={cn(
-                                  "relative flex items-center justify-center whitespace-nowrap rounded-xl border px-3 py-2.5 text-[13px] font-semibold tabular-nums transition-all",
+                                  "relative flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-2.5 text-[13px] font-semibold tabular-nums transition-all",
                                   on
-                                    ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                                    ? "border-primary bg-primary text-primary-foreground shadow-primary/25"
                                     : "border-border bg-background hover:border-primary/50 hover:bg-primary/5"
                                 )}
                               >
@@ -228,8 +228,8 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
                     <label
                       key={a.id}
                       className={cn(
-                        "relative flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-all",
-                        on ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30" : "border-border hover:border-primary/40 hover:bg-muted/40"
+                        "relative flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all",
+                        on ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "border-border hover:border-primary/40 hover:bg-muted/40"
                       )}
                     >
                       <input type="radio" name="address" className="sr-only" checked={on} onChange={() => update({ addressId: a.id })} />
@@ -250,7 +250,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
 
                 <label
                   className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-4 transition-all sm:col-span-2",
+                    "flex cursor-pointer items-center gap-3 rounded-lg border border-dashed p-4 transition-all sm:col-span-2",
                     draft.addressId === "new" ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "border-border hover:border-primary/40 hover:bg-muted/40"
                   )}
                 >
@@ -285,7 +285,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
                 </div>
                 <div>
                   <Label className="text-sm">Photos or files <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <label className="mt-1.5 flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-center text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5">
+                  <label className="mt-1.5 flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 p-4 text-center text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5">
                     <Paperclip className="h-5 w-5" />
                     <span className="font-semibold text-foreground">Click to add photos or files</span>
                     <span>Helps the pro prepare the right tools</span>
@@ -352,7 +352,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
         <SummaryCard>
           <ServiceMini service={service} />
 
-          <div className="space-y-2.5 rounded-xl bg-muted/50 p-3.5 text-xs">
+          <div className="space-y-2.5 rounded-lg bg-muted/50 p-3.5 text-xs">
             <p className="flex items-start gap-2.5">
               <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span className={cn("font-semibold", !draft.date && "font-normal text-muted-foreground")}>{draft.date ? longDate(draft.date) : "Date not selected"}</span>
@@ -369,7 +369,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
 
           <PriceRows {...pricing} />
 
-          <Button type="submit" size="lg" className="hidden w-full gap-2 rounded-xl font-semibold shadow-md lg:inline-flex">
+          <Button type="submit" size="lg" className="hidden w-full gap-2 rounded-lg font-semibold lg:inline-flex">
             Continue to review <ArrowRight className="h-4 w-4" />
           </Button>
 
@@ -388,7 +388,7 @@ export default function BookingForm({ serviceId }: { serviceId: string }) {
             <p className="text-[11px] text-muted-foreground">Total</p>
             <p className="text-lg font-extrabold tabular-nums leading-tight">{formatCurrency(pricing.total)}</p>
           </div>
-          <Button type="submit" size="lg" className="gap-2 rounded-xl px-6 font-semibold">
+          <Button type="submit" size="lg" className="gap-2 rounded-lg px-6 font-semibold">
             Continue <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

@@ -53,7 +53,7 @@ export default function BookingCalendar() {
     <AccountPage>
       <PageHeader title="Calendar" description="All your appointments in one schedule." actions={<Button asChild variant="outline"><Link href="/account/bookings">List view</Link></Button>} />
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:col-span-2">
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{title}</h2>
             <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export default function BookingCalendar() {
           </div>
         </section>
 
-        <aside className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <aside className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold">{selected ? parse(selected).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }) : "Select a day"}</h2>
           {dayList.length === 0 ? (
             <div className="mt-6 flex flex-col items-center py-8 text-center"><CalendarDays className="h-8 w-8 text-muted-foreground/50" /><p className="mt-2 text-sm text-muted-foreground">No bookings on this day.</p></div>

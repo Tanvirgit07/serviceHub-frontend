@@ -142,13 +142,13 @@ export default function AboutPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="gap-2 rounded-full px-7 shadow-md">
+              <Button asChild size="lg" className="gap-2 rounded-lg px-7">
                 <Link href="/services">
                   Explore Services
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full px-7">
+              <Button asChild size="lg" variant="outline" className="rounded-lg px-7">
                 <Link href="/how-it-works">How It Works</Link>
               </Button>
             </div>
@@ -157,7 +157,7 @@ export default function AboutPage() {
           {/* Image collage */}
           <div className="relative mx-auto w-full max-w-lg">
             <div className="grid grid-cols-2 gap-4">
-              <div className="relative mt-8 aspect-[3/4] overflow-hidden rounded-3xl shadow-xl ring-1 ring-border/60">
+              <div className="relative mt-8 aspect-[3/4] overflow-hidden rounded-xl ring-1 ring-border/60">
                 <Image
                   src="/hero-home-repair.jpg"
                   alt="Professional carrying out a home repair"
@@ -168,7 +168,7 @@ export default function AboutPage() {
                 />
               </div>
               <div className="space-y-4">
-                <div className="relative aspect-square overflow-hidden rounded-3xl shadow-xl ring-1 ring-border/60">
+                <div className="relative aspect-square overflow-hidden rounded-xl ring-1 ring-border/60">
                   <Image
                     src="/hero-cleaning.jpg"
                     alt="Home cleaning service"
@@ -177,7 +177,7 @@ export default function AboutPage() {
                     className="object-cover"
                   />
                 </div>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-xl ring-1 ring-border/60">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border/60">
                   <Image
                     src="/hero-electrical.jpg"
                     alt="Electrician at work"
@@ -190,7 +190,7 @@ export default function AboutPage() {
             </div>
 
             {/* Floating badges */}
-            <div className="absolute -left-3 bottom-10 flex items-center gap-3 rounded-2xl border border-border/60 bg-card/95 px-4 py-3 shadow-xl backdrop-blur sm:-left-8">
+            <div className="absolute -left-3 bottom-10 flex items-center gap-3 rounded-xl border border-border/60 bg-card/95 px-4 py-3 backdrop-blur sm:-left-8">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground">
                 <BadgeCheck className="h-5 w-5" />
               </div>
@@ -199,7 +199,7 @@ export default function AboutPage() {
                 <p className="mt-1 text-[11px] text-muted-foreground">Background-checked pros</p>
               </div>
             </div>
-            <div className="absolute -right-2 top-2 flex items-center gap-2 rounded-2xl border border-border/60 bg-card/95 px-3.5 py-2.5 shadow-xl backdrop-blur sm:-right-6">
+            <div className="absolute -right-2 top-2 flex items-center gap-2 rounded-xl border border-border/60 bg-card/95 px-3.5 py-2.5 backdrop-blur sm:-right-6">
               <Star className="h-4 w-4 fill-foreground text-foreground" />
               <span className="text-sm font-bold">4.9</span>
               <span className="text-[11px] text-muted-foreground">avg. rating</span>
@@ -232,7 +232,7 @@ export default function AboutPage() {
       <section className="border-b border-border/40 py-16 sm:py-24">
         <div className="container mx-auto grid items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="relative">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-xl ring-1 ring-border/60">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border/60">
               <Image
                 src="/hero-plumbing.jpg"
                 alt="Plumber fixing a pipe"
@@ -241,7 +241,7 @@ export default function AboutPage() {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 right-4 max-w-[220px] rounded-2xl bg-foreground p-5 text-background shadow-xl sm:right-8">
+            <div className="absolute -bottom-6 right-4 max-w-[220px] rounded-xl bg-foreground p-5 text-background sm:right-8">
               <p className="text-3xl font-extrabold">30-day</p>
               <p className="mt-1 text-xs leading-relaxed text-background/70">
                 quality guarantee on every completed service.
@@ -294,9 +294,9 @@ export default function AboutPage() {
               return (
                 <div
                   key={role.tag}
-                  className="group flex flex-col rounded-3xl border border-border/70 bg-card p-7 shadow-sm transition-all hover:-translate-y-1 hover:border-foreground/30 hover:shadow-lg"
+                  className="group flex flex-col rounded-xl border border-border/70 bg-card p-7 transition-all hover:border-foreground/30"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
                     <Icon className="h-7 w-7" />
                   </div>
                   <p className="mt-5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{role.tag}</p>
@@ -340,7 +340,7 @@ export default function AboutPage() {
               const Icon = step.icon;
               return (
                 <li key={step.title} className="relative flex flex-col items-center text-center">
-                  <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background shadow-lg ring-8 ring-background">
+                  <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background ring-8 ring-background">
                     <Icon className="h-6 w-6" />
                   </div>
                   <p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Step {i + 1}</p>
@@ -363,7 +363,7 @@ export default function AboutPage() {
                 Services for every corner of your space
               </h2>
             </div>
-            <Button asChild variant="outline" className="gap-2 rounded-full">
+            <Button asChild variant="outline" className="gap-2 rounded-lg">
               <Link href="/categories">
                 All categories
                 <ArrowRight className="h-4 w-4" />
@@ -376,7 +376,7 @@ export default function AboutPage() {
               <Link
                 key={item.title}
                 href="/services"
-                className={`group relative aspect-[4/3] overflow-hidden rounded-3xl shadow-md ring-1 ring-border/60 ${item.span}`}
+                className={`group relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border/60 ${item.span}`}
               >
                 <Image
                   src={item.image}
@@ -410,9 +410,9 @@ export default function AboutPage() {
               return (
                 <div
                   key={val.title}
-                  className="rounded-3xl border border-border/70 bg-card p-6 transition-all hover:-translate-y-1 hover:border-foreground/30 hover:shadow-lg"
+                  className="rounded-xl border border-border/70 bg-card p-6 transition-all hover:border-foreground/30"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-foreground">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-foreground">
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="mt-4 text-lg font-bold">{val.title}</h3>
@@ -426,7 +426,7 @@ export default function AboutPage() {
 
       {/* ───────── CTA ───────── */}
       <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <div className="relative container mx-auto overflow-hidden rounded-[2rem] shadow-xl">
+        <div className="relative container mx-auto overflow-hidden rounded-xl">
           <Image
             src="/hero-painting.jpg"
             alt=""
@@ -444,7 +444,7 @@ export default function AboutPage() {
               clicks — or join as a provider and grow your business with us.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="gap-2 rounded-full bg-white px-7 text-black hover:bg-white/90">
+              <Button asChild size="lg" className="gap-2 rounded-lg bg-white px-7 text-black hover:bg-white/90">
                 <Link href="/services">
                   Explore All Services
                   <ArrowRight className="h-4 w-4" />
@@ -454,7 +454,7 @@ export default function AboutPage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full border-2 border-white bg-transparent px-7 text-white hover:bg-white hover:text-black"
+                className="rounded-lg border-2 border-white bg-transparent px-7 text-white hover:bg-white hover:text-black"
               >
                 <Link href="/provider/p_services/create">Become a Provider</Link>
               </Button>

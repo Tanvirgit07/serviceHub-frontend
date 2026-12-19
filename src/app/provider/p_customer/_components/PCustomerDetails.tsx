@@ -77,7 +77,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-0 sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-xl p-0 sm:max-w-2xl">
         {/* Header */}
         <DialogHeader className="bg-muted/30 p-6 text-left sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -113,7 +113,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
               { icon: DollarSign, label: "Total spend", value: `$${customer.totalSpent}`, tone: "text-emerald-600 dark:text-emerald-400" },
               { icon: Clock, label: "Latest order", value: customer.lastServiceDate, tone: "text-foreground" },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border border-border/70 bg-card p-4 text-center">
+              <div key={s.label} className="rounded-xl border border-border/70 bg-card p-4 text-center">
                 <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-4 w-4" /></span>
                 <p className={cn("mt-2 text-lg font-extrabold sm:text-xl", s.tone)}>{s.value}</p>
                 <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -122,7 +122,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
           </div>
 
           {/* Contact */}
-          <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
+          <section className="space-y-3 rounded-xl border border-border/70 bg-card p-5">
             <h4 className="text-sm font-bold text-foreground">Contact & location</h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3.5">
@@ -153,7 +153,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
 
           {/* Notes */}
           {customer.notes && (
-            <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+            <section className="rounded-xl border border-primary/20 bg-primary/5 p-5">
               <p className="flex items-center gap-2 text-sm font-bold text-foreground"><Sparkles className="h-4 w-4 text-primary" />Preferences & notes</p>
               <p className="mt-2 text-sm italic leading-relaxed text-muted-foreground">&quot;{customer.notes}&quot;</p>
             </section>
@@ -169,7 +169,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
               {customer.bookings.map((booking, idx) => {
                 const st = BOOKING_STYLE[booking.status];
                 return (
-                  <div key={idx} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4 transition-colors hover:border-primary/30 sm:flex-row sm:items-center">
+                  <div key={idx} className="flex flex-col justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 transition-colors hover:border-primary/30 sm:flex-row sm:items-center">
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-bold text-foreground">{booking.orderNumber}</span>
@@ -193,7 +193,7 @@ export default function PCustomerDetails({ isOpen, onClose, customer }: PCustome
         </div>
 
         <DialogFooter className="border-t border-border/60 p-6 pt-4 sm:px-8">
-          <Button variant="outline" onClick={onClose} className="h-11 rounded-xl px-6 text-sm">Close details</Button>
+          <Button variant="outline" onClick={onClose} className="h-10 rounded-lg px-6 text-sm">Close details</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

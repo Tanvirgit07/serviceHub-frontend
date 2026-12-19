@@ -58,7 +58,7 @@ function Card({ icon: Icon, title, aside, children, className }: {
   icon: React.ElementType; title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={cn("overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs", className)}>
+    <section className={cn("overflow-hidden rounded-xl border border-border/70 bg-card", className)}>
       <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/30 px-5 py-4 sm:px-6">
         <h3 className="flex items-center gap-3 text-base font-bold text-foreground">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-[18px] w-[18px]" /></span>
@@ -100,12 +100,12 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
   if (!order) {
     return (
       <div className="space-y-4 py-20 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
           <AlertCircle className="h-7 w-7" />
         </div>
         <h2 className="text-xl font-bold text-foreground">Booking not found</h2>
         <p className="mx-auto max-w-sm text-sm text-muted-foreground">The requested service order could not be located.</p>
-        <Button asChild className="h-11 rounded-xl px-6">
+        <Button asChild className="h-10 rounded-lg px-6">
           <Link href="/provider/p_orders">Back to bookings</Link>
         </Button>
       </div>
@@ -164,13 +164,13 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             {order.status === "PENDING" && (
               <>
-                <Button disabled={isUpdating} onClick={() => handleStatusChange("CONFIRMED")} className="h-11 gap-2 rounded-xl bg-emerald-600 px-5 text-sm text-white shadow-2xs hover:bg-emerald-700"><Check className="h-4 w-4" />Accept booking</Button>
+                <Button disabled={isUpdating} onClick={() => handleStatusChange("CONFIRMED")} className="h-11 gap-2 rounded-xl bg-emerald-600 px-5 text-sm text-white hover:bg-emerald-700"><Check className="h-4 w-4" />Accept booking</Button>
                 <Button variant="outline" disabled={isUpdating} onClick={() => setIsCancelModalOpen(true)} className="h-11 gap-2 rounded-xl border-rose-200 px-4 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"><X className="h-4 w-4" />Decline</Button>
               </>
             )}
             {order.status === "CONFIRMED" && (
               <>
-                <Button disabled={isUpdating} onClick={() => handleStatusChange("COMPLETED")} className="h-11 gap-2 rounded-xl px-5 text-sm shadow-2xs"><CheckCircle2 className="h-4 w-4" />Mark as completed</Button>
+                <Button disabled={isUpdating} onClick={() => handleStatusChange("COMPLETED")} className="h-11 gap-2 rounded-xl px-5 text-sm"><CheckCircle2 className="h-4 w-4" />Mark as completed</Button>
                 <Button variant="outline" disabled={isUpdating} onClick={() => setIsCancelModalOpen(true)} className="h-11 gap-2 rounded-xl border-rose-200 px-4 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"><X className="h-4 w-4" />Cancel booking</Button>
               </>
             )}
@@ -182,9 +182,9 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
         </div>
 
         {/* Hero summary */}
-        <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
           <div className="flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-center">
-            <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-muted md:h-32 md:w-48">
+            <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-xl bg-muted md:h-32 md:w-48">
               {order.serviceImage ? (
                 <Image src={order.serviceImage} alt={order.serviceTitle} fill sizes="(max-width:768px) 100vw, 192px" className="object-cover" />
               ) : (
@@ -200,7 +200,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
               <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">{order.serviceTitle}</h1>
               <p className="text-sm text-muted-foreground">Booking placed on <strong className="text-foreground">{formatDate(order.bookingDate, { day: "numeric", month: "long", year: "numeric" })}</strong></p>
             </div>
-            <div className="rounded-2xl bg-muted/40 p-5 md:min-w-[190px] md:text-right">
+            <div className="rounded-xl bg-muted/40 p-5 md:min-w-[190px] md:text-right">
               <p className="text-xs font-medium text-muted-foreground">Total job value</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight text-foreground">${order.price.toFixed(2)}</p>
             </div>
@@ -213,7 +213,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
                 const state = stepState(i + 1);
                 return (
                   <li key={s.title} className="flex items-start gap-3">
-                    <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold shadow-xs",
+                    <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold",
                       state === "done" ? "bg-emerald-500 text-white" : state === "current" ? "bg-primary text-primary-foreground ring-4 ring-primary/20" : state === "cancelled" ? "bg-rose-500 text-white" : "bg-muted text-muted-foreground")}>
                       {state === "done" ? <Check className="h-4 w-4" /> : state === "cancelled" ? <X className="h-4 w-4" /> : state === "current" ? <Hourglass className="h-4 w-4" /> : i + 1}
                     </span>
@@ -242,15 +242,15 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
             {/* Schedule */}
             <Card icon={Calendar} title="Appointment & location">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Calendar className="h-3.5 w-3.5" />Date</p>
                   <p className="mt-1.5 text-base font-bold text-foreground">{order.scheduledDate ? formatDate(order.scheduledDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "To be scheduled"}</p>
                 </div>
-                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+                <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><Clock className="h-3.5 w-3.5" />Time slot</p>
                   <p className="mt-1.5 text-base font-bold text-foreground">{order.scheduledTimeSlot ?? "Flexible"}</p>
                 </div>
-                <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 sm:col-span-2">
+                <div className="rounded-xl border border-border/70 bg-muted/20 p-4 sm:col-span-2">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><MapPin className="h-3.5 w-3.5" />Service address</p>
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-base font-semibold text-foreground">{order.customer.address ?? "Address not provided"}</p>
@@ -263,7 +263,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
             {/* Notes */}
             <Card icon={StickyNote} title="Notes" aside={<span className="text-xs text-muted-foreground">Internal log is private to you</span>}>
               {order.customer.notes && (
-                <div className="mb-5 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-primary">Customer note</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-foreground">{order.customer.notes}</p>
                 </div>
@@ -275,7 +275,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
                 placeholder="Log internal job notes, diagnosis findings, replacement parts, or client feedback..."
                 value={workNotes}
                 onChange={(e) => setWorkNotes(e.target.value)}
-                className="w-full rounded-2xl border border-border/70 bg-muted/20 p-4 text-sm text-foreground outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15"
+                className="w-full rounded-xl border border-border/70 bg-muted/20 p-4 text-sm text-foreground outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </Card>
 
@@ -321,7 +321,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
                 {platformFee > 0 && <div className="flex justify-between text-muted-foreground"><span>Platform fee (paid by customer)</span><span className="font-semibold text-foreground">${platformFee.toFixed(2)}</span></div>}
                 <div className="flex justify-between border-t border-border/60 pt-3 text-base font-extrabold text-foreground"><span>Your earning</span><span>${order.price.toFixed(2)}</span></div>
               </div>
-              <div className="mt-4 space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4 text-sm">
+              <div className="mt-4 space-y-2 rounded-xl border border-border/60 bg-muted/30 p-4 text-sm">
                 <div className="flex items-center justify-between"><span className="text-muted-foreground">Method</span><span className="font-semibold text-foreground">{order.paymentMethod ?? "Pay on completion"}</span></div>
                 <div className="flex items-center justify-between"><span className="text-muted-foreground">Status</span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", order.paymentStatus === "PAID" ? "bg-emerald-500/10 text-emerald-600" : order.paymentStatus === "REFUNDED" ? "bg-muted text-muted-foreground" : "bg-amber-500/10 text-amber-600")}>
@@ -333,9 +333,9 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
 
             <Card icon={Sparkles} title="Update order lifecycle">
               <div className="grid grid-cols-3 gap-2">
-                <Button disabled={isUpdating} variant={order.status === "CONFIRMED" ? "default" : "outline"} onClick={() => handleStatusChange("CONFIRMED")} className="h-11 rounded-xl text-sm">Confirm</Button>
-                <Button disabled={isUpdating} variant={order.status === "COMPLETED" ? "default" : "outline"} onClick={() => handleStatusChange("COMPLETED")} className="h-11 rounded-xl text-sm">Complete</Button>
-                <Button disabled={isUpdating} variant={order.status === "CANCELLED" ? "destructive" : "outline"} onClick={() => setIsCancelModalOpen(true)} className="h-11 rounded-xl border-rose-200 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">Cancel</Button>
+                <Button disabled={isUpdating} variant={order.status === "CONFIRMED" ? "default" : "outline"} onClick={() => handleStatusChange("CONFIRMED")} className="h-10 rounded-lg text-sm">Confirm</Button>
+                <Button disabled={isUpdating} variant={order.status === "COMPLETED" ? "default" : "outline"} onClick={() => handleStatusChange("COMPLETED")} className="h-10 rounded-lg text-sm">Complete</Button>
+                <Button disabled={isUpdating} variant={order.status === "CANCELLED" ? "destructive" : "outline"} onClick={() => setIsCancelModalOpen(true)} className="h-10 rounded-lg border-rose-200 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">Cancel</Button>
               </div>
             </Card>
           </div>
@@ -344,7 +344,7 @@ export default function POrderDetails({ orderId: propId }: POrderDetailsProps) {
 
       {/* Cancel confirmation */}
       <Dialog open={isCancelModalOpen} onOpenChange={setIsCancelModalOpen}>
-        <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogContent className="rounded-xl sm:max-w-md">
           <DialogHeader>
             <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><XCircle className="h-5 w-5" /></div>
             <DialogTitle className="text-lg font-bold">Decline / cancel booking</DialogTitle>

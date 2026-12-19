@@ -27,7 +27,7 @@ export default function Favorites() {
       <PageHeader title="Favorites" description="Services and providers you've saved for later." />
       <div className="flex gap-1 rounded-xl border border-border bg-card p-1 sm:w-fit">
         {([["services", "Services", saved.length, Heart], ["providers", "Providers", providers.length, Users]] as const).map(([k, label, n, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={cn("flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors", tab === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}><Icon className="h-3.5 w-3.5" />{label}<span className={cn("rounded-full px-1.5 text-[10px]", tab === k ? "bg-primary-foreground/20" : "bg-muted")}>{n}</span></button>
+          <button key={k} onClick={() => setTab(k)} className={cn("flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors", tab === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}><Icon className="h-3.5 w-3.5" />{label}<span className={cn("rounded-lg px-1.5 text-[10px]", tab === k ? "bg-primary-foreground/20" : "bg-muted")}>{n}</span></button>
         ))}
       </div>
 
@@ -37,11 +37,11 @@ export default function Favorites() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {saved.map((s) => (
-              <div key={s.id} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:shadow-lg">
+              <div key={s.id} className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-slate-400 dark:hover:border-slate-600">
                 <div className="relative aspect-[16/10] bg-muted">
                   <Image src={s.imageUrl} alt={s.title} fill sizes="(max-width:1024px) 50vw, 33vw" className="object-cover" />
                   <Badge variant="secondary" className="absolute left-3 top-3 bg-background/90">{s.category}</Badge>
-                  <button onClick={() => remove(s.id)} aria-label="Remove from favorites" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-rose-500 shadow-sm transition hover:scale-105"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => remove(s.id)} aria-label="Remove from favorites" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-rose-500 transition hover:scale-105"><Trash2 className="h-4 w-4" /></button>
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="line-clamp-2 text-sm font-semibold">{s.title}</h3>
@@ -61,9 +61,9 @@ export default function Favorites() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {providers.map((p) => (
-            <Link key={p.id} href={`/providers/${p.id}`} className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <Link key={p.id} href={`/providers/${p.id}`} className="rounded-xl border border-border bg-card p-5 transition-all hover:border-slate-400 dark:hover:border-slate-600">
               <div className="flex items-center gap-3">
-                <div className="relative h-14 w-14 overflow-hidden rounded-full bg-muted"><Image src={p.avatar} alt="" fill sizes="56px" className="object-cover" /></div>
+                <div className="relative h-14 w-14 overflow-hidden rounded-lg bg-muted"><Image src={p.avatar} alt="" fill sizes="56px" className="object-cover" /></div>
                 <div className="min-w-0"><p className="flex items-center gap-1 truncate text-sm font-semibold">{p.name}{p.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" />}</p><p className="truncate text-xs text-muted-foreground">{p.tagline}</p></div>
               </div>
               <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /><b className="text-foreground">{p.rating}</b></span><span>{p.jobsCompleted} jobs</span><span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{p.location}</span></div>

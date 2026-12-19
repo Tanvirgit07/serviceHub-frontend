@@ -2,7 +2,7 @@ import { apiClient, getAccessToken } from "@/lib/api-client";
 
 export interface ApiCategory {
   id: string; name: string; slug: string; description: string; image: string | null; status: "ACTIVE" | "INACTIVE";
-  commissionRate: number | null; sortOrder: number; servicesCount: number; subCategories: { id: string; name: string; description?: string; icon?: string | null; image?: string | null }[];
+  commissionRate: number | null; sortOrder: number; servicesCount: number; avgRating?: number; subCategories: { id: string; name: string; description?: string; icon?: string | null; image?: string | null }[];
 }
 export interface ProviderCategory extends ApiCategory { enabled: boolean }
 export interface SuggestedServiceType { name: string; description?: string; icon?: string | null; image?: string | null }

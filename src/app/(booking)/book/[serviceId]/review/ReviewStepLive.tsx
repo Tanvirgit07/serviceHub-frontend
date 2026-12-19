@@ -38,7 +38,7 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
 
   const editHref = `/book/${serviceId}`;
   if (!hydrated || status === "loading" || detail.isLoading || (signedIn && addrQ.isLoading)) {
-    return <div className="container mx-auto space-y-4 px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-8 w-full" /><Skeleton className="h-72 w-full rounded-2xl" /></div>;
+    return <div className="container mx-auto space-y-4 px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-8 w-full" /><Skeleton className="h-72 w-full rounded-lg" /></div>;
   }
   if (detail.isError) {
     if (/not found/i.test(detail.error.message)) return <MissingService />;
@@ -127,7 +127,7 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
         <div className="space-y-6">
           <Card title="Service & price" description="What you are booking and what it costs." icon={Receipt} action={<EditLink />}>
             <div className="flex flex-col gap-5 sm:flex-row">
-              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:aspect-auto sm:h-32 sm:w-48">
+              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-auto sm:h-32 sm:w-48">
                 <Image src={service.imageUrl} alt={service.title} fill sizes="200px" className="object-cover" />
                 <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-neutral-800">{service.category}</span>
               </div>
@@ -137,7 +137,7 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"><Clock className="h-3.5 w-3.5" />{service.duration}</p>
               </div>
             </div>
-            <div className="mt-6 rounded-xl bg-muted/50 p-4">
+            <div className="mt-6 rounded-lg bg-muted/50 p-4">
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">Service price</span><span className="font-semibold tabular-nums">{formatCurrency(service.price)}</span></div>
               <p className="mt-2 text-xs text-muted-foreground">Platform fee, tax and any travel fee are calculated by ServiceHub when you submit. You will see the exact total on the next page — you pay nothing now.</p>
             </div>
@@ -162,7 +162,7 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
         </div>
 
         <SummaryCard title="Confirm your request">
-          <div className="rounded-xl bg-primary/5 p-4">
+          <div className="rounded-lg bg-primary/5 p-4">
             <p className="text-xs font-medium text-muted-foreground">Service price</p>
             <p className="mt-1 text-3xl font-extrabold tabular-nums tracking-tight">{formatCurrency(service.price)}</p>
             <p className="mt-1 text-[11px] text-muted-foreground">+ fees and tax shown after you submit</p>
@@ -173,14 +173,14 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
             {addressStr && <p className="flex items-start gap-2"><Home className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="font-semibold">{addressStr}</span></p>}
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3 text-xs transition-colors hover:bg-muted/40">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border p-3 text-xs transition-colors hover:bg-muted/40">
             <input type="checkbox" className="mt-0.5 accent-primary" checked={draft.termsAccepted} onChange={(e) => { update({ termsAccepted: e.target.checked }); setTermsError(false); }} />
             <span>I agree to the <Link href="/terms" className="font-semibold underline">Terms</Link> and the cancellation policy.</span>
           </label>
           {termsError && <p className="-mt-2 text-[11px] font-medium text-rose-600">Please accept the terms to continue.</p>}
 
           {!signedIn ? (
-            <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+            <div className="space-y-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
               <p className="flex items-center gap-2 text-sm font-bold"><LogIn className="h-4 w-4 text-primary" />Sign in to submit your request</p>
               <p className="text-xs text-muted-foreground">Your selections are saved. You&apos;ll come right back here.</p>
               <div className="flex gap-2">
@@ -189,12 +189,12 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
               </div>
             </div>
           ) : (
-            <Button size="lg" className="w-full gap-2 rounded-xl font-semibold shadow-md" disabled={busy} onClick={confirm}>
+            <Button size="lg" className="w-full gap-2 rounded-lg font-semibold" disabled={busy} onClick={confirm}>
               <CheckCircle2 className="h-4 w-4" />{busy ? "Submitting…" : "Confirm booking request"}
             </Button>
           )}
           {cashIssue && (
-            <div role="alert" className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+            <div role="alert" className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
               <p className="flex items-start gap-2 font-semibold"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Cash isn&apos;t available for this booking</p>
               <p>{cashIssue}</p>
               <Link href={editHref} className="inline-block font-semibold underline">Choose another payment method</Link>
@@ -229,7 +229,7 @@ export default function ReviewStepLive({ serviceId }: { serviceId: string }) {
 
 function Tile({ icon: Icon, label, value, className }: { icon: React.ElementType; label: string; value: string; className?: string }) {
   return (
-    <div className={`flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3.5 ${className ?? ""}`}>
+    <div className={`flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-3.5 ${className ?? ""}`}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
       <div className="min-w-0"><dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words text-sm font-semibold">{value}</dd></div>
     </div>

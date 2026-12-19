@@ -148,7 +148,7 @@ export default function BusinessOnboardingWizard() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="rounded-3xl bg-gradient-to-br from-primary to-primary/80 p-6 text-primary-foreground shadow-md sm:p-8">
+      <div className="rounded-xl bg-slate-900 p-6 text-primary-foreground sm:p-8">
         <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
           <ShieldCheck className="h-3.5 w-3.5" />Provider Verification
         </div>
@@ -169,9 +169,9 @@ export default function BusinessOnboardingWizard() {
                 onClick={() => { if (s.id < step) setStep(s.id); }}
                 disabled={s.id > step}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl border p-3 text-left transition-all",
+                  "flex items-center gap-3 rounded-xl border p-3 text-left transition-all",
                   active
-                    ? "border-white bg-white text-foreground shadow-sm"
+                    ? "border-white bg-white text-foreground"
                     : done
                       ? "border-white/30 bg-white/15 text-white hover:bg-white/20"
                       : "border-white/15 bg-white/5 text-white/65",
@@ -193,7 +193,7 @@ export default function BusinessOnboardingWizard() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xs sm:p-8">
+      <form onSubmit={handleSubmit} className="rounded-xl border border-border/70 bg-card p-6 sm:p-8">
         {/* STEP 1 */}
         {step === 1 && (
           <div className="space-y-6">
@@ -224,10 +224,10 @@ export default function BusinessOnboardingWizard() {
                     type="button"
                     onClick={() => setBusinessType(opt.type)}
                     className={cn(
-                      "flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all",
+                      "flex items-start gap-3.5 rounded-xl border p-4 text-left transition-all",
                       selected
                         ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                        : "border-border bg-background hover:border-primary/40",
+                        : "border-border bg-background hover:border-slate-400 dark:hover:border-slate-600",
                     )}
                   >
                     <span className={cn(
@@ -256,7 +256,7 @@ export default function BusinessOnboardingWizard() {
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   placeholder={businessType === "INDIVIDUAL" ? "e.g. Rahim AC & Electrical" : "e.g. Dhaka Home Care Ltd."}
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                   maxLength={100}
                 />
               </div>
@@ -267,7 +267,7 @@ export default function BusinessOnboardingWizard() {
                 </label>
                 {USE_BACKEND_CATEGORIES ? (
                   <Select value={categoryId} onValueChange={setCategoryId} disabled={cats.isLoading}>
-                    <SelectTrigger className="h-12 rounded-xl px-4 text-sm">
+                    <SelectTrigger className="h-10 rounded-lg px-4 text-sm">
                       <SelectValue placeholder={cats.isLoading ? "Loading…" : "Choose a category"} />
                     </SelectTrigger>
                     <SelectContent>
@@ -276,7 +276,7 @@ export default function BusinessOnboardingWizard() {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <Input value="Available in backend mode" readOnly className="h-12 rounded-xl text-sm" />
+                  <Input value="Available in backend mode" readOnly className="h-10 rounded-lg text-sm" />
                 )}
               </div>
 
@@ -292,7 +292,7 @@ export default function BusinessOnboardingWizard() {
                   value={experienceYears}
                   onChange={(e) => setExperienceYears(e.target.value)}
                   placeholder="e.g. 4"
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                 />
               </div>
 
@@ -309,7 +309,7 @@ export default function BusinessOnboardingWizard() {
                     value={employees}
                     onChange={(e) => setEmployees(e.target.value)}
                     placeholder="e.g. 10"
-                    className="h-12 rounded-xl text-sm"
+                    className="h-10 rounded-lg text-sm"
                   />
                 </div>
               )}
@@ -349,7 +349,7 @@ export default function BusinessOnboardingWizard() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+880 1XXX-XXXXXX"
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                   maxLength={30}
                 />
               </div>
@@ -363,7 +363,7 @@ export default function BusinessOnboardingWizard() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. Dhaka"
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                 />
               </div>
 
@@ -376,7 +376,7 @@ export default function BusinessOnboardingWizard() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House #, Road #, Area, City"
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                   maxLength={250}
                 />
               </div>
@@ -397,7 +397,7 @@ export default function BusinessOnboardingWizard() {
                       onClick={() => active ? setServiceAreas((p) => p.filter((a) => a.toLowerCase() !== area.toLowerCase())) : addArea(area)}
                       className={cn(
                         "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                        active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted/30 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                        active ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-muted/30 text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600 hover:text-foreground",
                       )}
                     >
                       {active ? "✓ " : "+ "}{area}
@@ -411,7 +411,7 @@ export default function BusinessOnboardingWizard() {
                   onChange={(e) => setAreaInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addArea(); } }}
                   placeholder="Add custom area (e.g. Bashundhara R/A)"
-                  className="h-11 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                 />
                 <Button type="button" variant="outline" onClick={() => addArea()} className="h-11 shrink-0 gap-1 rounded-xl px-4">
                   <Plus className="h-4 w-4" />Add
@@ -420,7 +420,7 @@ export default function BusinessOnboardingWizard() {
               {serviceAreas.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {serviceAreas.map((area) => (
-                    <span key={area} className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                    <span key={area} className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                       {area}
                       <button type="button" onClick={() => setServiceAreas((p) => p.filter((a) => a !== area))} aria-label={`Remove ${area}`}>
                         <X className="h-3 w-3" />
@@ -453,7 +453,7 @@ export default function BusinessOnboardingWizard() {
                   value={nidNumber}
                   onChange={(e) => setNidNumber(e.target.value)}
                   placeholder="e.g. 1995XXXXXXXXX"
-                  className="h-12 rounded-xl text-sm"
+                  className="h-10 rounded-lg text-sm"
                   maxLength={40}
                 />
               </div>
@@ -468,7 +468,7 @@ export default function BusinessOnboardingWizard() {
                     value={tradeLicenseNumber}
                     onChange={(e) => setTradeLicenseNumber(e.target.value)}
                     placeholder="e.g. TRAD/DSCC/012345"
-                    className="h-12 rounded-xl text-sm"
+                    className="h-10 rounded-lg text-sm"
                     maxLength={60}
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function BusinessOnboardingWizard() {
                 {docSlots.map((slot) => {
                   const file = docs[slot.type];
                   return (
-                    <div key={slot.type} className="flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4 sm:flex-row sm:items-center">
+                    <div key={slot.type} className="flex flex-col justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 p-4 sm:flex-row sm:items-center">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-bold text-foreground">{slot.title}</p>

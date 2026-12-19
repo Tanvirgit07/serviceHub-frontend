@@ -10,7 +10,7 @@ import { SidebarProvider, useSidebar } from "@/components/shared/Sidebar";
 import {
   LayoutDashboard, ShoppingBag, CalendarDays, CalendarRange, Heart, MessageCircle,
   Bell, Star, MapPin, User, Settings, LifeBuoy, LogOut, Menu, Plus, Repeat, ChevronLeft,
-  ChevronRight, ChevronDown, PanelLeft, Search, ExternalLink, Sparkles, X, CheckCheck,
+  ChevronDown, PanelLeft, Search, ExternalLink, Sparkles, X, CheckCheck,
   Banknote, RefreshCcw, CircleDot, CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -113,10 +113,14 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
         {/* Brand */}
         <div className={cn("flex h-16 shrink-0 items-center border-b border-border/60 transition-all duration-300", collapsed ? "justify-center px-2" : "justify-between px-4")}>
           {collapsed ? (
-            <Link href="/" onClick={onNavigate} title="ServiceHub" className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground shadow-sm">S</Link>
+            onToggle ? (
+              <button type="button" onClick={onToggle} title="Expand sidebar" className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground shadow-xs transition-opacity hover:opacity-90">S</button>
+            ) : (
+              <Link href="/" onClick={onNavigate} title="ServiceHub" className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground shadow-xs">S</Link>
+            )
           ) : (
-            <div className="flex flex-col gap-1 overflow-hidden" onClick={onNavigate}>
-              <Logo href="/" size="sm" />
+            <div className="flex flex-col gap-0.5 overflow-hidden" onClick={onNavigate}>
+              <Logo href="/" size="sm" className="[&_img]:!h-[34px]" />
               <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Customer <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
               </span>
@@ -129,17 +133,15 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
           )}
         </div>
 
-        {collapsed && onToggle && (
-          <div className="hidden shrink-0 justify-center border-b border-border/40 py-2 md:flex">
-            <Button variant="ghost" size="icon" onClick={onToggle} title="Expand sidebar" className="h-7 w-7 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        )}
-
         {/* Primary action */}
         <div className={cn("shrink-0 pt-4", collapsed ? "px-2" : "px-4")}>
-          <Button asChild className={cn("rounded-xl shadow-sm", collapsed ? "mx-auto h-10 w-10 p-0" : "h-11 w-full gap-2 text-sm")}>
+          <Button
+            asChild
+            className={cn(
+              "rounded-lg bg-slate-900 text-white shadow-none hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200",
+              collapsed ? "mx-auto h-10 w-10 p-0" : "h-10 w-full gap-2 text-sm font-semibold",
+            )}
+          >
             <Link href="/services" onClick={onNavigate} title="Book a service">
               <Plus className="h-4 w-4" />
               {!collapsed && "Book a service"}
@@ -148,7 +150,7 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-5">
+        <nav className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {sections.map((section) => (
             <div key={section.title} className="space-y-1">
               <div className="px-2">
@@ -168,10 +170,10 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
                     onClick={onNavigate}
                     title={collapsed ? item.title : undefined}
                     className={cn(
-                      "group relative flex items-center rounded-xl text-sm font-medium transition-all",
-                      collapsed ? "mx-auto h-11 w-11 justify-center" : "h-11 gap-3 px-3.5",
+                      "group relative flex items-center rounded-lg text-sm font-medium transition-colors",
+                      collapsed ? "mx-auto h-10 w-10 justify-center" : "h-10 gap-3 px-3",
                       active
-                        ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                        ? "bg-primary font-semibold text-primary-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
@@ -203,7 +205,7 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
             onClick={onNavigate}
             title="Switch to provider dashboard"
             className={cn(
-              "flex items-center rounded-xl border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary",
+              "flex items-center rounded-lg border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary",
               collapsed ? "mx-auto h-10 w-10 justify-center" : "h-10 gap-2 px-3 text-sm"
             )}
           >
@@ -225,7 +227,7 @@ function NavContent({ collapsed, onNavigate, onToggle }: { collapsed: boolean; o
             </Button>
           </div>
         ) : (
-          <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 p-2.5">
+          <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
             <Link href="/account/profile" onClick={onNavigate} className="group flex min-w-0 flex-1 items-center gap-2.5">
               <Avatar className="h-9 w-9 shrink-0 border border-border transition-colors group-hover:border-primary">
                 <AvatarImage src={me.image} alt={me.name} />
@@ -341,7 +343,7 @@ function Header() {
           </Button>
 
           {notifOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3 animate-in fade-in zoom-in-95 duration-150">
               <div className="mb-2 flex items-center justify-between border-b border-border/60 px-1 pb-2.5">
                 <div className="flex items-center gap-2">
                   <h3 className="text-xs font-bold text-foreground">Notifications</h3>
@@ -386,7 +388,7 @@ function Header() {
 
         {/* Profile */}
         <div className="relative" ref={profileRef}>
-          <button type="button" onClick={() => setProfileOpen((v) => !v)} className="flex items-center gap-2 rounded-xl p-1 transition-colors hover:bg-muted/60 focus:outline-none">
+          <button type="button" onClick={() => setProfileOpen((v) => !v)} className="flex items-center gap-2 rounded-lg p-1 transition-colors hover:bg-muted/60 focus:outline-none">
             <Avatar className="h-8 w-8 border border-border">
               <AvatarImage src={me.image} alt={me.name} />
               <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">{getInitials(me.name)}</AvatarFallback>
@@ -399,7 +401,7 @@ function Header() {
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-border bg-card p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 z-50 mt-2 w-60 rounded-md border border-border bg-card p-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="mb-1 border-b border-border/60 px-3 py-2">
                 <p className="truncate text-xs font-bold text-foreground">{me.name}</p>
                 <p className="truncate text-[11px] text-muted-foreground">{me.email}</p>
@@ -437,7 +439,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <aside
         className={cn(
           "sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border/60 bg-card transition-all duration-300 ease-in-out md:flex",
-          sidebar.isCollapsed ? "w-[80px]" : "w-72"
+          sidebar.isCollapsed ? "w-[72px]" : "w-64"
         )}
       >
         <NavContent collapsed={sidebar.isCollapsed} onToggle={sidebar.toggleCollapse} />
@@ -445,7 +447,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
       {/* Mobile drawer */}
       <Sheet open={sidebar.isMobileOpen} onOpenChange={sidebar.setIsMobileOpen}>
-        <SheetContent side="left" className="w-72 p-0 md:hidden [&>button]:hidden">
+        <SheetContent side="left" className="w-64 p-0 md:hidden [&>button]:hidden">
           <SheetTitle className="sr-only">Customer navigation</SheetTitle>
           <div className="relative h-full">
             <Button variant="ghost" size="icon" onClick={sidebar.closeMobile} title="Close menu" className="absolute right-3 top-3 z-10 h-8 w-8 text-muted-foreground hover:text-foreground">

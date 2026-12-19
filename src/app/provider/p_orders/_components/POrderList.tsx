@@ -131,7 +131,7 @@ export default function POrderList() {
     <>
       {order.status === "PENDING" && (
         <>
-          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CONFIRMED")} className="h-10 gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm text-white shadow-2xs hover:bg-emerald-700">
+          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CONFIRMED")} className="h-10 gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm text-white hover:bg-emerald-700">
             <Check className="h-4 w-4" />Accept
           </Button>
           <Button variant="outline" size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CANCELLED")} className="h-10 gap-1.5 rounded-xl border-rose-200 px-3.5 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">
@@ -141,7 +141,7 @@ export default function POrderList() {
       )}
       {order.status === "CONFIRMED" && (
         <>
-          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "COMPLETED")} className="h-10 gap-1.5 rounded-xl px-4 text-sm shadow-2xs">
+          <Button size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "COMPLETED")} className="h-10 gap-1.5 rounded-xl px-4 text-sm">
             <CheckCircle2 className="h-4 w-4" />Complete
           </Button>
           <Button variant="outline" size="sm" disabled={isUpdating} onClick={() => setStatus(order.id, "CANCELLED")} className="h-10 gap-1.5 rounded-xl border-rose-200 px-3.5 text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30">
@@ -183,8 +183,8 @@ export default function POrderList() {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {STATS.map((s) => (
-            <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
+            <div key={s.label} className="flex items-center gap-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
               <div>
                 <p className="text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
@@ -194,7 +194,7 @@ export default function POrderList() {
         </div>
 
         {/* Toolbar */}
-        <div className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+        <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -204,7 +204,7 @@ export default function POrderList() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search bookings"
-                className="h-12 rounded-xl border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
+                className="h-10 rounded-lg border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
               />
               {searchQuery && (
                 <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -227,8 +227,8 @@ export default function POrderList() {
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {TABS.map((t) => (
                 <button key={t.id} type="button" onClick={() => setStatusFilter(t.id)}
-                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
-                    statusFilter === t.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-all",
+                    statusFilter === t.id ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-background text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600 hover:text-foreground")}>
                   {t.label}
                   <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", statusFilter === t.id ? "bg-primary-foreground/20" : "bg-muted")}>{counts[t.id]}</span>
                 </button>
@@ -247,8 +247,8 @@ export default function POrderList() {
 
         {/* Orders */}
         {filteredOrders.length === 0 ? (
-          <div className="space-y-4 rounded-3xl border border-dashed border-border/80 bg-card p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><PackageCheck className="h-7 w-7" /></div>
+          <div className="space-y-4 rounded-xl border border-dashed border-border/80 bg-card p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground"><PackageCheck className="h-7 w-7" /></div>
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-foreground">No bookings found</h3>
               <p className="mx-auto max-w-sm text-sm text-muted-foreground">No orders match your current search or status filter.</p>
@@ -258,10 +258,10 @@ export default function POrderList() {
         ) : (
           <div className="space-y-4">
             {filteredOrders.map((order) => (
-              <div key={order.id} className="group overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+              <div key={order.id} className="group overflow-hidden rounded-xl border border-border/70 bg-card transition-all hover:border-slate-400 dark:hover:border-slate-600">
                 <div className="flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center">
                   {/* Thumb */}
-                  <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-2xl bg-muted lg:h-28 lg:w-40">
+                  <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-muted lg:h-28 lg:w-40">
                     {order.serviceImage ? (
                       <Image src={order.serviceImage} alt={order.serviceTitle} fill sizes="(max-width:1024px) 100vw, 160px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
@@ -324,7 +324,7 @@ export default function POrderList() {
 
       {/* Quick manage dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedId(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-lg">
+        <DialogContent className="rounded-xl sm:max-w-lg">
           {selectedOrder && (
             <>
               <DialogHeader>
@@ -336,7 +336,7 @@ export default function POrderList() {
               </DialogHeader>
 
               <div className="space-y-4 text-sm">
-                <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/20 p-3.5">
+                <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3.5">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Briefcase className="h-6 w-6" /></span>
                   <div className="min-w-0">
                     <h4 className="truncate font-bold text-foreground">{selectedOrder.serviceTitle}</h4>
@@ -344,18 +344,18 @@ export default function POrderList() {
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-3.5">
+                <div className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3.5">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Customer</p>
                   <p className="flex items-center gap-2 font-semibold text-foreground"><User className="h-4 w-4 text-primary" />{selectedOrder.customer.name}</p>
                   {selectedOrder.customer.email && <a href={`mailto:${selectedOrder.customer.email}`} className="block text-primary hover:underline">{selectedOrder.customer.email}</a>}
                   {selectedOrder.customer.phone && <p className="text-muted-foreground">{selectedOrder.customer.phone}</p>}
                 </div>
 
-                <div className="flex justify-between rounded-2xl border border-border/60 p-3.5 text-base font-bold text-foreground">
+                <div className="flex justify-between rounded-xl border border-border/60 p-3.5 text-base font-bold text-foreground">
                   <span>Total amount</span><span>${selectedOrder.price.toFixed(2)}</span>
                 </div>
 
-                <div className="space-y-2.5 rounded-2xl border border-border/60 bg-muted/30 p-3.5">
+                <div className="space-y-2.5 rounded-xl border border-border/60 bg-muted/30 p-3.5">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Update booking status</p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {([["PENDING", "Pending"], ["CONFIRMED", "Confirm"], ["COMPLETED", "Complete"], ["CANCELLED", "Cancel"]] as const).map(([st, label]) => (

@@ -58,7 +58,7 @@ export default function StaffEarningsPage() {
         <StatCard label="Completed Jobs" value={data.completedJobs} icon={Wallet} />
       </div>
 
-      <div className="rounded-2xl border bg-card shadow-sm">
+      <div className="rounded-xl border bg-card">
         <div className="border-b px-5 py-4">
           <h2 className="font-semibold">Payment & Commission Ledger</h2>
         </div>

@@ -35,7 +35,7 @@ export default function CheckoutView() {
     setReady(true);
   }, [orderNumber]);
 
-  if (!ready) return <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-2xl" /></div>;
+  if (!ready) return <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8"><Skeleton className="h-96 rounded-lg" /></div>;
   if (!order) {
     return (
       <div className="mx-auto w-full max-w-lg px-4 py-20 text-center">
@@ -105,7 +105,7 @@ export default function CheckoutView() {
               {PAYMENT_METHODS.map((m) => {
                 const Icon = ICONS[m.id];
                 return (
-                  <label key={m.id} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors", method === m.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50")}>
+                  <label key={m.id} className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors", method === m.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50")}>
                     <input type="radio" name="method" className="accent-primary" checked={method === m.id} onChange={() => { setMethod(m.id); setErrors({}); }} />
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted"><Icon className="h-4 w-4" /></span>
                     <span className="min-w-0"><span className="block text-sm font-semibold">{m.label}</span><span className="block text-[11px] text-muted-foreground">{m.hint}</span></span>
@@ -149,7 +149,7 @@ export default function CheckoutView() {
                 </div>
               )}
               {method === "cash" && (
-                <p className="rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">Pay <span className="font-semibold text-foreground">{formatCurrency(order.totalAmount)}</span> in cash to the provider when the service is completed. Your booking stays reserved.</p>
+                <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Pay <span className="font-semibold text-foreground">{formatCurrency(order.totalAmount)}</span> in cash to the provider when the service is completed. Your booking stays reserved.</p>
               )}
             </div>
           </Card>
@@ -181,7 +181,7 @@ export default function CheckoutView() {
             <p className="text-xs text-muted-foreground">{formatDate(order.scheduledDate)} · {order.scheduledTimeSlot}</p>
           </div>
           <PriceRows base={order.price} platformFee={order.platformFee} discount={Math.max(0, order.price + order.platformFee - order.totalAmount)} total={order.totalAmount} />
-          <Button className="w-full gap-2 rounded-xl" disabled={processing} onClick={pay}>
+          <Button className="w-full gap-2 rounded-lg" disabled={processing} onClick={pay}>
             <Lock className="h-4 w-4" />
             {processing ? "Processing…" : method === "cash" ? "Confirm cash payment" : `Pay ${formatCurrency(order.totalAmount)}`}
           </Button>

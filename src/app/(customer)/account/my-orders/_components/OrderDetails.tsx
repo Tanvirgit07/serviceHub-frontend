@@ -45,7 +45,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
   const load = () => setOrder(getStoredOrderById(orderId) ?? null);
   useEffect(load, [orderId]);
 
-  if (order === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
+  if (order === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-xl bg-muted" /></AccountPage>;
   if (order === null) return (
     <AccountPage><EmptyState icon={FileText} title="Order not found" description="This order doesn't exist or was removed." action={<Button asChild><Link href="/account/my-orders">Back to orders</Link></Button>} /></AccountPage>
   );
@@ -72,12 +72,12 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="flex gap-4 rounded-xl border border-border bg-card p-5">
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted"><Image src={order.serviceImage} alt="" fill sizes="96px" className="object-cover" /></div>
             <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{order.category}</p><Link href={`/services/${order.serviceId}`} className="mt-1 block text-lg font-semibold hover:underline">{order.serviceTitle}</Link><p className="mt-1 text-sm text-muted-foreground">by {order.provider.name}</p></div>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Order status</h2>
             {cancelled ? (
               <div className="mt-4 flex items-center gap-3 rounded-xl bg-rose-500/10 p-4 text-rose-700 dark:text-rose-400"><XCircle className="h-5 w-5" /><div><p className="text-sm font-semibold">This order was cancelled</p><p className="text-xs opacity-80">{order.paymentStatus === "REFUNDED" ? "Your payment has been refunded." : "No charges were made."}</p></div></div>
@@ -99,7 +99,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
           </section>
 
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Schedule & location</h2>
               <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
                 <li className="flex gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0" /><span className="text-foreground">{formatDate(order.scheduledDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></li>
@@ -107,7 +107,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
                 <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{order.customer.address}</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">Your requirements</h2>
               <p className="mt-3 text-sm text-muted-foreground">{order.customer.notes || "No special instructions."}</p>
               <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground"><Paperclip className="h-3.5 w-3.5" />No attachments uploaded</div>
@@ -116,17 +116,17 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Provider</h2>
             <div className="mt-3 flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-full bg-muted"><Image src={order.provider.avatar} alt="" fill sizes="48px" className="object-cover" /></div>
+              <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-muted"><Image src={order.provider.avatar} alt="" fill sizes="48px" className="object-cover" /></div>
               <div><Link href={`/providers/${order.provider.id}`} className="text-sm font-semibold hover:underline">{order.provider.name}</Link><p className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{order.provider.rating.toFixed(1)}</p></div>
             </div>
             <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground"><li className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" />{order.provider.phone}</li><li className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" />{order.provider.email}</li></ul>
             <Button asChild variant="outline" className="mt-4 w-full"><Link href="/account/messages"><MessageCircle />Message provider</Link></Button>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Payment summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-muted-foreground">Service price</dt><dd>{formatCurrency(order.price)}</dd></div>
@@ -137,7 +137,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
             {payNow && <Button asChild className="mt-4 w-full"><Link href={`/checkout?order=${order.orderNumber}`}>Pay {formatCurrency(order.totalAmount)}</Link></Button>}
           </section>
 
-          <section className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="space-y-2 rounded-xl border border-border bg-card p-5">
             <h2 className="mb-1 text-sm font-semibold">Actions</h2>
             <Button variant="outline" className="w-full justify-start" onClick={() => downloadReceipt(order).then(() => toast.success("Downloaded")).catch(() => toast.error("Could not generate PDF"))}><Download />{order.paymentStatus === "PAID" ? "Download receipt" : "Download invoice"}</Button>
             <Button asChild variant="outline" className="w-full justify-start"><Link href={`/account/support/new?order=${order.orderNumber}`}><LifeBuoy />Contact support</Link></Button>

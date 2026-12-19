@@ -67,7 +67,7 @@ export default function TicketDetails({ ticketId }: { ticketId: string }) {
     toast.success(status === "RESOLVED" ? "Ticket marked as resolved" : "Ticket reopened");
   };
 
-  if (!loaded) return <AccountPage><div className="h-64 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
+  if (!loaded) return <AccountPage><div className="h-64 animate-pulse rounded-xl bg-muted" /></AccountPage>;
 
   if (!ticket)
     return (
@@ -82,7 +82,7 @@ export default function TicketDetails({ ticketId }: { ticketId: string }) {
     <AccountPage>
       <Link href="/account/support" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back to support</Link>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-muted-foreground">{ticket.id}</p>
@@ -123,14 +123,14 @@ export default function TicketDetails({ ticketId }: { ticketId: string }) {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border/60 px-5 py-3 text-sm font-bold">Conversation</div>
         <div className="max-h-[420px] space-y-3 overflow-y-auto bg-muted/20 p-5">
           {ticket.conversation.map((m) => (
             <div key={m.id} className={cn("flex", m.from === "customer" ? "justify-end" : "justify-start")}>
               <div className="max-w-[80%]">
                 <p className={cn("mb-1 text-[10px] font-semibold text-muted-foreground", m.from === "customer" && "text-right")}>{m.from === "customer" ? "You" : "ServiceHub Support"}</p>
-                <div className={cn("rounded-2xl px-3.5 py-2 text-sm leading-relaxed", m.from === "customer" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card")}>{m.text}</div>
+                <div className={cn("rounded-xl px-3.5 py-2 text-sm leading-relaxed", m.from === "customer" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card")}>{m.text}</div>
                 <p className={cn("mt-1 text-[10px] text-muted-foreground", m.from === "customer" && "text-right")}>{m.time}</p>
               </div>
             </div>

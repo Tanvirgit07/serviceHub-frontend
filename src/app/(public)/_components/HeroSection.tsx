@@ -134,7 +134,7 @@ export default function HeroSection() {
 
         <div className="container mx-auto flex min-h-[720px] items-center px-4 pb-28 pt-[230px] sm:px-6 sm:pt-12 lg:h-full lg:min-h-0 lg:px-8">
           {/* Translucent content card */}
-          <div className="w-full max-w-xl rounded-3xl border border-white/50 bg-white/70 p-6 shadow-2xl backdrop-blur-md sm:p-9 dark:bg-neutral-900/75">
+          <div className="w-full max-w-xl rounded-xl border border-white/50 bg-white/70 p-6 shadow-2xl backdrop-blur-md sm:p-9 dark:bg-neutral-900/75">
             {/* All slides' copy is stacked in one grid cell: card height = tallest slide, so nothing jumps on change */}
             <div className="grid">
               {SLIDES.map((s, i) => {
@@ -165,7 +165,7 @@ export default function HeroSection() {
             {/* Search */}
             <form
               onSubmit={handleSearch}
-              className="mt-6 rounded-2xl border border-border bg-card p-2 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20"
+              className="mt-6 rounded-xl border border-border bg-card p-2 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative flex flex-1 items-center">
@@ -203,13 +203,13 @@ export default function HeroSection() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="rounded-full px-7 font-semibold shadow-md">
+              <Button asChild size="lg" className="rounded-lg px-7 font-semibold">
                 <Link href="/services">
                   Book a Service
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full bg-transparent px-7 font-semibold">
+              <Button asChild size="lg" variant="outline" className="rounded-lg bg-transparent px-7 font-semibold">
                 <Link href="/provider/p_services/create">Become a Provider</Link>
               </Button>
             </div>
@@ -229,11 +229,11 @@ export default function HeroSection() {
                   tabIndex={isActive ? 0 : -1}
                   aria-hidden={!isActive}
                   className={cn(
-                    "col-start-1 row-start-1 flex items-center gap-3 rounded-2xl border border-white/40 bg-white/95 py-2.5 pl-2.5 pr-5 shadow-xl backdrop-blur transition-all duration-500",
+                    "col-start-1 row-start-1 flex items-center gap-3 rounded-xl border border-white/40 bg-white/95 py-2.5 pl-2.5 pr-5 backdrop-blur transition-all duration-500",
                     isActive ? "pointer-events-auto translate-y-0 opacity-100" : "translate-y-2 opacity-0"
                   )}
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span>
@@ -272,12 +272,12 @@ export default function HeroSection() {
 
       {/* Overlapping trust strip */}
       <div className="container relative z-10 mx-auto -mt-14 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {TRUST.map((t) => {
             const Icon = t.icon;
             return (
               <div key={t.title} className="flex items-center gap-4 p-5 sm:p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <Icon className="h-6 w-6" />
                 </div>
                 <div>

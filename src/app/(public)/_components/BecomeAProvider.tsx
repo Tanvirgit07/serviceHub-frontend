@@ -42,13 +42,7 @@ export default function BecomeAProvider() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Banner Card Container */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-gradient-to-br from-card via-card to-muted/40 p-8 sm:p-12 lg:p-14 shadow-sm">
-          {/* Subtle Ambient Light Decoration */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-20 -z-0 h-80 w-80 rounded-full bg-primary/10 blur-3xl"
-          />
-
+        <div className="relative overflow-hidden rounded-xl sm:rounded-xl border border-border bg-gradient-to-br from-card via-card to-muted/40 p-8 sm:p-12 lg:p-14">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 relative z-10">
             
             {/* Left Column: Heading, Perks, CTAs */}
@@ -97,7 +91,7 @@ export default function BecomeAProvider() {
 
               {/* Action Buttons */}
               <div className="mt-9 flex flex-wrap items-center gap-3.5">
-                <Button asChild size="lg" className="gap-2 rounded-lg font-medium shadow-sm">
+                <Button asChild size="lg" className="gap-2 rounded-lg font-medium">
                   <Link href="/provider/p_services/create">
                     Join Now
                     <ArrowRight className="h-4 w-4" />
@@ -111,7 +105,7 @@ export default function BecomeAProvider() {
 
             {/* Right Column: Visual Provider Success Showcase Card */}
             <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md rounded-2xl border border-border bg-card p-6 shadow-md transition-all">
+              <div className="relative mx-auto max-w-md rounded-xl border border-border bg-card p-6 transition-all">
                 
                 {/* Provider Profile Header */}
                 <div className="flex items-center justify-between border-b border-border/60 pb-4">

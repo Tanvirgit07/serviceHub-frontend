@@ -2,14 +2,13 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Droplets, Fan, Layers, PaintRoller, ShowerHead, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CategoryCard, CategoryCardSkeleton } from "@/components/customer/CategoryCard";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { RequestServiceDialog } from "@/components/customer/RequestServiceDialog";
 import { CATEGORY_INFO, getCategoryCount, type CategoryInfo } from "@/data/customerData";
 import { toCategoryInfo } from "@/features/categories/adapter";
-import { isOptimizable } from "@/lib/image";
 import { USE_BACKEND_CATALOG, USE_BACKEND_CATEGORIES } from "@/lib/flags";
 import { useCatalogCategories } from "@/features/catalog/hooks";
 
@@ -61,21 +60,6 @@ const buildCards = (categories: CategoryInfo[], liveCounts: Record<string, numbe
   }]),
 ];
 
-function ServiceCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm">
-      <div className="h-40 animate-pulse bg-muted" />
-      <div className="p-4">
-        <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
-        <div className="mt-2.5 h-3.5 w-full animate-pulse rounded bg-muted" />
-        <div className="mt-4 flex justify-between border-t border-border/50 pt-3">
-          <div className="h-4 w-16 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-14 animate-pulse rounded bg-muted" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function ServicesGrid() {
   const [reqOpen, setReqOpen] = useState(false);
@@ -107,8 +91,8 @@ export default function ServicesGrid() {
         </div>
 
         {isLoading ? (
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => <ServiceCardSkeleton key={i} />)}
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, i) => <CategoryCardSkeleton key={i} />)}
           </div>
         ) : CARDS.length === 0 ? (
           <div className="mt-10">
@@ -124,70 +108,26 @@ export default function ServicesGrid() {
             />
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {CARDS.map((c) => (
-              <article
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {CARDS.slice(0, 15).map((c) => (
+              <CategoryCard
                 key={c.key}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-primary/60 hover:shadow-[0_18px_36px_-12px_rgba(227,11,23,0.22)]"
-              >
-                <Link href={c.detailsHref} className="relative block h-40 overflow-hidden bg-muted">
-                  <Image
-                    src={c.image}
-                    alt={c.title}
-                    fill
-                    unoptimized={!isOptimizable(c.image)}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-90" />
-                </Link>
-
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div>
-                    <h3 className="text-[17px] font-extrabold tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary">
-                      <Link href={c.detailsHref} className="line-clamp-1">{c.title}</Link>
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-foreground/75">{c.text}</p>
-                    {c.subcategories.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {c.subcategories.slice(0, 2).map((sub) => (
-                          <Link
-                            key={sub}
-                            href={`/services?category=${encodeURIComponent(c.title)}&search=${encodeURIComponent(sub)}`}
-                            className="max-w-full truncate rounded-md border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
-                          >
-                            {sub}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground/75">{c.meta}</span>
-                    <div className="flex items-center gap-3">
-                      <Link href={c.detailsHref} className="text-foreground/70 transition-colors hover:text-foreground">
-                        Details
-                      </Link>
-                      <Link href={c.href} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        Explore <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-                <div className="h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-primary via-primary/70 to-transparent transition-transform duration-300 group-hover:scale-x-100" />
-              </article>
+                title={c.title}
+                meta={c.meta}
+                image={c.image}
+                href={c.detailsHref}
+              />
             ))}
           </div>
         )}
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg" className="rounded-full px-7 font-semibold shadow-md">
+          <Button asChild size="lg" className="rounded-lg px-7 font-semibold">
             <Link href="/categories">
               View All Categories <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-          <Button variant="outline" size="lg" className="rounded-full px-6 text-sm font-medium" onClick={() => setReqOpen(true)}>
+          <Button variant="outline" size="lg" className="rounded-lg px-6 text-sm font-medium" onClick={() => setReqOpen(true)}>
             Can&apos;t find a service? Request one
           </Button>
         </div>

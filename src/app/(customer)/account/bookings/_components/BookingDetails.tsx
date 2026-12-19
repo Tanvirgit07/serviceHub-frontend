@@ -21,7 +21,7 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
   const load = () => setO(getStoredOrderById(bookingId) ?? null);
   useEffect(load, [bookingId]);
 
-  if (o === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-2xl bg-muted" /></AccountPage>;
+  if (o === undefined) return <AccountPage><div className="h-96 animate-pulse rounded-xl bg-muted" /></AccountPage>;
   if (o === null) return <AccountPage><EmptyState icon={FileText} title="Booking not found" action={<Button asChild><Link href="/account/bookings">Back to bookings</Link></Button>} /></AccountPage>;
 
   const editable = o.status === "PENDING" || o.status === "CONFIRMED";
@@ -31,9 +31,9 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
     <AccountPage>
       <Link href="/account/bookings" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Back to bookings</Link>
 
-      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="flex flex-col gap-5 bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 text-white sm:flex-row sm:items-center sm:p-8">
-          <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-2xl bg-white text-zinc-900">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-col gap-5 bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+          <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-zinc-900">
             <span className="text-xs font-bold tracking-wider text-emerald-600">{d.month}</span><span className="text-4xl font-bold leading-none">{d.day}</span><span className="text-[11px] text-zinc-500">{d.weekday}</span>
           </div>
           <div className="min-w-0 flex-1">
@@ -46,11 +46,11 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Service location</h2>
             <div className="relative mt-3 h-44 overflow-hidden rounded-xl bg-muted [background-image:linear-gradient(hsl(var(--border))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--border))_1px,transparent_1px)] [background-size:28px_28px]">
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-8 ring-primary/10"><MapPin className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground ring-8 ring-primary/10"><MapPin className="h-5 w-5" /></span>
               </div>
               <span className="absolute bottom-2 right-2 rounded-md bg-background/90 px-2 py-1 text-[10px] text-muted-foreground">Map preview (demo)</span>
             </div>
@@ -60,16 +60,16 @@ export default function BookingDetails({ bookingId }: { bookingId: string }) {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Provider</h2>
             <div className="mt-3 flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-full bg-muted"><Image src={o.provider.avatar} alt="" fill sizes="48px" className="object-cover" /></div>
+              <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-muted"><Image src={o.provider.avatar} alt="" fill sizes="48px" className="object-cover" /></div>
               <div><Link href={`/providers/${o.provider.id}`} className="text-sm font-semibold hover:underline">{o.provider.name}</Link><p className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{o.provider.rating.toFixed(1)} · {o.provider.phone}</p></div>
             </div>
             <Button asChild variant="outline" className="mt-4 w-full"><Link href="/account/messages"><MessageCircle />Message provider</Link></Button>
           </section>
 
-          <section className="space-y-2 rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <section className="space-y-2 rounded-xl border border-border bg-card p-5">
             <h2 className="mb-1 text-sm font-semibold">Manage booking</h2>
             <Button variant="outline" className="w-full justify-start" onClick={() => downloadIcs(o)}><CalendarPlus />Add to calendar</Button>
             {editable && <Button variant="outline" className="w-full justify-start" onClick={() => setResched(true)}><CalendarClock />Reschedule</Button>}

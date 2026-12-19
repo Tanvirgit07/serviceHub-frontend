@@ -32,7 +32,6 @@ import {
   Repeat,
   LogOut,
   ChevronLeft,
-  ChevronRight,
   X,
   Sparkles,
 } from "lucide-react";
@@ -255,17 +254,17 @@ export default function Sidebar({
         >
           {/* Brand Logo & Name */}
           {isCollapsed ? (
-            <Link
-              href="/provider/dashboard"
-              onClick={closeMobile}
-              title="ServiceHub Provider Portal"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground shadow-xs"
+            <button
+              type="button"
+              onClick={handleToggle}
+              title="Expand sidebar"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
             >
               S
-            </Link>
+            </button>
           ) : (
-            <div className="flex flex-col gap-1 overflow-hidden" onClick={closeMobile}>
-              <Logo href="/provider/dashboard" size="sm" />
+            <div className="flex flex-col gap-0.5 overflow-hidden" onClick={closeMobile}>
+              <Logo href="/provider/dashboard" size="sm" className="[&_img]:!h-[34px]" />
               <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>Provider</span>
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -298,23 +297,8 @@ export default function Sidebar({
           </Button>
         </div>
 
-        {/* Collapsed Mode Expand Button */}
-        {isCollapsed && (
-          <div className="hidden md:flex shrink-0 justify-center py-2 border-b border-border/40">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleToggle}
-              className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted"
-              title="Expand sidebar"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        )}
-
         {/* Navigation Sections */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-5 px-3 py-4">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-5 px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {SIDEBAR_SECTIONS.map((section, idx) => (
             <div key={idx} className="space-y-1">
               {/* Section Header */}
@@ -346,13 +330,13 @@ export default function Sidebar({
                       href={item.href}
                       onClick={closeMobile}
                       title={isCollapsed ? item.title : undefined}
-                      className={`group relative flex items-center rounded-xl text-sm font-medium transition-all ${
+                      className={`group relative flex items-center rounded-lg text-sm font-medium transition-colors ${
                         isCollapsed
-                          ? "h-11 w-11 mx-auto justify-center"
-                          : "h-11 px-3.5 gap-3"
+                          ? "h-10 w-10 mx-auto justify-center"
+                          : "h-10 px-3 gap-3"
                       } ${
                         isActive
-                          ? "bg-primary text-primary-foreground shadow-2xs font-semibold"
+                          ? "bg-primary text-primary-foreground font-semibold"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
                     >
@@ -393,8 +377,8 @@ export default function Sidebar({
           href="/account"
           onClick={closeMobile}
           title="Switch to customer view"
-          className={`flex items-center rounded-xl border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary ${
-            isCollapsed ? "mx-auto h-11 w-11 justify-center" : "h-10 gap-2 px-3 text-sm"
+          className={`flex items-center rounded-lg border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary ${
+            isCollapsed ? "mx-auto h-10 w-10 justify-center" : "h-10 gap-2 px-3 text-sm"
           }`}
         >
           <Repeat className="h-4 w-4 shrink-0" />
@@ -427,7 +411,7 @@ export default function Sidebar({
             </Button>
           </div>
         ) : (
-          <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 p-2.5">
+          <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
             <Link
               href="/provider/p_profile"
               onClick={closeMobile}
@@ -470,7 +454,7 @@ export default function Sidebar({
       {/* Desktop Sidebar */}
       <aside
         className={`hidden md:flex flex-col shrink-0 border-r border-border/60 bg-card transition-all duration-300 ease-in-out sticky top-0 h-screen z-30 ${
-          isCollapsed ? "w-[80px]" : "w-72"
+          isCollapsed ? "w-[72px]" : "w-64"
         } ${className}`}
       >
         {renderNavContent()}
@@ -486,7 +470,7 @@ export default function Sidebar({
 
       {/* Mobile Sliding Sidebar */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border shadow-xl md:hidden transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border shadow-xl md:hidden transition-transform duration-300 ease-in-out ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

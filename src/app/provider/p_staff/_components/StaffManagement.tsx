@@ -15,6 +15,7 @@ import { StatCard } from "@/components/customer/StatCard";
 import { EmptyState } from "@/components/customer/EmptyState";
 import { Field } from "@/components/provider/FormBits";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useStored } from "@/data/provider/useStored";
 import { INITIAL_STAFF, STAFF_KEY, STAFF_ROLES, STAFF_STATUSES, StaffMember, StaffRole, StaffStatus } from "@/data/provider/businessData";
 import { getStoredOrders, OrderItem } from "@/data/ordersData";
@@ -94,22 +95,40 @@ export default function StaffManagement() {
   return (
     <DashboardPage>
       <PageHeader title="Staff Management" description="Manage your team, pay terms, Staff Portal invites, and public job circulars."
-        actions={<Button className="gap-1.5 rounded-xl" onClick={() => setForm({ ...EMPTY, skillsText: "" })}><Plus className="h-4 w-4" />Add staff</Button>} />
+        actions={
+          <Button
+            className="h-10 gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900"
+            onClick={() => setForm({ ...EMPTY, skillsText: "" })}
+          >
+            <Plus className="h-4 w-4" />Add staff
+          </Button>
+        } />
 
       {live && (
-        <div className="flex flex-wrap gap-2 border-b pb-3">
-          <Button variant={tab === "team" ? "default" : "outline"} size="sm" onClick={() => setTab("team")} className="gap-1.5 rounded-xl">
-            <Users className="h-4 w-4" />
-            Team ({staff.length})
-          </Button>
-          <Button variant={tab === "payroll" ? "default" : "outline"} size="sm" onClick={() => setTab("payroll")} className="gap-1.5 rounded-xl">
-            <Wallet className="h-4 w-4" />
-            Payroll & Payouts
-          </Button>
-          <Button variant={tab === "jobs" ? "default" : "outline"} size="sm" onClick={() => setTab("jobs")} className="gap-1.5 rounded-xl">
-            <Briefcase className="h-4 w-4" />
-            Job Circulars & Hiring
-          </Button>
+        <div className="flex w-fit flex-wrap gap-1 rounded-md border border-border/80 bg-card p-1">
+          {[
+            { id: "team" as const, label: `Team (${staff.length})`, icon: Users },
+            { id: "payroll" as const, label: "Payroll & Payouts", icon: Wallet },
+            { id: "jobs" as const, label: "Job Circulars & Hiring", icon: Briefcase },
+          ].map((t) => {
+            const Icon = t.icon;
+            const on = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`inline-flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  on
+                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -143,21 +162,27 @@ export default function StaffManagement() {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {(["ALL", ...STAFF_ROLES] as const).map((r) => (
-            <button key={r} onClick={() => setRole(r)} className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${role === r ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>{r === "ALL" ? "All roles" : r}</button>
+            <button key={r} onClick={() => setRole(r)} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${role === r ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border/80 bg-card text-muted-foreground hover:text-foreground"}`}>{r === "ALL" ? "All roles" : r}</button>
           ))}
         </div>
       </div>
 
-      {!hydrated ? <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading your team…</div> : staff.length === 0 && live ? (
+      {!hydrated ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-48 rounded-xl" />
+          ))}
+        </div>
+      ) : staff.length === 0 && live ? (
         <EmptyState icon={Users} title="No team members yet" description="Add the people who work with you — managers, technicians, cleaners and support." action={<Button onClick={() => setForm({ ...EMPTY })}>Add your first team member</Button>} />
       ) : list.length === 0 ? (
         <EmptyState icon={Users} title="No team members found" description="Try another search or add a new member." action={<Button onClick={() => setForm({ ...EMPTY })}>Add staff</Button>} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((s) => (
-            <div key={s.id} className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
+            <div key={s.id} className="group flex flex-col rounded-xl border border-border/80 bg-card p-5 transition-colors hover:border-border">
               <div className="flex items-start gap-3">
-                <Avatar className="h-12 w-12 border border-border"><AvatarImage src={s.avatar || undefined} alt={s.name} /><AvatarFallback className="bg-primary/10 font-bold text-primary">{getInitials(s.name)}</AvatarFallback></Avatar>
+                <Avatar className="h-12 w-12 border border-border"><AvatarImage src={s.avatar || undefined} alt={s.name} /><AvatarFallback className="bg-muted font-bold text-foreground">{getInitials(s.name)}</AvatarFallback></Avatar>
                 <div className="min-w-0 flex-1">
                   <button onClick={() => setDetail(s)} className="truncate text-left text-sm font-semibold hover:text-primary hover:underline">{s.name}</button>
                   <p className="text-xs text-muted-foreground">{s.role}</p>
@@ -192,7 +217,7 @@ export default function StaffManagement() {
                 <div><p className="flex items-center justify-center gap-0.5 text-sm font-bold"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{s.rating.toFixed(1)}</p><p className="text-[10px] text-muted-foreground">Rating</p></div>
                 <div><p className="text-sm font-bold">{s.jobs}</p><p className="text-[10px] text-muted-foreground">Jobs</p></div>
               </div>}
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-3.5">
                 <Button variant="outline" size="sm" className="flex-1 gap-1.5 rounded-lg" onClick={() => setForm({ ...s, skillsText: (s.skills ?? []).join(", ") })}><Pencil className="h-3.5 w-3.5" />Edit</Button>
                 {live && !s.accountLinked && s.email && (
                   <Button
@@ -224,10 +249,12 @@ export default function StaffManagement() {
           ))}
         </div>
       )}
+      </>
+      )}
 
       {/* Add / edit */}
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
           <DialogHeader><DialogTitle>{form?.id ? "Edit team member" : "Add team member"}</DialogTitle><DialogDescription>Add an email to generate a Staff Portal invite link so they can view & complete their assigned jobs.</DialogDescription></DialogHeader>
           {form && (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -251,7 +278,7 @@ export default function StaffManagement() {
                   <Field label="Skills / Categories (comma separated)" className="sm:col-span-2">
                     <Input value={form.skillsText ?? (form.skills ?? []).join(", ")} onChange={(e) => setForm({ ...form, skillsText: e.target.value })} placeholder="e.g. AC Repair, Plumbing, Deep Cleaning" />
                   </Field>
-                  <p className="sm:col-span-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
+                  <p className="sm:col-span-2 rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
                     Earnings are automatically calculated from each service&apos;s <strong>Staff Commission Pool (%)</strong> and split equally among everyone assigned to the job.
                   </p>
                 </>
@@ -286,17 +313,17 @@ export default function StaffManagement() {
                 </div>
               </SheetHeader>
               <div className="mt-5 space-y-5">
-                <div className="space-y-1.5 rounded-xl bg-muted/40 p-4 text-sm">
+                <div className="space-y-1.5 rounded-md bg-muted/40 p-4 text-sm">
                   <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" />{detail.email || "No email added"}</p>
                   <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" />{detail.phone || "No phone added"}</p>
                   {!live && <p className="flex items-center gap-2"><Briefcase className="h-4 w-4 text-muted-foreground" />{detail.jobs} jobs completed · {detail.rating.toFixed(1)} rating</p>}
                 </div>
                 {!live && <div>
                   <h3 className="mb-2 text-sm font-semibold">Upcoming assignments</h3>
-                  {assignments(detail).length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">No upcoming assignments.</p> : (
+                  {assignments(detail).length === 0 ? <p className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">No upcoming assignments.</p> : (
                     <ul className="space-y-2">
                       {assignments(detail).map((o) => (
-                        <li key={o.id} className="rounded-xl border border-border p-3 text-xs">
+                        <li key={o.id} className="rounded-md border border-border p-3 text-xs">
                           <p className="font-semibold">{o.serviceTitle}</p>
                           <p className="text-muted-foreground">{o.orderNumber} · {formatDate(o.scheduledDate)} · {o.scheduledTimeSlot}</p>
                           <p className="text-muted-foreground">{o.customer.address}</p>
@@ -311,8 +338,6 @@ export default function StaffManagement() {
           )}
         </SheetContent>
       </Sheet>
-      </>
-      )}
     </DashboardPage>
   );
 }

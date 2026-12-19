@@ -123,15 +123,15 @@ export default function ProviderCalendar() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="outline" className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold"><Link href="/provider/p_orders"><Eye className="h-4 w-4" />All bookings</Link></Button>
-          <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm"><Link href="/provider/p_settings"><Settings className="h-4 w-4" />Business hours</Link></Button>
+          <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold"><Link href="/provider/p_settings"><Settings className="h-4 w-4" />Business hours</Link></Button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {STATS.map((s) => (
-          <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
+          <div key={s.label} className="flex items-center gap-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
             <div>
               <p className="text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
               <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
@@ -143,7 +143,7 @@ export default function ProviderCalendar() {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           {/* Calendar */}
-          <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/30 p-4 sm:px-6">
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={() => shift(-1)} aria-label="Previous" className="h-10 w-10 rounded-xl"><ChevronLeft className="h-4 w-4" /></Button>
@@ -154,7 +154,7 @@ export default function ProviderCalendar() {
                 <Button variant="outline" onClick={goToday} className="h-10 rounded-xl px-4 text-sm font-semibold">Today</Button>
                 <div className="inline-flex rounded-xl border border-border/70 bg-background p-1 text-sm font-semibold">
                   {(["month", "week"] as const).map((v) => (
-                    <button key={v} type="button" onClick={() => setView(v)} className={cn("rounded-lg px-4 py-1.5 capitalize transition-colors", view === v ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{v}</button>
+                    <button key={v} type="button" onClick={() => setView(v)} className={cn("rounded-lg px-4 py-1.5 capitalize transition-colors", view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v}</button>
                   ))}
                 </div>
               </div>
@@ -168,8 +168,8 @@ export default function ProviderCalendar() {
                     if (!d) return <div key={`e${i}`} />;
                     const key = iso(y, mo, d); const list = byDate[key] || []; const isSel = key === selected; const isBlocked = blockedSet.has(key); const isToday = key === todayIso;
                     return (
-                      <button key={key} type="button" onClick={() => setSelected(key)} className={cn("flex min-h-[68px] flex-col rounded-2xl border p-2 text-left transition-all sm:min-h-[104px]",
-                        isSel ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary" : "border-border/60 hover:border-primary/40 hover:bg-muted/50", isBlocked && "bg-muted/60")}>
+                      <button key={key} type="button" onClick={() => setSelected(key)} className={cn("flex min-h-[68px] flex-col rounded-xl border p-2 text-left transition-all sm:min-h-[104px]",
+                        isSel ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border/60 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-muted/50", isBlocked && "bg-muted/60")}>
                         <span className={cn("flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold", isToday ? "bg-primary text-primary-foreground" : isSel ? "text-primary" : "text-foreground")}>{d}</span>
                         {isBlocked && <span className="mt-auto hidden items-center gap-1 text-xs text-muted-foreground sm:flex"><CalendarOff className="h-3.5 w-3.5" />Off</span>}
                         <div className="mt-1.5 hidden space-y-1 sm:block">
@@ -210,9 +210,9 @@ export default function ProviderCalendar() {
           </div>
 
           {/* Availability */}
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-xl border border-border/70 bg-card">
             <div className="flex items-start gap-4 border-b border-border/60 bg-muted/30 px-5 py-4 sm:px-6">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ShieldOff className="h-5 w-5" /></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldOff className="h-5 w-5" /></span>
               <div>
                 <h2 className="text-lg font-bold tracking-tight text-foreground">Availability</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">Block dates when you cannot take bookings.</p>
@@ -221,18 +221,18 @@ export default function ProviderCalendar() {
             <div className="grid gap-8 p-5 sm:p-6 lg:grid-cols-2">
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-[170px_minmax(0,1fr)]">
-                  <Input type="date" value={blockDate} onChange={(e) => setBlockDate(e.target.value)} aria-label="Date to block" className="h-12 rounded-xl text-sm" />
-                  <Input value={blockReason} onChange={(e) => setBlockReason(e.target.value)} placeholder="Reason (optional)" aria-label="Reason" className="h-12 rounded-xl text-sm" />
+                  <Input type="date" value={blockDate} onChange={(e) => setBlockDate(e.target.value)} aria-label="Date to block" className="h-10 rounded-lg text-sm" />
+                  <Input value={blockReason} onChange={(e) => setBlockReason(e.target.value)} placeholder="Reason (optional)" aria-label="Reason" className="h-10 rounded-lg text-sm" />
                 </div>
                 <Button onClick={addBlock} className="h-12 w-full gap-2 rounded-xl text-sm font-semibold"><Plus className="h-4 w-4" />Block this date</Button>
                 <ul className="space-y-2.5">
                   {blocked.map((b) => (
-                    <li key={b.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background px-4 py-3 text-sm">
+                    <li key={b.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background px-4 py-3 text-sm">
                       <span className="flex items-center gap-3"><CalendarOff className="h-4 w-4 text-muted-foreground" /><span><span className="font-semibold">{formatDate(b.date)}</span> <span className="text-muted-foreground">· {b.reason}</span></span></span>
                       <button type="button" onClick={() => setBlocked((p) => p.filter((x) => x.id !== b.id))} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-600" aria-label="Remove block"><X className="h-4 w-4" /></button>
                     </li>
                   ))}
-                  {blocked.length === 0 && <li className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">No blocked dates.</li>}
+                  {blocked.length === 0 && <li className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">No blocked dates.</li>}
                 </ul>
               </div>
               <div>
@@ -254,7 +254,7 @@ export default function ProviderCalendar() {
         </div>
 
         {/* Day panel */}
-        <aside className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs xl:sticky xl:top-24">
+        <aside className="overflow-hidden rounded-xl border border-border/70 bg-card xl:sticky xl:top-24">
           <div className="border-b border-border/60 bg-muted/30 p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Selected day</p>
             <h3 className="mt-1 text-lg font-extrabold tracking-tight">{selected ? formatDate(selected, { weekday: "long", day: "numeric", month: "long" }) : "Pick a day"}</h3>
@@ -263,13 +263,13 @@ export default function ProviderCalendar() {
           </div>
           <div className="space-y-4 p-5">
             {dayOrders.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+              <div className="rounded-xl border border-dashed border-border p-8 text-center">
                 <CalendarDays className="mx-auto h-8 w-8 text-muted-foreground" />
                 <p className="mt-2 text-sm text-muted-foreground">No jobs scheduled for this day.</p>
               </div>
             )}
             {dayOrders.map((o) => (
-              <div key={o.id} className="rounded-2xl border border-border/70 bg-background p-4 transition-shadow hover:shadow-md">
+              <div key={o.id} className="rounded-xl border border-border/70 bg-background p-4 transition-shadow">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-base font-bold leading-snug text-foreground">{o.serviceTitle}</p>

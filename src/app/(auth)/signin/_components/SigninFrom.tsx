@@ -59,7 +59,7 @@ export default function SigninFrom() {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-border/80 bg-card p-7 sm:p-9 shadow-md flex flex-col justify-between transition-all">
+    <div className="w-full rounded-xl border border-border/80 bg-card p-7 sm:p-9 flex flex-col justify-between transition-all">
       <div>
         {/* Brand Logo & Header */}
         <div className="flex flex-col items-center text-center space-y-2 mb-7">

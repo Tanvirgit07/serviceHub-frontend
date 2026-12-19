@@ -41,22 +41,22 @@ export const PAYOUT_STATUS: Record<PayoutStatus, { label: string; tone: "warning
 export function PageError({ message, onRetry }: { message?: string; onRetry: () => void }) {
   return (
     <div className="mx-auto max-w-md space-y-4 py-20 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive"><AlertCircle className="h-7 w-7" /></div>
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-destructive/10 text-destructive"><AlertCircle className="h-6 w-6" /></div>
       <h2 className="text-lg font-bold text-foreground">We could not load this page</h2>
       <p className="text-sm text-muted-foreground">{message || "Please check your internet connection and try again."}</p>
-      <Button onClick={onRetry} className="h-11 rounded-xl px-6">Try again</Button>
+      <Button onClick={onRetry} className="h-9 rounded-md px-5">Try again</Button>
     </div>
   );
 }
 
 export function Skel({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-2xl bg-muted/70", className)} />;
+  return <div className={cn("animate-pulse rounded-md bg-muted/70", className)} />;
 }
 
 /** Soft information box (used for the plain-language money explanations). */
 export function Notice({ tone = "info", title, children }: { tone?: "info" | "warning"; title?: string; children: React.ReactNode }) {
   return (
-    <div role={tone === "warning" ? "alert" : "note"} className={cn("rounded-2xl border p-4 text-sm", tone === "warning" ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300" : "border-primary/20 bg-primary/5 text-muted-foreground")}>
+    <div role={tone === "warning" ? "alert" : "note"} className={cn("rounded-md border p-4 text-sm", tone === "warning" ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300" : "border-primary/20 bg-primary/5 text-muted-foreground")}>
       {title && <p className="mb-1 font-semibold text-foreground">{title}</p>}
       {children}
     </div>

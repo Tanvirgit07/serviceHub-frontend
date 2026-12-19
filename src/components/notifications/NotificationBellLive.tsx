@@ -35,7 +35,7 @@ export default function NotificationBellLive({ allHref, className }: { allHref: 
       </Button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-border bg-card p-3 shadow-xl animate-in fade-in zoom-in-95 duration-150">
           <div className="mb-2 flex items-center justify-between border-b border-border/60 px-1 pb-2.5">
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-foreground">Notifications</h3>

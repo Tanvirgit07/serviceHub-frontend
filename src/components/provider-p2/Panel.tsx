@@ -5,7 +5,7 @@ export function Panel({ title, description, action, children, className, bodyCla
   title?: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-2xl border border-border bg-card shadow-sm", className)}>
+    <section className={cn("rounded-xl border border-border/80 bg-card", className)}>
       {(title || action) && (
         <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
           <div>
@@ -30,7 +30,7 @@ export function PillTabs<T extends string>({ items, value, onChange, className }
         <button
           key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
           className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
-            value === t.value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+            value === t.value ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground")}
         >
           {t.label}
           {t.count !== undefined && (

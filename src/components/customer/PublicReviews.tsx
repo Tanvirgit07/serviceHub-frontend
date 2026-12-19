@@ -34,16 +34,16 @@ export default function PublicReviews({ kind, id, showService = false }: { kind:
       <h2 className="mb-5 text-lg font-bold">Customer reviews</h2>
 
       {query.isLoading ? (
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading reviews…</div>
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card p-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading reviews…</div>
       ) : query.isError ? (
-        <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           Couldn&apos;t load reviews. <button type="button" className="font-semibold text-primary hover:underline" onClick={() => query.refetch()}>Try again</button>
         </div>
       ) : total === 0 && rating === undefined ? (
         <EmptyState icon={Star} title="No reviews yet" description={kind === "service" ? "Be the first to book and review this service." : "Be the first to book and review this provider."} />
       ) : (
         <>
-          <div className="grid gap-6 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[200px_1fr]">
+          <div className="grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[200px_1fr]">
             <div className="text-center sm:border-r sm:border-border sm:pr-6">
               <p className="text-5xl font-bold">{(summary?.ratingAvg ?? 0).toFixed(1)}</p>
               <Stars value={summary?.ratingAvg ?? 0} size="md" className="mt-2" />
@@ -75,9 +75,9 @@ export default function PublicReviews({ kind, id, showService = false }: { kind:
           </div>
 
           <div className={cn("mt-4 space-y-4 transition-opacity", query.isFetching && "opacity-60")}>
-            {data?.items.length === 0 && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No reviews with this rating.</p>}
+            {data?.items.length === 0 && <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No reviews with this rating.</p>}
             {data?.items.map((r) => (
-              <article key={r.id} className="rounded-2xl border border-border bg-card p-5">
+              <article key={r.id} className="rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-9 w-9"><AvatarImage src={r.customer.avatarUrl ?? undefined} alt={r.customer.name} /><AvatarFallback>{getInitials(r.customer.name)}</AvatarFallback></Avatar>
                   <div className="min-w-0 flex-1">

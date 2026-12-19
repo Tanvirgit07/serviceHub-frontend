@@ -32,7 +32,7 @@ export default function ResultViewLive() {
     return (
       <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <Skeleton className="h-10 w-full" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-12"><Skeleton className="h-96 rounded-2xl lg:col-span-7" /><Skeleton className="h-96 rounded-2xl lg:col-span-5" /></div>
+        <div className="mt-8 grid gap-6 lg:grid-cols-12"><Skeleton className="h-96 rounded-lg lg:col-span-7" /><Skeleton className="h-96 rounded-lg lg:col-span-5" /></div>
       </div>
     );
   }
@@ -86,10 +86,10 @@ export default function ResultViewLive() {
     <div className="container mx-auto px-4 pb-14 pt-8 sm:px-6 lg:px-8">
       <BookingStepper current={3} />
       <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
-        <section className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:col-span-7">
+        <section className="flex flex-col rounded-lg border border-border bg-card p-6 sm:p-8 lg:col-span-7">
           <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
             <div className={cn("flex h-24 w-24 shrink-0 animate-in zoom-in-50 items-center justify-center rounded-full ring-8 duration-500", cfg.ring)}>
-              <div className={cn("flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg", cfg.dot)}><Icon className="h-8 w-8" strokeWidth={2.5} /></div>
+              <div className={cn("flex h-16 w-16 items-center justify-center rounded-full text-white", cfg.dot)}><Icon className="h-8 w-8" strokeWidth={2.5} /></div>
             </div>
             <div className="mt-5 sm:mt-0" aria-live="polite">
               <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider", cfg.chip)}>{cfg.chipText}</span>
@@ -99,30 +99,30 @@ export default function ResultViewLive() {
           </div>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
+            <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><CalendarCheck2 className="h-5 w-5" /></span>
               <div><p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Scheduled</p><p className="text-sm font-bold">{p.order.scheduledAt ? new Date(p.order.scheduledAt).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "—"}</p></div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
+            <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Clock className="h-5 w-5" /></span>
               <div><p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Time slot</p><p className="text-sm font-bold">{p.order.slot ?? "—"}</p></div>
             </div>
           </div>
 
           {view === "failed" && (
-            <p className="mt-4 rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/5 p-4 text-xs leading-relaxed text-muted-foreground">
               <span className="font-semibold text-foreground">Reason: </span>{p.failureReason || "The payment was declined."} You were not charged.
             </p>
           )}
           {view === "success" && refunded && (
-            <p className="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 text-xs text-muted-foreground">{formatCurrency(p.refundedAmount)} of this payment has been refunded. See the payment details for the refund status.</p>
+            <p className="mt-4 rounded-lg border border-blue-500/20 bg-blue-500/5 p-4 text-xs text-muted-foreground">{formatCurrency(p.refundedAmount)} of this payment has been refunded. See the payment details for the refund status.</p>
           )}
 
           <div className="mt-7 border-t border-border pt-6">
             <h2 className="text-sm font-bold">What happens next</h2>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3">
               {steps.map((s, i) => (
-                <li key={s.title} className="relative rounded-xl border border-border p-4">
+                <li key={s.title} className="relative rounded-lg border border-border p-4">
                   <span className="absolute -top-2.5 left-4 rounded-full bg-background px-2 text-[10px] font-bold text-muted-foreground">STEP {i + 1}</span>
                   <s.icon className="h-5 w-5 text-primary" />
                   <p className="mt-2.5 text-sm font-semibold leading-snug">{s.title}</p>
@@ -135,34 +135,34 @@ export default function ResultViewLive() {
           <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row sm:flex-wrap">
             {view === "success" && (
               <>
-                <Button asChild size="lg" className="gap-2 rounded-xl font-semibold"><Link href={detailsHref}>View order <ArrowRight className="h-4 w-4" /></Link></Button>
-                <ReceiptButton payment={p} size="lg" className="gap-2 rounded-xl" />
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/services">Book another service</Link></Button>
+                <Button asChild size="lg" className="gap-2 rounded-lg font-semibold"><Link href={detailsHref}>View order <ArrowRight className="h-4 w-4" /></Link></Button>
+                <ReceiptButton payment={p} size="lg" className="gap-2 rounded-lg" />
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/services">Book another service</Link></Button>
               </>
             )}
             {view === "failed" && (
               <>
-                <Button asChild size="lg" className="gap-2 rounded-xl font-semibold"><Link href={checkoutHref(p.order.id)}><RefreshCw className="h-4 w-4" />Try again</Link></Button>
-                <Button asChild size="lg" variant="outline" className="rounded-xl"><Link href={detailsHref}>View order</Link></Button>
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/account/support">Contact support</Link></Button>
+                <Button asChild size="lg" className="gap-2 rounded-lg font-semibold"><Link href={checkoutHref(p.order.id)}><RefreshCw className="h-4 w-4" />Try again</Link></Button>
+                <Button asChild size="lg" variant="outline" className="rounded-lg"><Link href={detailsHref}>View order</Link></Button>
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/account/support">Contact support</Link></Button>
               </>
             )}
             {(view === "pending" || view === "cash") && (
               <>
                 {view === "pending" && (
-                  <Button size="lg" className="gap-2 rounded-xl font-semibold" disabled={q.isFetching} onClick={async () => { const r = await q.refetch(); if (r.data?.status === "PAID") toast.success("Payment confirmed"); else if (r.data?.status === "FAILED") toast.error("The payment failed"); else if (r.isError) toast.error("Could not check the status"); else toast.info("Still waiting for confirmation"); }}>
+                  <Button size="lg" className="gap-2 rounded-lg font-semibold" disabled={q.isFetching} onClick={async () => { const r = await q.refetch(); if (r.data?.status === "PAID") toast.success("Payment confirmed"); else if (r.data?.status === "FAILED") toast.error("The payment failed"); else if (r.isError) toast.error("Could not check the status"); else toast.info("Still waiting for confirmation"); }}>
                     <RefreshCw className={cn("h-4 w-4", q.isFetching && "animate-spin")} />{q.isFetching ? "Checking…" : "Check again"}
                   </Button>
                 )}
-                <Button asChild size="lg" variant={view === "cash" ? "default" : "outline"} className="rounded-xl"><Link href={detailsHref}>View order</Link></Button>
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/account/payments">My payments</Link></Button>
+                <Button asChild size="lg" variant={view === "cash" ? "default" : "outline"} className="rounded-lg"><Link href={detailsHref}>View order</Link></Button>
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/account/payments">My payments</Link></Button>
               </>
             )}
           </div>
         </section>
 
         <aside className="lg:col-span-5">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lg shadow-black/5">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-black/5">
             <div className="h-1.5 bg-primary" />
             <div className="p-6 sm:p-7">
               <div className="flex items-start justify-between gap-3">
@@ -172,7 +172,7 @@ export default function ResultViewLive() {
                 </div>
                 <span className={cn("rounded-full px-3 py-1 text-[11px] font-bold", cfg.chip)}>{cfg.chipText}</span>
               </div>
-              <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+              <div className="mt-5 flex items-center gap-3 rounded-lg bg-muted/50 p-3">
                 <Thumb src={order?.service.image ?? null} size={56} />
                 <div className="min-w-0"><p className="line-clamp-2 text-sm font-bold leading-snug">{p.service.title}</p><p className="mt-0.5 truncate text-xs text-muted-foreground">by {p.provider.name}</p></div>
               </div>
@@ -203,14 +203,14 @@ export default function ResultViewLive() {
                 <span className="text-3xl font-extrabold tabular-nums tracking-tight">{formatCurrency(p.amount)}</span>
               </div>
               <div className="mt-auto pt-6">
-                {p.receiptNo ? <ReceiptButton payment={p} className="w-full gap-2 rounded-xl" /> : <p className="text-center text-[11px] text-muted-foreground">{view === "cash" ? "A receipt is issued once the provider completes the job and the cash payment is recorded." : "A receipt is available as soon as the payment is confirmed."}</p>}
+                {p.receiptNo ? <ReceiptButton payment={p} className="w-full gap-2 rounded-lg" /> : <p className="text-center text-[11px] text-muted-foreground">{view === "cash" ? "A receipt is issued once the provider completes the job and the cash payment is recorded." : "A receipt is available as soon as the payment is confirmed."}</p>}
               </div>
             </div>
           </div>
         </aside>
       </div>
 
-      <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl border border-border bg-muted/40 px-6 py-4 text-sm sm:flex-row">
+      <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-6 py-4 text-sm sm:flex-row">
         <p className="flex items-center gap-2 text-muted-foreground"><LifeBuoy className="h-4 w-4 text-primary" />Questions about this payment?</p>
         <div className="flex items-center gap-5 font-semibold">
           <Link href="/account/support" className="hover:text-primary">Contact support</Link>

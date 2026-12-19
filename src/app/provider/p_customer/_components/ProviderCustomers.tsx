@@ -110,7 +110,7 @@ export default function ProviderCustomers() {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Customers</h1>
           <p className="mt-1 text-sm text-muted-foreground">Customers who have booked your services, their order histories and lifetime stats.</p>
         </div>
-        <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm">
+        <Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold">
           <Link href="/provider/p_crm"><HeartHandshake className="h-4 w-4" />Open CRM</Link>
         </Button>
       </div>
@@ -118,8 +118,8 @@ export default function ProviderCustomers() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {STATS.map((s) => (
-          <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
+          <div key={s.label} className="flex items-center gap-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><s.icon className="h-5 w-5" /></span>
             <div className="min-w-0">
               <p className="text-2xl font-extrabold leading-none text-foreground">{s.value}</p>
               <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
@@ -130,7 +130,7 @@ export default function ProviderCustomers() {
       </div>
 
       {/* Toolbar */}
-      <div className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5">
+      <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -140,7 +140,7 @@ export default function ProviderCustomers() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search customers"
-              className="h-12 rounded-xl border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
+              className="h-10 rounded-lg border-border/70 bg-muted/30 pl-11 pr-11 text-sm"
             />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -163,8 +163,8 @@ export default function ProviderCustomers() {
           <div className="flex items-center gap-1.5 overflow-x-auto">
             {tabs.map((t) => (
               <button key={t.key} type="button" onClick={() => setFilterStatus(t.key)}
-                className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
-                  filterStatus === t.key ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+                className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-all",
+                  filterStatus === t.key ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-border bg-background text-muted-foreground hover:border-slate-400 dark:hover:border-slate-600 hover:text-foreground")}>
                 {t.label}
                 <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", filterStatus === t.key ? "bg-primary-foreground/20" : "bg-muted")}>{t.count}</span>
               </button>
@@ -183,8 +183,8 @@ export default function ProviderCustomers() {
 
       {/* List */}
       {filteredCustomers.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Users className="h-7 w-7" /></div>
+        <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Users className="h-7 w-7" /></div>
           <h3 className="mt-4 text-lg font-bold text-foreground">No customers found</h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">No client records match your current filter or search.</p>
           {hasFilters && <Button variant="outline" onClick={reset} className="mt-5 h-10 rounded-xl">Reset filters</Button>}
@@ -195,7 +195,7 @@ export default function ProviderCustomers() {
             const initials = customer.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
             const isVip = segmentOf(customer) === "VIP";
             return (
-              <article key={customer.id} className="group flex flex-col gap-5 rounded-3xl border border-border/70 bg-card p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg sm:p-6">
+              <article key={customer.id} className="group flex flex-col gap-5 rounded-xl border border-border/70 bg-card p-5 transition-all hover:border-slate-400 dark:hover:border-slate-600 sm:p-6">
                 {/* Identity */}
                 <div className="flex items-start gap-4">
                   <Avatar className="h-14 w-14 shrink-0 border border-border/80">
@@ -220,15 +220,15 @@ export default function ProviderCustomers() {
 
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="rounded-2xl bg-muted/40 p-3 text-center">
+                  <div className="rounded-xl bg-muted/40 p-3 text-center">
                     <p className="text-xs text-muted-foreground">Orders</p>
                     <p className="mt-0.5 text-lg font-extrabold text-foreground">{customer.totalBookings}</p>
                   </div>
-                  <div className="rounded-2xl bg-muted/40 p-3 text-center">
+                  <div className="rounded-xl bg-muted/40 p-3 text-center">
                     <p className="text-xs text-muted-foreground">Spend</p>
                     <p className="mt-0.5 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${customer.totalSpent}</p>
                   </div>
-                  <div className="rounded-2xl bg-muted/40 p-3 text-center">
+                  <div className="rounded-xl bg-muted/40 p-3 text-center">
                     <p className="text-xs text-muted-foreground">Since</p>
                     <p className="mt-1 text-sm font-bold text-foreground">{customer.joinedDate}</p>
                   </div>

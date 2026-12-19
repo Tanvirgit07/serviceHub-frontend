@@ -137,7 +137,7 @@ export default function MyOrders() {
         </div>
 
         {/* Filter Tabs & Search Bar */}
-        <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
 
             {/* Status Filter Tabs */}
@@ -187,7 +187,7 @@ export default function MyOrders() {
             {filteredOrders.map((order: Order) => (
               <div
                 key={order.id}
-                className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm space-y-4"
+                className="rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm space-y-4"
               >
                 {/* Order Top Bar: ID, Date, and Status */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3 text-xs">
@@ -265,7 +265,7 @@ export default function MyOrders() {
           </div>
         ) : (
           /* Empty Orders State */
-          <div className="rounded-2xl border border-dashed border-border/80 bg-card p-12 text-center space-y-4">
+          <div className="rounded-xl border border-dashed border-border/80 bg-card p-12 text-center space-y-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground mx-auto">
               <ShoppingBag className="h-6 w-6" />
             </div>

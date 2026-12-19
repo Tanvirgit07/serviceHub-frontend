@@ -41,7 +41,7 @@ export default function MyBookings() {
 
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 sm:w-fit">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors", tab === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+          <button key={t} onClick={() => setTab(t)} className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors", tab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
             {t}<span className={cn("rounded-full px-1.5 text-[10px]", tab === t ? "bg-primary-foreground/20" : "bg-muted")}>{orders.filter((o) => match(o, t)).length}</span>
           </button>
         ))}
@@ -55,8 +55,8 @@ export default function MyBookings() {
             const d = monthDay(o.scheduledDate);
             const editable = o.status === "PENDING" || o.status === "CONFIRMED";
             return (
-              <div key={o.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:p-5">
-                <div className={cn("flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl", o.status === "CANCELLED" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>
+              <div key={o.id} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-slate-400 dark:hover:border-slate-600 sm:flex-row sm:items-center sm:p-5">
+                <div className={cn("flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl", o.status === "CANCELLED" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>
                   <span className="text-[11px] font-bold tracking-wider opacity-70">{d.month}</span>
                   <span className="text-3xl font-bold leading-none">{d.day}</span>
                   <span className="text-[10px] opacity-70">{d.weekday}</span>

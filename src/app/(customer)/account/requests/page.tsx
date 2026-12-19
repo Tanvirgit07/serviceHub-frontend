@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClock, CheckCircle2, Clock, Loader2, MapPin, Plus, ShieldCheck, Sparkles, Star, XCircle } from "lucide-react";
 import { AccountPage, PageHeader } from "@/components/customer/PageHeader";
 import { EmptyState } from "@/components/customer/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { RequestServiceDialog } from "@/components/customer/RequestServiceDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -85,7 +86,10 @@ export default function CustomerServiceRequestsPage() {
         title="My Service Requests"
         description="Post custom service needs and compare offers from verified providers."
         actions={
-          <Button onClick={() => setPostOpen(true)} className="gap-1.5 rounded-xl">
+          <Button
+            onClick={() => setPostOpen(true)}
+            className="h-10 gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900"
+          >
             <Plus className="h-4 w-4" />
             New Request
           </Button>
@@ -93,9 +97,35 @@ export default function CustomerServiceRequestsPage() {
       />
 
       {q.isLoading ? (
-        <div className="flex items-center justify-center py-20 text-muted-foreground">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          Loading your requests…
+        <div className="space-y-5">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-5 space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-2.5 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                    <Skeleton className="h-5 w-24 rounded-full" />
+                  </div>
+                  <Skeleton className="h-6 w-2/3" />
+                  <Skeleton className="h-4 w-full max-w-xl" />
+                  <div className="flex gap-4 pt-1">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="h-3.5 w-28" />
+                  </div>
+                </div>
+                <Skeleton className="h-9 w-24 rounded-lg shrink-0" />
+              </div>
+              <div className="border-t border-border/60 pt-4 space-y-3">
+                <Skeleton className="h-3.5 w-32" />
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Skeleton className="h-28 rounded-xl" />
+                  <Skeleton className="h-28 rounded-xl" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       ) : items.length === 0 ? (
         <EmptyState
@@ -109,7 +139,7 @@ export default function CustomerServiceRequestsPage() {
           {items.map((r) => {
             const st = STATUS_BADGE[r.status] ?? { label: r.status, variant: "outline" as const };
             return (
-              <div key={r.id} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div key={r.id} className="rounded-xl border border-border bg-card p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +158,7 @@ export default function CustomerServiceRequestsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {r.orderId && (
-                      <Button asChild size="sm" variant="outline" className="rounded-xl">
+                      <Button asChild size="sm" variant="outline" className="h-9 rounded-lg px-3.5 text-xs font-semibold">
                         <Link href={`/account/my-orders/${r.orderId}`}>View Order</Link>
                       </Button>
                     )}
@@ -196,7 +226,7 @@ export default function CustomerServiceRequestsPage() {
       <RequestServiceDialog open={postOpen} onOpenChange={setPostOpen} />
 
       <Dialog open={!!acceptTarget} onOpenChange={(v) => !v && !acceptOffer.isPending && setAcceptTarget(null)}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Confirm & Book Offer</DialogTitle>
             <DialogDescription>

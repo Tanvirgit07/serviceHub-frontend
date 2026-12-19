@@ -150,7 +150,7 @@ export default function MyOrderDetails() {
         </div>
 
         {/* Order Header Card */}
-        <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs text-muted-foreground block font-mono">
               Order ID: #{order.id.slice(0, 8).toUpperCase()}
@@ -173,7 +173,7 @@ export default function MyOrderDetails() {
 
         {/* Order Stepper (shown if not cancelled) */}
         {order.status !== "CANCELLED" && (
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+          <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs">
             <div className="grid grid-cols-4 gap-2 relative">
               {steps.map((st, idx) => (
                 <div key={idx} className="flex flex-col items-center text-center">
@@ -206,7 +206,7 @@ export default function MyOrderDetails() {
           <div className="lg:col-span-8 space-y-6">
 
             {/* Service Summary */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Service Booked
               </h2>
@@ -241,7 +241,7 @@ export default function MyOrderDetails() {
             </div>
 
             {/* Booking Timeline */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Booking Timeline
               </h2>
@@ -287,7 +287,7 @@ export default function MyOrderDetails() {
           <div className="lg:col-span-4 space-y-6">
 
             {/* Payment Summary Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Order Summary
               </h2>
@@ -335,7 +335,7 @@ export default function MyOrderDetails() {
             </div>
 
             {/* Support Info Card */}
-            <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
+            <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
                 <HelpCircle className="h-4 w-4 text-primary" />
                 <h3>Need Assistance?</h3>
@@ -355,7 +355,7 @@ export default function MyOrderDetails() {
         {/* Cancel Confirmation Modal */}
         {isCancelModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-0">
-            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
+            <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 space-y-4">
               <div className="flex items-center gap-3 text-destructive">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
                   <AlertCircle className="h-5 w-5" />

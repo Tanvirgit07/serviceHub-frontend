@@ -13,8 +13,8 @@ const RIGHT = [
 
 function Callout({ icon: Icon, title, text }: { icon: React.ElementType; title: string; text: string }) {
   return (
-    <div className="group flex items-start gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+    <div className="group flex items-start gap-4 rounded-xl border border-border/70 bg-card p-5 transition-[border-color,box-shadow] duration-300 ease-out hover:border-primary/50 hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.12)]">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-[transform,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-primary/15">
         <Icon className="h-6 w-6" />
       </div>
       <div>
@@ -47,7 +47,7 @@ export default function WhyChooseUs() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border-4 border-card shadow-2xl [clip-path:polygon(0_0,100%_0,100%_88%,88%_100%,0_100%)] lg:max-w-none">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-xl border-4 border-card shadow-2xl [clip-path:polygon(0_0,100%_0,100%_88%,88%_100%,0_100%)] lg:max-w-none">
               <Image
                 src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?q=80&w=1000&auto=format&fit=crop"
                 alt="ServiceHub technician at work"
@@ -56,7 +56,7 @@ export default function WhyChooseUs() {
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 rounded-xl bg-primary px-4 py-2 text-primary-foreground shadow-lg">
+              <div className="absolute bottom-5 left-5 rounded-xl bg-primary px-4 py-2 text-primary-foreground">
                 <p className="text-2xl font-extrabold leading-none">10k+</p>
                 <p className="text-[10px] font-semibold uppercase tracking-wide opacity-90">Jobs completed</p>
               </div>

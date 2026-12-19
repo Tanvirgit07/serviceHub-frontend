@@ -52,7 +52,7 @@ export default function BookingCalendarLive() {
       <PageHeader title="Calendar" description="All your appointments in one schedule." actions={<Button asChild variant="outline"><Link href="/account/bookings">List view</Link></Button>} />
       {query.isError && <ErrorBox message={query.error.message} onRetry={() => query.refetch()} retrying={query.isFetching} />}
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:col-span-2">
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{title}</h2>
             <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export default function BookingCalendarLive() {
           {truncated && <p className="mt-2 text-[11px] text-amber-600">Showing the first {query.data?.items.length} bookings in this range.</p>}
         </section>
 
-        <aside className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <aside className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold">{selected ? parse(selected).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }) : "Select a day"}</h2>
           {query.isLoading ? (
             <div className="mt-4 space-y-3"><div className="h-16 animate-pulse rounded-xl bg-muted" /><div className="h-16 animate-pulse rounded-xl bg-muted" /></div>

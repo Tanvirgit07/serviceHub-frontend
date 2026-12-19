@@ -147,7 +147,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
             <button
               onClick={handleToggleAvailability}
               disabled={isToggling}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold shadow-2xs border transition-all ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border transition-all ${
                 service.availability
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
                   : "bg-muted text-muted-foreground border-border hover:bg-muted/80"
@@ -166,7 +166,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
             </button>
 
             {/* Edit Button */}
-            <Button asChild size="sm" className="h-8 gap-1.5 text-xs rounded-xl shadow-xs">
+            <Button asChild size="sm" className="h-8 gap-1.5 text-xs rounded-xl">
               <Link href={`/provider/p_services/edit/${service.id}`}>
                 <Pencil className="h-3.5 w-3.5" />
                 <span>Edit Service</span>
@@ -187,11 +187,11 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
         </div>
 
         {/* Hero Card */}
-        <Card className="border-border/80 shadow-sm overflow-hidden">
+        <Card className="border-border/80 overflow-hidden">
           <div className="bg-gradient-to-br from-primary/10 via-muted/40 to-card p-6 sm:p-8 border-b border-border/60">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-background/80 text-primary shadow-xs">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-background/80 text-primary">
                   <Briefcase className="h-7 w-7" />
                 </div>
 
@@ -224,7 +224,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
               </div>
 
               {/* Price Tag */}
-              <div className="text-left sm:text-right bg-background/80 backdrop-blur-xs p-4 rounded-2xl border border-border/60 shadow-2xs shrink-0">
+              <div className="text-left sm:text-right bg-background/80 backdrop-blur-xs p-4 rounded-xl border border-border/60 shrink-0">
                 <span className="text-[11px] text-muted-foreground uppercase font-semibold tracking-wider block">
                   Service Rate
                 </span>
@@ -274,7 +274,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
                 <FileText className="h-4 w-4 text-primary" />
                 <span>Service Description</span>
               </div>
-              <RichText html={service.description} className="text-sm sm:text-base text-foreground/90 leading-relaxed bg-muted/10 p-5 rounded-2xl border border-border/60" />
+              <RichText html={service.description} className="text-sm sm:text-base text-foreground/90 leading-relaxed bg-muted/10 p-5 rounded-xl border border-border/60" />
             </div>
 
             {/* Quick Actions Footer */}
@@ -311,7 +311,7 @@ export default function ServiceDetails({ serviceId: propId }: ServiceDetailsProp
 
       {/* Delete Confirmation Modal */}
       <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="sm:max-w-md rounded-xl">
           <DialogHeader>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive mb-2">
               <AlertCircle className="h-5 w-5" />

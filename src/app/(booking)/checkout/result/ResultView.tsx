@@ -85,8 +85,8 @@ export default function ResultView() {
       <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <Skeleton className="h-10 w-full" />
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-96 rounded-2xl lg:col-span-7" />
-          <Skeleton className="h-96 rounded-2xl lg:col-span-5" />
+          <Skeleton className="h-96 rounded-lg lg:col-span-7" />
+          <Skeleton className="h-96 rounded-lg lg:col-span-5" />
         </div>
       </div>
     );
@@ -163,10 +163,10 @@ export default function ResultView() {
 
       <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
         {/* -------- left: outcome -------- */}
-        <section className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:col-span-7">
+        <section className="flex flex-col rounded-lg border border-border bg-card p-6 sm:p-8 lg:col-span-7">
           <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
             <div className={cn("flex h-24 w-24 shrink-0 animate-in zoom-in-50 items-center justify-center rounded-full ring-8 duration-500", cfg.ring)}>
-              <div className={cn("flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg", cfg.dot)}>
+              <div className={cn("flex h-16 w-16 items-center justify-center rounded-full text-white", cfg.dot)}>
                 <Icon className="h-8 w-8" strokeWidth={2.5} />
               </div>
             </div>
@@ -179,14 +179,14 @@ export default function ResultView() {
 
           {/* booking snapshot */}
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
+            <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><CalendarCheck2 className="h-5 w-5" /></span>
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Scheduled</p>
                 <p className="text-sm font-bold">{formatDate(order.scheduledDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
+            <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Clock className="h-5 w-5" /></span>
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Time slot</p>
@@ -196,7 +196,7 @@ export default function ResultView() {
           </div>
 
           {status === "failed" && (
-            <p className="mt-4 rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/5 p-4 text-xs leading-relaxed text-muted-foreground">
               <span className="font-semibold text-foreground">Reason: </span>the card was declined by the issuer. You won&apos;t be charged twice for the same booking. Retrying uses the same order.
             </p>
           )}
@@ -208,7 +208,7 @@ export default function ResultView() {
               {steps.map((s, i) => {
                 const StepIcon = s.icon;
                 return (
-                  <li key={s.title} className="relative rounded-xl border border-border p-4">
+                  <li key={s.title} className="relative rounded-lg border border-border p-4">
                     <span className="absolute -top-2.5 left-4 rounded-full bg-background px-2 text-[10px] font-bold text-muted-foreground">STEP {i + 1}</span>
                     <StepIcon className="h-5 w-5 text-primary" />
                     <p className="mt-2.5 text-sm font-semibold leading-snug">{s.title}</p>
@@ -223,31 +223,31 @@ export default function ResultView() {
           <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row sm:flex-wrap">
             {status === "success" && (
               <>
-                <Button asChild size="lg" className="gap-2 rounded-xl font-semibold">
+                <Button asChild size="lg" className="gap-2 rounded-lg font-semibold">
                   <Link href={`/account/my-orders/${order.id}`}>View order <ArrowRight className="h-4 w-4" /></Link>
                 </Button>
-                <Button onClick={downloadReceipt} size="lg" variant="outline" className="gap-2 rounded-xl">
+                <Button onClick={downloadReceipt} size="lg" variant="outline" className="gap-2 rounded-lg">
                   <Download className="h-4 w-4" />Download receipt
                 </Button>
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/services">Book another service</Link></Button>
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/services">Book another service</Link></Button>
               </>
             )}
             {status === "failed" && (
               <>
-                <Button asChild size="lg" className="gap-2 rounded-xl font-semibold">
+                <Button asChild size="lg" className="gap-2 rounded-lg font-semibold">
                   <Link href={`/checkout?order=${order.orderNumber}`}><RefreshCw className="h-4 w-4" />Retry payment</Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="rounded-xl"><Link href={`/checkout?order=${order.orderNumber}`}>Choose another method</Link></Button>
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/account/support">Contact support</Link></Button>
+                <Button asChild size="lg" variant="outline" className="rounded-lg"><Link href={`/checkout?order=${order.orderNumber}`}>Choose another method</Link></Button>
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/account/support">Contact support</Link></Button>
               </>
             )}
             {status === "pending" && (
               <>
                 {!isCash && (
-                  <Button onClick={checkStatus} size="lg" className="gap-2 rounded-xl font-semibold"><RefreshCw className="h-4 w-4" />Check status</Button>
+                  <Button onClick={checkStatus} size="lg" className="gap-2 rounded-lg font-semibold"><RefreshCw className="h-4 w-4" />Check status</Button>
                 )}
-                <Button asChild size="lg" variant={isCash ? "default" : "outline"} className="rounded-xl"><Link href={`/account/my-orders/${order.id}`}>View order</Link></Button>
-                <Button asChild size="lg" variant="ghost" className="rounded-xl"><Link href="/account/my-orders">My orders</Link></Button>
+                <Button asChild size="lg" variant={isCash ? "default" : "outline"} className="rounded-lg"><Link href={`/account/my-orders/${order.id}`}>View order</Link></Button>
+                <Button asChild size="lg" variant="ghost" className="rounded-lg"><Link href="/account/my-orders">My orders</Link></Button>
               </>
             )}
           </div>
@@ -255,7 +255,7 @@ export default function ResultView() {
 
         {/* -------- right: receipt -------- */}
         <aside className="lg:col-span-5">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lg shadow-black/5">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-black/5">
             <div className="h-1.5 bg-primary" />
             <div className="p-6 sm:p-7">
               <div className="flex items-start justify-between gap-3">
@@ -267,7 +267,7 @@ export default function ResultView() {
               </div>
 
               {/* service */}
-              <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+              <div className="mt-5 flex items-center gap-3 rounded-lg bg-muted/50 p-3">
                 <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                   <Image src={order.serviceImage} alt={order.serviceTitle} fill sizes="64px" className="object-cover" />
                 </div>
@@ -315,7 +315,7 @@ export default function ResultView() {
 
               <div className="mt-auto pt-6">
                 {status === "success" ? (
-                  <Button onClick={downloadReceipt} variant="outline" className="w-full gap-2 rounded-xl">
+                  <Button onClick={downloadReceipt} variant="outline" className="w-full gap-2 rounded-lg">
                     <Download className="h-4 w-4" />Download PDF receipt
                   </Button>
                 ) : (
@@ -328,7 +328,7 @@ export default function ResultView() {
       </div>
 
       {/* help strip */}
-      <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl border border-border bg-muted/40 px-6 py-4 text-sm sm:flex-row">
+      <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-6 py-4 text-sm sm:flex-row">
         <p className="flex items-center gap-2 text-muted-foreground"><LifeBuoy className="h-4 w-4 text-primary" />Questions about this payment?</p>
         <div className="flex items-center gap-5 font-semibold">
           <Link href="/account/support" className="hover:text-primary">Contact support</Link>

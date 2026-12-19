@@ -4,7 +4,7 @@ import { stripHtml } from "@/lib/richText";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, BadgeCheck, ChevronRight, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronRight, Flame, Search, SearchX, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -184,7 +184,7 @@ function FilterPanel({ f, set, maxPrice, counts }: { f: Filters; set: (p: Partia
               onClick={() => set({ minRating: r.v })}
               className={cn(
                 "rounded-lg border py-2 text-xs font-semibold transition-colors",
-                f.minRating === r.v ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                f.minRating === r.v ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
               )}
             >
               {r.v ? `★ ${r.l}` : r.l}
@@ -403,48 +403,73 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
             <ChevronRight className="h-3 w-3" />
             <span className="font-medium text-foreground">Services</span>
           </nav>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Compare verified professionals near you. Filter by area, price and rating, then book in minutes.
-          </p>
 
-          {/* Main search bar: keyword and location */}
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                Compare verified professionals near you. Filter by area, price and rating, then book in minutes.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setReqOpen(true)}
+                className="h-9 rounded-lg border-border/80 bg-card px-4 text-xs font-semibold shadow-none hover:border-primary/50 hover:text-primary"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                Request custom service
+              </Button>
+            </div>
+          </div>
+
+          {/* Main search bar: keyword and location (flat, no shadow) */}
           <form
             onSubmit={(e) => { e.preventDefault(); set({}); }}
-            className="mt-6 flex flex-col gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-lg shadow-black/5 focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/15 sm:flex-row sm:items-center"
+            className="mt-6 flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/35 p-1.5 transition-colors focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/15 sm:flex-row sm:items-center"
           >
             <div className="relative flex flex-1 items-center">
-              <Search className="absolute left-3.5 h-4 w-4 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground" />
               <input
                 value={f.search}
                 onChange={(e) => set({ search: e.target.value })}
-                placeholder="Search a service, e.g. AC repair"
+                placeholder="Search a service, e.g. AC repair, home cleaning"
                 aria-label="Search services"
-                className="h-12 w-full rounded-lg bg-transparent pl-10 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none"
+                className="h-11 w-full rounded-xl bg-transparent pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               {f.search && (
-                <button type="button" onClick={() => set({ search: "" })} aria-label="Clear search" className="absolute right-2 rounded-full p-1 text-muted-foreground hover:bg-muted">
+                <button
+                  type="button"
+                  onClick={() => set({ search: "" })}
+                  aria-label="Clear search"
+                  className="absolute right-2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <div className="hidden h-7 w-px bg-border sm:block" />
+            <div className="hidden h-7 w-px bg-border/80 sm:block" />
             <div className="sm:w-60">
               <LocationField value={f.locations} onChange={(v) => set({ locations: v })} placeholder="Choose location" />
             </div>
-            <Button type="submit" size="lg" className="h-12 rounded-xl px-8 font-semibold">
+            <Button type="submit" size="lg" className="h-11 rounded-xl px-7 font-semibold shadow-none">
               <Search className="h-4 w-4" />
               Search
             </Button>
           </form>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-muted-foreground">Popular:</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-muted-foreground">
+              <Flame className="h-3.5 w-3.5 text-primary" />
+              Popular:
+            </span>
             {POPULAR_TAGS.map((t) => (
               <button
                 key={t}
                 type="button"
-                onClick={() => set({ search: t })}
+                onClick={() => set({ search: f.search === t ? "" : t })}
                 className={cn(
                   "rounded-full border px-3 py-1 font-medium transition-colors",
                   f.search === t ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground/80 hover:border-primary hover:text-primary"
@@ -462,7 +487,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
         <div className="grid items-start gap-6 md:grid-cols-[250px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
           {/* Sticky sidebar: stays put while only the service cards scroll */}
           <aside className="sticky top-28 hidden self-start md:block">
-            <div className="max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 shadow-sm [scrollbar-width:thin]">
+            <div className="max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain rounded-xl border border-border/80 bg-card p-5 [scrollbar-width:thin]">
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-bold">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -533,7 +558,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
               ) : isLoading ? (
                 <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="h-[420px] animate-pulse rounded-2xl bg-muted" />
+                    <div key={i} className="h-[420px] animate-pulse rounded-xl bg-muted" />
                   ))}
                 </div>
               ) : results.length === 0 ? (
@@ -549,7 +574,6 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
                       </div>
                     }
                   />
-                  <RequestServiceDialog open={reqOpen} onOpenChange={setReqOpen} defaultTitle={f.search} defaultCategory={f.category !== "All" ? f.category : ""} />
                   <div>
                     <p className="text-sm font-semibold">Popular searches</p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -580,7 +604,7 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
                   {(USE_BACKEND_CATALOG ? live.hasNextPage : visible < results.length) && (
                     <div className="mt-10 flex flex-col items-center gap-2">
                       <Button
-                        variant="outline" size="lg" className="rounded-full px-8"
+                        variant="outline" size="lg" className="rounded-lg px-8"
                         disabled={USE_BACKEND_CATALOG && live.isFetchingNextPage}
                         onClick={() => (USE_BACKEND_CATALOG ? live.fetchNextPage() : setVisible((v) => v + PAGE_SIZE))}
                       >
@@ -618,6 +642,13 @@ export default function ServiceResults({ mode }: { mode: "explore" | "search" })
           </div>
         </SheetContent>
       </Sheet>
+
+      <RequestServiceDialog
+        open={reqOpen}
+        onOpenChange={setReqOpen}
+        defaultTitle={f.search}
+        defaultCategory={f.category !== "All" ? f.category : ""}
+      />
     </div>
   );
 }
