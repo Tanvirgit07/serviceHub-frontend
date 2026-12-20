@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck, Loader2 } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useNotificationMutations, useNotifications, useUnreadCounts } from "@/features/notifications/hooks";
@@ -49,7 +49,17 @@ export default function NotificationBellLive({ allHref, className }: { allHref: 
           </div>
           <div className="max-h-80 space-y-1 overflow-y-auto">
             {list.isLoading ? (
-              <div className="flex items-center justify-center gap-2 p-6 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+              <div className="space-y-2 p-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="flex items-start gap-3 rounded-lg p-2">
+                    <div className="h-8 w-8 shrink-0 animate-pulse rounded-lg bg-muted" />
+                    <div className="flex-1 space-y-1.5">
+                      <div className="h-3.5 w-3/4 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : list.isError ? (
               <p className="p-6 text-center text-xs text-muted-foreground">Couldn&apos;t load notifications.</p>
             ) : (list.data?.items.length ?? 0) === 0 ? (

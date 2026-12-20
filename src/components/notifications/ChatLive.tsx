@@ -155,7 +155,17 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
         </div>
         <div className="flex-1 overflow-y-auto">
           {convs.isLoading ? (
-            <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+            <div className="divide-y divide-border/50 p-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 p-2.5">
+                  <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-muted" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3.5 w-28 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-40 animate-pulse rounded bg-muted/60" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : convs.isError ? (
             <p className="p-6 text-center text-sm text-muted-foreground">Couldn&apos;t load conversations. <button type="button" className="font-semibold text-primary hover:underline" onClick={() => convs.refetch()}>Retry</button></p>
           ) : filtered.length === 0 ? (
@@ -189,7 +199,11 @@ export default function ChatLive({ me, height = "h-[calc(100vh-15rem)]" }: { me:
 
             <div className="flex-1 space-y-3 overflow-y-auto bg-muted/20 p-4">
               {thread.isLoading ? (
-                <div className="flex justify-center py-10 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>
+                <div className="space-y-3 py-4">
+                  <div className="flex justify-start"><div className="h-10 w-48 animate-pulse rounded-lg bg-muted" /></div>
+                  <div className="flex justify-end"><div className="h-12 w-56 animate-pulse rounded-lg bg-muted/80" /></div>
+                  <div className="flex justify-start"><div className="h-10 w-40 animate-pulse rounded-lg bg-muted" /></div>
+                </div>
               ) : messages.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No messages yet. Start the conversation below.</p>
               ) : messages.map(bubble)}

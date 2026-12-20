@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,7 +34,32 @@ export default function PublicReviews({ kind, id, showService = false }: { kind:
       <h2 className="mb-5 text-lg font-bold">Customer reviews</h2>
 
       {query.isLoading ? (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card p-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading reviews…</div>
+        <div className="space-y-4">
+          <div className="grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[200px_1fr]">
+            <div className="flex flex-col items-center justify-center space-y-2 sm:border-r sm:border-border sm:pr-6">
+              <div className="h-12 w-16 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-24 animate-pulse rounded bg-muted/60" />
+            </div>
+            <div className="space-y-2.5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-3 w-full animate-pulse rounded-full bg-muted/60" />
+              ))}
+            </div>
+          </div>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="h-9 w-9 animate-pulse rounded-full bg-muted" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-20 animate-pulse rounded bg-muted/60" />
+                </div>
+              </div>
+              <div className="h-4 w-full animate-pulse rounded bg-muted/50" />
+              <div className="h-4 w-2/3 animate-pulse rounded bg-muted/50" />
+            </div>
+          ))}
+        </div>
       ) : query.isError ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           Couldn&apos;t load reviews. <button type="button" className="font-semibold text-primary hover:underline" onClick={() => query.refetch()}>Try again</button>

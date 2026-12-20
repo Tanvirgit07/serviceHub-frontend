@@ -39,9 +39,22 @@ export default function MyOrderDetails() {
   // ── Loading ────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center container mx-auto px-4 py-16 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
-        <p className="text-sm text-muted-foreground">Loading order details...</p>
+      <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-7 w-56 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-40 animate-pulse rounded bg-muted/60" />
+          </div>
+          <div className="h-7 w-24 animate-pulse rounded-full bg-muted" />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="space-y-6">
+            <div className="h-44 animate-pulse rounded-xl border border-border bg-card" />
+            <div className="h-56 animate-pulse rounded-xl border border-border bg-card" />
+          </div>
+          <div className="h-64 animate-pulse rounded-xl border border-border bg-card" />
+        </div>
       </div>
     );
   }

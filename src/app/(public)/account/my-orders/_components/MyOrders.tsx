@@ -11,7 +11,6 @@ import {
   ShoppingBag,
   CheckCircle2,
   XCircle,
-  Loader2,
   AlertCircle,
   DollarSign,
 } from "lucide-react";
@@ -74,9 +73,26 @@ export default function MyOrders() {
   // ── Loading State ──────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center container mx-auto px-4 py-16 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
-        <p className="text-sm text-muted-foreground">Loading your orders...</p>
+      <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <div className="space-y-2">
+          <div className="h-7 w-40 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-64 animate-pulse rounded bg-muted/60" />
+        </div>
+        <div className="space-y-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-5 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div className="h-5 w-48 animate-pulse rounded bg-muted" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-muted" />
+              </div>
+              <div className="h-4 w-72 animate-pulse rounded bg-muted/60" />
+              <div className="flex justify-between pt-2">
+                <div className="h-4 w-32 animate-pulse rounded bg-muted/60" />
+                <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

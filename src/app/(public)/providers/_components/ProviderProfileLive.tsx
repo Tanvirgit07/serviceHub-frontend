@@ -10,7 +10,6 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Loader2,
   MapPin,
   MessageCircle,
   Phone,
@@ -44,9 +43,36 @@ export default function ProviderProfileLive({ providerId }: { providerId: string
 
   if (q.isLoading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-3 text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin" />
-        Loading provider…
+      <div className="min-h-screen bg-muted/20 pb-16">
+        <div className="h-44 sm:h-56 w-full animate-pulse bg-muted" />
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="-mt-12 rounded-xl border border-border bg-card p-6 space-y-4">
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="h-20 w-20 animate-pulse rounded-xl bg-muted ring-4 ring-card" />
+              <div className="flex-1 space-y-2">
+                <div className="h-6 w-56 animate-pulse rounded bg-muted" />
+                <div className="h-4 w-72 animate-pulse rounded bg-muted/60" />
+              </div>
+              <div className="h-10 w-32 animate-pulse rounded-lg bg-muted" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-14 animate-pulse rounded-lg bg-muted/50" />
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+            <div className="space-y-6">
+              <div className="h-36 animate-pulse rounded-xl border border-border bg-card p-6" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-64 animate-pulse rounded-xl border border-border bg-card" />
+                ))}
+              </div>
+            </div>
+            <div className="h-72 animate-pulse rounded-xl border border-border bg-card" />
+          </div>
+        </div>
       </div>
     );
   }

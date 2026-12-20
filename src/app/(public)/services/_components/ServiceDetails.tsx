@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import {
   Clock, ShieldCheck, CheckCircle2, XCircle, MapPin, CalendarCheck, MessageCircle, BadgeCheck,
-  ChevronRight, Loader2, Sparkles, RefreshCcw, Lock, Award,
+  ChevronRight, Sparkles, RefreshCcw, Lock, Award,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,9 +45,23 @@ export default function ServiceDetails() {
 
   if (loading) {
     return (
-      <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center">
-        <Loader2 className="mb-3 h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground">Loading service details...</p>
+      <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <div className="h-4 w-56 animate-pulse rounded bg-muted" />
+        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-6">
+            <div className="aspect-[16/10] w-full animate-pulse rounded-xl bg-muted" />
+            <div className="space-y-3">
+              <div className="h-7 w-3/4 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-muted/60" />
+            </div>
+            <div className="h-44 w-full animate-pulse rounded-xl border border-border bg-card" />
+          </div>
+          <div className="h-80 animate-pulse rounded-xl border border-border bg-card p-6 space-y-4">
+            <div className="h-7 w-28 animate-pulse rounded bg-muted" />
+            <div className="h-11 w-full animate-pulse rounded-lg bg-muted/60" />
+            <div className="h-11 w-full animate-pulse rounded-lg bg-muted" />
+          </div>
+        </div>
       </div>
     );
   }
