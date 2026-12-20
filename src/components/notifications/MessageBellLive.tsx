@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getInitials } from "@/data/customerData";
@@ -37,7 +37,7 @@ export default function MessageBellLive({ allHref, className }: { allHref: strin
         aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
         className="relative h-9 w-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <MessageCircle className="h-[18px] w-[18px]" />
+        <Mail className="h-[18px] w-[18px]" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
             {unread > 9 ? "9+" : unread}

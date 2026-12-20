@@ -321,7 +321,7 @@ function Header() {
       </form>
 
       {/* Right */}
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <Button asChild variant="outline" size="sm" className="hidden h-9 gap-1.5 rounded-xl border-border/80 text-xs sm:inline-flex">
           <Link href="/services">
             Marketplace <ExternalLink className="h-3 w-3 text-muted-foreground" />

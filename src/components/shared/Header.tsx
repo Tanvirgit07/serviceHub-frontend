@@ -188,7 +188,7 @@ export default function Header({
       )}
 
       {/* Right: Actions, Notifications & Profile */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
         
         {/* Browse Public Market Link */}
         <Button

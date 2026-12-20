@@ -199,7 +199,7 @@ export default function Navbar() {
 
               {/* Website Notification & Message Popovers */}
               {USE_BACKEND_NOTIFICATIONS && !isStaff && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   <MessageBellLive allHref={isProvider ? "/provider/p_messages" : "/account/messages"} />
                   <NotificationBellLive allHref={isProvider ? "/provider/p_notifications" : "/account/notifications"} />
                 </div>
