@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLogout } from "@/features/auth/hooks/useAuth";
 import Logo from "@/components/shared/Logo";
+import NotificationBellLive from "@/components/notifications/NotificationBellLive";
+import MessageBellLive from "@/components/notifications/MessageBellLive";
+import { USE_BACKEND_NOTIFICATIONS } from "@/lib/flags";
 import {
   Menu,
   LayoutDashboard,
@@ -192,6 +195,14 @@ export default function Navbar() {
                     </Link>
                   </Button>
                 </>
+              )}
+
+              {/* Website Notification & Message Popovers */}
+              {USE_BACKEND_NOTIFICATIONS && !isStaff && (
+                <div className="flex items-center gap-1">
+                  <MessageBellLive allHref={isProvider ? "/provider/p_messages" : "/account/messages"} />
+                  <NotificationBellLive allHref={isProvider ? "/provider/p_notifications" : "/account/notifications"} />
+                </div>
               )}
 
               {/* User Avatar Popover */}

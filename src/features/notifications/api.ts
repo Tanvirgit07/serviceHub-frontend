@@ -1,4 +1,4 @@
-import { apiClient, apiClientEnvelope } from "@/lib/api-client";
+import { apiClient, apiClientEnvelope, API_BASE_URL, getAccessToken } from "@/lib/api-client";
 
 export type NotificationType = "BOOKING" | "PAYMENT" | "MESSAGE" | "REVIEW" | "REFUND" | "SYSTEM";
 export interface AppNotification {
@@ -49,4 +49,17 @@ export const notificationsApi = {
   },
   send: (id: string, body: string) => apiClient<ChatMessage>(`/conversations/${id}/messages`, { method: "POST", data: { body } }),
   markRead: (id: string) => apiClient<{ unread: number }>(`/conversations/${id}/read`, { method: "PATCH", data: {} }),
+  async uploadChatMedia(file: File): Promise<{ url: string; name: string; mimeType: string; size: number }> {
+    const token = await getAccessToken();
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch(`${API_BASE_URL}/conversations/upload`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body,
+    });
+    const json = (await res.json().catch(() => null)) as { data?: { url: string; name: string; mimeType: string; size: number }; message?: string } | null;
+    if (!res.ok || !json?.data) throw new Error(json?.message || "Could not upload attachment");
+    return json.data;
+  },
 };

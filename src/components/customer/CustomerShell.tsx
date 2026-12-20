@@ -21,6 +21,7 @@ import { USE_BACKEND_NOTIFICATIONS, USE_BACKEND_PAYMENTS } from "@/lib/flags";
 import { useUnreadCounts } from "@/features/notifications/hooks";
 import RealtimeProvider from "@/features/notifications/RealtimeProvider";
 import NotificationBellLive from "@/components/notifications/NotificationBellLive";
+import MessageBellLive from "@/components/notifications/MessageBellLive";
 import {
   CURRENT_CUSTOMER, INITIAL_NOTIFICATIONS, INITIAL_THREADS, getInitials,
   type NotificationItem, type NotificationType,
@@ -327,7 +328,8 @@ function Header() {
           </Link>
         </Button>
 
-        {/* Notifications */}
+        {/* Messages & Notifications */}
+        {USE_BACKEND_NOTIFICATIONS && <MessageBellLive allHref="/account/messages" />}
         {USE_BACKEND_NOTIFICATIONS ? (
           <NotificationBellLive allHref="/account/notifications" />
         ) : (

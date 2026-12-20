@@ -2,6 +2,7 @@
 
 import { USE_BACKEND_NOTIFICATIONS } from "@/lib/flags";
 import NotificationBellLive from "@/components/notifications/NotificationBellLive";
+import MessageBellLive from "@/components/notifications/MessageBellLive";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -202,7 +203,8 @@ export default function Header({
           </Link>
         </Button>
 
-        {/* Notifications Dropdown */}
+        {/* Messages & Notifications Dropdown */}
+        {USE_BACKEND_NOTIFICATIONS && <MessageBellLive allHref="/provider/p_messages" />}
         {USE_BACKEND_NOTIFICATIONS ? (
           <NotificationBellLive allHref="/provider/p_notifications" />
         ) : (
