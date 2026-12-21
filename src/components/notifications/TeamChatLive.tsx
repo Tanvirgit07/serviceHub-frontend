@@ -428,7 +428,7 @@ export default function TeamChatLive({
     const isOnline = biz?.accountId ? onlineIds[biz.accountId] : false;
 
     return (
-      <div className={cn("flex min-h-[520px] flex-col overflow-hidden rounded-xl border border-border bg-card", height)}>
+      <div className={cn("flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-card", height)}>
         <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
           {staffThreadQuery.isLoading ? (
             <div className="flex items-center gap-3">
@@ -527,7 +527,7 @@ export default function TeamChatLive({
   );
 
   return (
-    <div className={cn("grid min-h-[520px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[320px_1fr]", height)}>
+    <div className={cn("grid min-h-[420px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[320px_1fr]", height)}>
       <div className={cn("flex min-h-0 flex-col border-r border-border/60", activeStaff && "hidden md:flex")}>
         <div className="border-b border-border/60 p-3">
           <div className="relative">
