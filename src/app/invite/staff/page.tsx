@@ -84,9 +84,27 @@ function StaffInviteContent() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          Checking your invitation…
+        <div className="w-full max-w-md rounded-md border border-border/80 bg-card p-6 sm:p-8 space-y-5">
+          <div className="flex items-center gap-3 rounded-md border bg-muted/30 p-3.5">
+            <div className="h-11 w-11 shrink-0 animate-pulse rounded-md bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="h-6 w-52 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-full animate-pulse rounded bg-muted/60" />
+          </div>
+          <div className="space-y-3.5 pt-1">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+                <div className="h-10 w-full animate-pulse rounded-md bg-muted/50" />
+              </div>
+            ))}
+            <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+          </div>
         </div>
       </div>
     );
@@ -95,13 +113,13 @@ function StaffInviteContent() {
   if (error || !invite) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
-        <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <div className="w-full max-w-md rounded-md border border-border/80 bg-card p-6 sm:p-8 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-destructive/10 text-destructive">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h1 className="text-lg font-semibold">Invitation unavailable</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">{error}</p>
-          <Button asChild className="mt-5 w-full rounded-xl">
+          <Button asChild className="mt-5 h-10 w-full rounded-md">
             <Link href="/signin">Go to Sign In</Link>
           </Button>
         </div>
@@ -111,15 +129,15 @@ function StaffInviteContent() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/20 p-4">
-      <div className="w-full max-w-md rounded-xl border bg-card p-6">
-        <div className="mb-5 flex items-center gap-3 rounded-xl border bg-muted/40 p-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="w-full max-w-md rounded-md border border-border/80 bg-card p-6 sm:p-8">
+        <div className="mb-5 flex items-center gap-3 rounded-md border border-border/70 bg-muted/30 p-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
             <Building2 className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{invite.businessName}</p>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              <Badge variant="secondary" className="gap-1 text-[11px]">
+              <Badge variant="secondary" className="gap-1 rounded-sm text-[11px]">
                 <Briefcase className="h-3 w-3" />
                 {roleLabel(invite.role)}
               </Badge>
@@ -128,46 +146,46 @@ function StaffInviteContent() {
           </div>
         </div>
 
-        <h1 className="text-xl font-semibold tracking-tight">Activate your Staff Portal</h1>
+        <h1 className="text-xl font-bold tracking-tight">Activate your Staff Portal</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Set a password for <span className="font-medium text-foreground">{invite.email}</span> to view your assigned jobs and earnings.
         </p>
 
-        <form onSubmit={handleAccept} className="mt-5 space-y-3.5">
+        <form onSubmit={handleAccept} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Full Name</label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} required className="rounded-xl" />
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">Full Name</label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} required className="h-10 rounded-md" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Phone Number</label>
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+880 1XXX-XXXXXX" className="rounded-xl" />
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">Phone Number</label>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+880 1XXX-XXXXXX" className="h-10 rounded-md" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Create Password</label>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">Create Password</label>
             <Input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters with a letter & number"
               required
-              className="rounded-xl"
+              className="h-10 rounded-md"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Confirm Password</label>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">Confirm Password</label>
             <Input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter your password"
               required
-              className="rounded-xl"
+              className="h-10 rounded-md"
             />
           </div>
 
-          <Button type="submit" disabled={submitting} className="mt-2 w-full gap-2 rounded-xl">
+          <Button type="submit" disabled={submitting} className="mt-2 h-10 w-full gap-2 rounded-md font-semibold">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-            Activate & Open Staff Portal
+            Activate &amp; Open Staff Portal
           </Button>
         </form>
       </div>
@@ -177,7 +195,7 @@ function StaffInviteContent() {
 
 export default function StaffInvitePage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-muted/20 p-4"><div className="h-[460px] w-full max-w-md animate-pulse rounded-md border bg-card" /></div>}>
       <StaffInviteContent />
     </Suspense>
   );

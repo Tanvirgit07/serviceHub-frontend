@@ -102,9 +102,24 @@ export default function StaffJobsPage() {
 
   if (ordersQ.isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin" />
-        Loading your assigned jobs…
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-2">
+            <div className="h-7 w-48 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-72 animate-pulse rounded bg-muted/60" />
+          </div>
+          <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-md border bg-card p-4" />
+          ))}
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-48 animate-pulse rounded-md border bg-card p-5" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -116,7 +131,7 @@ export default function StaffJobsPage() {
         title="Could not load your jobs"
         description={ordersQ.error?.message || "Please check your connection and try again."}
         action={
-          <Button onClick={() => ordersQ.refetch()} className="gap-2 rounded-xl">
+          <Button onClick={() => ordersQ.refetch()} className="gap-2 rounded-md">
             <RefreshCw className="h-4 w-4" />
             Try again
           </Button>
@@ -134,7 +149,7 @@ export default function StaffJobsPage() {
             Jobs assigned to you by your agency. Start when you arrive on-site and complete when finished.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => ordersQ.refetch()} className="gap-1.5 rounded-xl">
+        <Button variant="outline" size="sm" onClick={() => ordersQ.refetch()} className="gap-1.5 rounded-md">
           <RefreshCw className="h-4 w-4" />
           Refresh
         </Button>
@@ -154,7 +169,7 @@ export default function StaffJobsPage() {
             variant={tab === t.key ? "default" : "outline"}
             size="sm"
             onClick={() => setTab(t.key)}
-            className="rounded-xl"
+            className="rounded-md"
           >
             {t.label}
           </Button>
@@ -174,7 +189,7 @@ export default function StaffJobsPage() {
             const busy = startMut.isPending || completeMut.isPending;
             const waitingOnlinePay = (o.status === "CONFIRMED" || o.status === "IN_PROGRESS") && o.paymentMethod !== "CASH" && o.paymentStatus !== "PAID";
             return (
-              <div key={o.id} className="flex flex-col justify-between rounded-xl border bg-card p-5">
+              <div key={o.id} className="flex flex-col justify-between rounded-md border border-border/80 bg-card p-5">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -228,7 +243,7 @@ export default function StaffJobsPage() {
                         size="sm"
                         disabled={busy || waitingOnlinePay}
                         onClick={() => startMut.mutate(o.id)}
-                        className="gap-1.5 rounded-xl"
+                        className="gap-1.5 rounded-md"
                       >
                         <Play className="h-3.5 w-3.5" />
                         Start Job
@@ -240,7 +255,7 @@ export default function StaffJobsPage() {
                         variant={o.status === "IN_PROGRESS" ? "default" : "outline"}
                         disabled={busy || waitingOnlinePay}
                         onClick={() => handleCompleteClick(o)}
-                        className="gap-1.5 rounded-xl"
+                        className="gap-1.5 rounded-md"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Complete Job
@@ -255,7 +270,7 @@ export default function StaffJobsPage() {
       )}
 
       <Dialog open={!!cashTarget} onOpenChange={(o) => !o && setCashTarget(null)}>
-        <DialogContent className="rounded-xl sm:max-w-md">
+        <DialogContent className="rounded-md sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Enter Customer Completion Code</DialogTitle>
             <DialogDescription>
@@ -267,16 +282,16 @@ export default function StaffJobsPage() {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
             placeholder="4-digit code (e.g. 4829)"
             inputMode="numeric"
-            className="text-center text-lg tracking-widest rounded-xl"
+            className="text-center text-lg tracking-widest rounded-md"
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCashTarget(null)} className="rounded-xl">
+            <Button variant="outline" onClick={() => setCashTarget(null)} className="rounded-md">
               Cancel
             </Button>
             <Button
               disabled={code.length !== 4 || completeMut.isPending}
               onClick={() => cashTarget && completeMut.mutate({ id: cashTarget.id, code })}
-              className="gap-1.5 rounded-xl"
+              className="gap-1.5 rounded-md"
             >
               {completeMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               Confirm & Complete

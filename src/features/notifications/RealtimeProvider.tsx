@@ -8,6 +8,7 @@ import { getAccessToken } from "@/lib/api-client";
 import { USE_BACKEND_NOTIFICATIONS } from "@/lib/flags";
 import { connectSocket, disconnectSocket } from "@/lib/socket";
 import { notifKeys } from "./hooks";
+import { teamChatKeys } from "./teamChatApi";
 import type { AppNotification, UnreadCounts } from "./api";
 
 /**
@@ -54,6 +55,27 @@ export default function RealtimeProvider({ children }: { children?: React.ReactN
         qc.invalidateQueries({ queryKey: notifKeys.messages(m.conversationId) });
       };
 
+      const onTeamMessage = (m: { staffMemberId?: string }) => {
+        if (m.staffMemberId) {
+          qc.invalidateQueries({ queryKey: teamChatKeys.providerMessages(m.staffMemberId) });
+        }
+        qc.invalidateQueries({ queryKey: teamChatKeys.providerList });
+        qc.invalidateQueries({ queryKey: teamChatKeys.staffMessages });
+        qc.invalidateQueries({ queryKey: teamChatKeys.staffThread });
+      };
+
+      const onTeamRead = (m: { staffMemberId?: string }) => {
+        if (m.staffMemberId) {
+          qc.invalidateQueries({ queryKey: teamChatKeys.providerMessages(m.staffMemberId) });
+        }
+        qc.invalidateQueries({ queryKey: teamChatKeys.staffMessages });
+      };
+
+      const onTeamUnread = () => {
+        qc.invalidateQueries({ queryKey: teamChatKeys.providerList });
+        qc.invalidateQueries({ queryKey: teamChatKeys.staffThread });
+      };
+
       const onOrderUpdated = () => {
         qc.invalidateQueries({ queryKey: ["orders"] });
         qc.invalidateQueries({ queryKey: ["provider-orders"] });
@@ -83,6 +105,9 @@ export default function RealtimeProvider({ children }: { children?: React.ReactN
       socket.on("unread", onUnread);
       socket.on("message", onMessage);
       socket.on("read", onRead);
+      socket.on("team:message", onTeamMessage);
+      socket.on("team:read", onTeamRead);
+      socket.on("team:unread", onTeamUnread);
       socket.on("order:updated", onOrderUpdated);
       socket.on("service_request:created", onServiceRequestEvent);
       socket.on("service_request:offer", onServiceRequestEvent);
@@ -95,6 +120,9 @@ export default function RealtimeProvider({ children }: { children?: React.ReactN
         socket.off("unread", onUnread);
         socket.off("message", onMessage);
         socket.off("read", onRead);
+        socket.off("team:message", onTeamMessage);
+        socket.off("team:read", onTeamRead);
+        socket.off("team:unread", onTeamUnread);
         socket.off("order:updated", onOrderUpdated);
         socket.off("service_request:created", onServiceRequestEvent);
         socket.off("service_request:offer", onServiceRequestEvent);

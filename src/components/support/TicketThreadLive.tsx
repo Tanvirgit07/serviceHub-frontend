@@ -22,7 +22,28 @@ export default function TicketThreadLive({ ticketRef, backHref, myRole }: { tick
   const [rating, setRating] = useState(0);
   const t = q.data;
 
-  if (q.isLoading) return <div className="flex min-h-[40vh] items-center justify-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading ticket…</div>;
+  if (q.isLoading) {
+    return (
+      <div className="space-y-5">
+        <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-2">
+            <div className="h-7 w-72 max-w-full animate-pulse rounded bg-muted" />
+            <div className="h-4 w-56 animate-pulse rounded bg-muted/60" />
+          </div>
+          <div className="h-6 w-24 animate-pulse rounded-full bg-muted" />
+        </div>
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+          <div className="flex justify-end"><div className="h-16 w-2/3 animate-pulse rounded-xl bg-muted/70" /></div>
+          <div className="flex justify-start"><div className="h-20 w-3/4 animate-pulse rounded-xl bg-muted/50" /></div>
+        </div>
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+          <div className="h-28 w-full animate-pulse rounded-md bg-muted/50" />
+          <div className="flex justify-end"><div className="h-10 w-28 animate-pulse rounded-md bg-muted" /></div>
+        </div>
+      </div>
+    );
+  }
   if (q.isError || !t) {
     const notFound = (q.error as { status?: number } | null)?.status === 404;
     return (
