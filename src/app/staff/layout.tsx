@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { roleLabel, staffPortalApi } from "@/features/staff/api";
+import RealtimeProvider from "@/features/notifications/RealtimeProvider";
 
 const NAV = [
   { href: "/staff", label: "My Jobs", icon: ClipboardList },
@@ -30,7 +31,8 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
   });
 
   return (
-    <div className="min-h-screen bg-muted/20">
+    <RealtimeProvider>
+      <div className="min-h-screen bg-muted/20">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
@@ -95,6 +97,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
-    </div>
+      </div>
+    </RealtimeProvider>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MessageSquare, Users } from "lucide-react";
 import ChatLive from "@/components/notifications/ChatLive";
 import TeamChatLive from "@/components/notifications/TeamChatLive";
-import { useUnreadCounts } from "@/features/notifications/hooks";
+import { useConversations } from "@/features/notifications/hooks";
 import { useProviderTeamThreads } from "@/features/notifications/teamChatApi";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +14,13 @@ type ChatTab = "customers" | "team";
 export default function ProviderMessagesLive() {
   const { data } = useSession();
   const [tab, setTab] = useState<ChatTab>("customers");
-  const { data: unread } = useUnreadCounts();
+  const { data: convs } = useConversations();
   const { data: teamData } = useProviderTeamThreads(Boolean(data?.user?.id));
 
-  const customerUnread = unread?.messages ?? 0;
+  const customerUnread = useMemo(
+    () => (convs?.items ?? []).reduce((sum, c) => sum + (c.unread ?? 0), 0),
+    [convs?.items],
+  );
   const teamUnread = teamData?.meta.unread ?? 0;
 
   return (
@@ -36,7 +39,7 @@ export default function ProviderMessagesLive() {
           <div
             role="tablist"
             aria-label="Message channels"
-            className="inline-flex w-fit items-center gap-1 rounded-lg border border-border bg-muted/40 p-1"
+            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-border bg-muted/40 p-1"
           >
             <button
               type="button"
@@ -44,7 +47,7 @@ export default function ProviderMessagesLive() {
               aria-selected={tab === "customers"}
               onClick={() => setTab("customers")}
               className={cn(
-                "flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-all",
+                "relative flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-all",
                 tab === "customers"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -53,9 +56,15 @@ export default function ProviderMessagesLive() {
               <MessageSquare className="h-4 w-4" />
               <span>Customers</span>
               {customerUnread > 0 && (
-                <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
-                  {customerUnread > 99 ? "99+" : customerUnread}
-                </span>
+                <>
+                  <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                    {customerUnread > 99 ? "99+" : customerUnread}
+                  </span>
+                  <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+                  </span>
+                </>
               )}
             </button>
 
@@ -65,7 +74,7 @@ export default function ProviderMessagesLive() {
               aria-selected={tab === "team"}
               onClick={() => setTab("team")}
               className={cn(
-                "flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-all",
+                "relative flex items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-all",
                 tab === "team"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -74,9 +83,15 @@ export default function ProviderMessagesLive() {
               <Users className="h-4 w-4" />
               <span>Staff / Team</span>
               {teamUnread > 0 && (
-                <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
-                  {teamUnread > 99 ? "99+" : teamUnread}
-                </span>
+                <>
+                  <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                    {teamUnread > 99 ? "99+" : teamUnread}
+                  </span>
+                  <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+                  </span>
+                </>
               )}
             </button>
           </div>

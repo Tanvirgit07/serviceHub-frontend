@@ -129,15 +129,21 @@ export default function TeamChatLive({
     const onPresence = (d: { userId: string; online: boolean }) => {
       setOnlineIds((prev) => ({ ...prev, [d.userId]: d.online }));
     };
-    const onTyping = (d: { conversationId: string; userId: string; isTyping: boolean }) => {
+    const onTyping = (d: { conversationId: string; userId: string }) => {
       if (d.userId === me.id) return;
-      setTypingByConv((prev) => ({ ...prev, [d.conversationId]: d.isTyping }));
+      setTypingByConv((prev) => ({ ...prev, [d.conversationId]: true }));
+    };
+    const onStopTyping = (d: { conversationId: string; userId: string }) => {
+      if (d.userId === me.id) return;
+      setTypingByConv((prev) => ({ ...prev, [d.conversationId]: false }));
     };
     socket.on("presence:update", onPresence);
-    socket.on("typing:update", onTyping);
+    socket.on("chat:typing", onTyping);
+    socket.on("chat:stop_typing", onStopTyping);
     return () => {
       socket.off("presence:update", onPresence);
-      socket.off("typing:update", onTyping);
+      socket.off("chat:typing", onTyping);
+      socket.off("chat:stop_typing", onStopTyping);
     };
   }, [isProvider, providerItems, staffThreadQuery.data?.business.accountId, me.id]);
 

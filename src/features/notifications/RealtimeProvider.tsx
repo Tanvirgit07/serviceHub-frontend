@@ -55,13 +55,23 @@ export default function RealtimeProvider({ children }: { children?: React.ReactN
         qc.invalidateQueries({ queryKey: notifKeys.messages(m.conversationId) });
       };
 
-      const onTeamMessage = (m: { staffMemberId?: string }) => {
+      const onTeamMessage = (m: {
+        id?: string;
+        conversationId?: string;
+        senderId?: string;
+        body?: string;
+        read?: boolean;
+        readAt?: string | null;
+        createdAt?: string;
+        staffMemberId?: string;
+      }) => {
         if (m.staffMemberId) {
           qc.invalidateQueries({ queryKey: teamChatKeys.providerMessages(m.staffMemberId) });
         }
         qc.invalidateQueries({ queryKey: teamChatKeys.providerList });
         qc.invalidateQueries({ queryKey: teamChatKeys.staffMessages });
         qc.invalidateQueries({ queryKey: teamChatKeys.staffThread });
+        qc.invalidateQueries({ queryKey: notifKeys.unread });
       };
 
       const onTeamRead = (m: { staffMemberId?: string }) => {
