@@ -15,7 +15,7 @@ export default function StaffMessagesPage() {
           Chat directly with your provider about assigned jobs, schedules, and updates.
         </p>
       </div>
-      {data?.user?.id && <TeamChatLive me={{ id: data.user.id, role: "STAFF" }} height="h-[calc(100vh-14rem)]" />}
+      {data?.user?.id && <TeamChatLive me={{ id: data.user.id, role: "STAFF" }} height="h-[calc(100vh-11rem)]" />}
     </div>
   );
 }

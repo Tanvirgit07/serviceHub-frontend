@@ -10,7 +10,7 @@ export default function MessagesLive() {
   return (
     <AccountPage>
       <PageHeader title="Messages" description="Chat with your service providers about bookings and requirements." />
-      {data?.user?.id && <ChatLive me={{ id: data.user.id, role: "CUSTOMER" }} />}
+      {data?.user?.id && <ChatLive me={{ id: data.user.id, role: "CUSTOMER" }} height="h-[calc(100vh-12rem)]" />}
     </AccountPage>
   );
 }

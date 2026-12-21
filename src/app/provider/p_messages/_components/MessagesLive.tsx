@@ -24,8 +24,8 @@ export default function ProviderMessagesLive() {
   const teamUnread = teamData?.meta.unread ?? 0;
 
   return (
-    <div className="p-6">
-      <div className="space-y-5">
+    <div className="px-6 py-4">
+      <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Messages</h1>
@@ -99,9 +99,9 @@ export default function ProviderMessagesLive() {
 
         {data?.user?.id &&
           (tab === "customers" ? (
-            <ChatLive me={{ id: data.user.id, role: "PROVIDER" }} height="h-[calc(100vh-18rem)]" />
+            <ChatLive me={{ id: data.user.id, role: "PROVIDER" }} height="h-[calc(100vh-11.5rem)]" />
           ) : (
-            <TeamChatLive me={{ id: data.user.id, role: "PROVIDER" }} height="h-[calc(100vh-18rem)]" />
+            <TeamChatLive me={{ id: data.user.id, role: "PROVIDER" }} height="h-[calc(100vh-11.5rem)]" />
           ))}
       </div>
     </div>
